@@ -16,6 +16,9 @@ import fdkDefault, {
   toUnixMs,
   fromISO,
   toISO,
+  parseFormat,
+  parseISODuration,
+  toISODuration,
   cloneDate,
   isValidDate,
   today,
@@ -36,13 +39,24 @@ import fdkDefault, {
   formatShort,
   formatLong,
   liveTimezoneList,
+  formatRange,
+  calendarTime,
+  fromNow,
+  toNow,
   toUTC,
   fromUTC,
   convertZone,
+  parseInZone,
   getOffsetMinutes,
   getOffsetString,
   getLocalTimezone,
   isDST,
+  getDSTTransitions,
+  addInZone,
+  subInZone,
+  startOfInZone,
+  endOfInZone,
+  isSameInZone,
   startOfDayUTC,
   endOfDayUTC,
   getTimezones,
@@ -131,6 +145,11 @@ import fdkDefault, {
   diffMinutes,
   diffSeconds,
   elapsedMs,
+  isBusinessDay,
+  clampInterval,
+  getMonthGrid,
+  chain,
+  dk,
 } from '../dist/index.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -534,4 +553,94 @@ test('all timezone list, country codes, liveTimezoneList, and shortcut helpers',
   assert.equal(diffMinutes(addMinutes(d1, 45), d1), 45);
   assert.equal(diffSeconds(addSeconds(d1, 30), d1), 30);
   assert.equal(elapsedMs(d1, d2), d2.getTime() - d1.getTime());
+});
+
+test('v1.1 DST disambiguation, zone-aware math, parseFormat, tokens, holidays, grid & fluent chaining', async () => {
+  // DST Spring-Forward gap (2026-03-08 02:30 in America/New_York)
+  assert.throws(() => parseInZone('2026-03-08 02:30:00', 'America/New_York', 'reject'), RangeError);
+  const gapCompat = parseInZone('2026-03-08 02:30:00', 'America/New_York', 'compatible');
+  assert.equal(formatInZone(gapCompat, 'America/New_York', 'HH:mm Z'), '03:30 -04:00');
+  const gapEarlier = parseInZone('2026-03-08 02:30:00', 'America/New_York', 'earlier');
+  assert.equal(formatInZone(gapEarlier, 'America/New_York', 'HH:mm Z'), '01:30 -05:00');
+
+  // DST Fall-Back fold (2026-11-01 01:30 in America/New_York occurs twice!)
+  assert.throws(() => parseInZone('2026-11-01 01:30:00', 'America/New_York', 'reject'), RangeError);
+  const foldEarly = parseInZone('2026-11-01 01:30:00', 'America/New_York', 'earlier');
+  const foldLate = parseInZone('2026-11-01 01:30:00', 'America/New_York', 'later');
+  assert.equal(formatInZone(foldEarly, 'America/New_York', 'HH:mm Z'), '01:30 -04:00');
+  assert.equal(formatInZone(foldLate, 'America/New_York', 'HH:mm Z'), '01:30 -05:00');
+  assert.equal(foldLate.getTime() - foldEarly.getTime(), 3600000);
+
+  // getDSTTransitions
+  const tr = getDSTTransitions(2026, 'America/New_York');
+  assert.equal(tr.transitions.length, 2);
+  assert.equal(tr.transitions[0].type, 'spring-forward');
+  assert.equal(tr.transitions[0].deltaMinutes, 60);
+  assert.equal(tr.transitions[1].type, 'fall-back');
+  assert.equal(tr.transitions[1].deltaMinutes, -60);
+  assert.equal(getDSTTransitions(2026, 'Asia/Kolkata').transitions.length, 0);
+
+  // Host-independent zone arithmetic across DST (23h real elapsed, wall-clock 09:00 preserved!)
+  const nyBefore = parseInZone('2026-03-07 09:00:00', 'America/New_York');
+  const nyAfter = addInZone(nyBefore, 1, 'day', 'America/New_York');
+  assert.equal(formatInZone(nyAfter, 'America/New_York', 'YYYY-MM-DD HH:mm Z'), '2026-03-08 09:00 -04:00');
+  assert.equal((nyAfter.getTime() - nyBefore.getTime()) / 3600000, 23);
+  assert.equal(subInZone(nyAfter, 1, 'day', 'America/New_York').getTime(), nyBefore.getTime());
+
+  // startOfInZone / endOfInZone / isSameInZone
+  const nyStart = startOfInZone('2026-07-15T12:00:00Z', 'day', 'America/New_York');
+  assert.equal(formatInZone(nyStart, 'America/New_York', 'YYYY-MM-DD HH:mm:ss.SSS Z'), '2026-07-15 00:00:00.000 -04:00');
+  const nyEnd = endOfInZone('2026-07-15T12:00:00Z', 'day', 'America/New_York');
+  assert.equal(formatInZone(nyEnd, 'America/New_York', 'YYYY-MM-DD HH:mm:ss.SSS Z'), '2026-07-15 23:59:59.999 -04:00');
+  assert.equal(isSameInZone('2026-07-15T03:00:00Z', '2026-07-14T23:00:00Z', 'day', 'America/New_York'), true);
+
+  // parseFormat & ISO Duration
+  const pf = parseFormat('25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A', 'UTC');
+  assert.equal(toISO(pf), '2026-12-25T16:30:00.000Z');
+  const pfMonthName = parseFormat('July 4, 2026 09:15', 'MMMM D, YYYY HH:mm', 'UTC');
+  assert.equal(toISO(pfMonthName), '2026-07-04T09:15:00.000Z');
+  assert.equal(isValidDate(parseFormat('30/02/2026', 'DD/MM/YYYY')), false);
+
+  const dur = parseISODuration('P1Y2M3DT4H5M6.5S');
+  assert.deepEqual(dur, { years: 1, months: 2, weeks: 0, days: 3, hours: 4, minutes: 5, seconds: 6, ms: 500, negative: false });
+  assert.equal(toISODuration(dur), 'P1Y2M3DT4H5M6.5S');
+
+  // Extended tokens + formatRange + calendarTime + fromNow/toNow
+  const tokDate = fromISO('2026-07-03T15:05:09.000Z');
+  assert.equal(formatUTC(tokDate, 'Do Q DDD W WW z'), '3rd 3 184 27 27 UTC');
+  assert.ok(formatRange('2026-07-15T00:00:00Z', '2026-07-20T00:00:00Z', { dateStyle: 'medium', timeZone: 'UTC' }, 'en-US').includes('2026'));
+  assert.ok(calendarTime('2026-07-15T14:30:00Z', '2026-07-15T08:00:00Z', 'en-US', 'UTC').startsWith('Today at'));
+  assert.ok(calendarTime('2026-07-16T14:30:00Z', '2026-07-15T08:00:00Z', 'en-US', 'UTC').startsWith('Tomorrow at'));
+  assert.equal(typeof fromNow(subDays(new Date(), 2), 'en-US'), 'string');
+  assert.equal(typeof toNow(addDays(new Date(), 2), 'en-US'), 'string');
+
+  // Holidays, UI month grid, clampInterval
+  const hols = [new Date(2026, 11, 25)];
+  assert.equal(isBusinessDay(new Date(2026, 11, 25), { holidays: hols }), false);
+  assert.equal(diffBusinessDays(new Date(2026, 11, 24), new Date(2026, 11, 29), { holidays: hols }), 2);
+  assert.equal(isSameDay(addBusinessDays(new Date(2026, 11, 24), 1, { holidays: hols }), new Date(2026, 11, 28)), true);
+
+  const grid = getMonthGrid(2026, 12, 1);
+  assert.equal(grid.length, 42);
+  assert.equal(grid.filter((c) => c.isCurrentMonth).length, 31);
+
+  const clampedIv = clampInterval(
+    { start: '2026-01-01T00:00:00Z', end: '2026-12-31T00:00:00Z' },
+    { start: '2026-03-01T00:00:00Z', end: '2026-06-01T00:00:00Z' }
+  );
+  assert.equal(toISO(clampedIv.start), '2026-03-01T00:00:00.000Z');
+  assert.equal(toISO(clampedIv.end), '2026-06-01T00:00:00.000Z');
+
+  // Fluent chaining (dk / chain + subpath ./chain)
+  const seed = fromISO('2026-07-15T12:00:00Z');
+  const chained = dk(seed).addDays(2).startOfInZone('day', 'America/New_York').formatInZone('America/New_York', 'YYYY-MM-DD HH:mm Z');
+  assert.equal(chained, '2026-07-17 00:00 -04:00');
+  assert.equal(chain(seed).add(1, 'month').month(), 8);
+  assert.equal(dk(seed).isDST('America/New_York'), true);
+  assert.equal(dk(seed).diffDays('2026-07-10T12:00:00Z'), 5);
+  assert.equal(toISO(seed), '2026-07-15T12:00:00.000Z'); // original untouched
+
+  const chainSub = await import('../dist/chain.js');
+  assert.equal(typeof chainSub.dk, 'function');
+  assert.equal(typeof chainSub.chain, 'function');
 });

@@ -18,6 +18,7 @@ const MODULES = [
   'manipulate.ts',
   'compare.ts',
   'range.ts',
+  'chain.ts',
 ];
 
 /**

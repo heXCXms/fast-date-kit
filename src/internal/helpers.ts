@@ -345,3 +345,70 @@ export function daysInMonthNumber(year: number, month1To12: number): number {
 export function isUtcZoneName(timeZone: string): boolean {
   return timeZone === 'UTC' || timeZone === 'Etc/UTC' || timeZone === 'GMT' || timeZone === 'Etc/GMT';
 }
+
+export type DstDisambiguation = 'compatible' | 'earlier' | 'later' | 'reject';
+
+export function resolveWallClockToUTC(
+  year: number,
+  month1To12: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number,
+  ms: number,
+  timeZone: string,
+  disambiguation: DstDisambiguation = 'compatible'
+): Date {
+  if (isUtcZoneName(timeZone)) {
+    const utc = new Date(Date.UTC(year, month1To12 - 1, day, hour, minute, second, ms));
+    if (year >= 0 && year < 100) utc.setUTCFullYear(year);
+    return utc;
+  }
+
+  const wallUtcObj = new Date(Date.UTC(year, month1To12 - 1, day, hour, minute, second, ms));
+  if (year >= 0 && year < 100) wallUtcObj.setUTCFullYear(year);
+  const wallUtcMs = wallUtcObj.getTime();
+
+  const baseOff = getZoneOffsetMs(new Date(wallUtcMs), timeZone);
+  const offEarlier = getZoneOffsetMs(new Date(wallUtcMs - baseOff - 2 * MS_HOUR), timeZone);
+  const offLater = getZoneOffsetMs(new Date(wallUtcMs - baseOff + 2 * MS_HOUR), timeZone);
+
+  const candEarlier = wallUtcMs - offEarlier;
+  const candLater = wallUtcMs - offLater;
+
+  const matchesWall = (utcMs: number): boolean => {
+    const p = getZoneParts(new Date(utcMs), timeZone);
+    return (
+      p.year === year &&
+      p.month === month1To12 &&
+      p.day === day &&
+      p.hour === hour &&
+      p.minute === minute &&
+      p.second === second
+    );
+  };
+
+  if (candEarlier === candLater) {
+    return new Date(candEarlier);
+  }
+
+  const matchEarlier = matchesWall(candEarlier);
+  const matchLater = matchesWall(candLater);
+
+  if (matchEarlier && matchLater) {
+    // Fall-back fold: ambiguous wall clock occurring twice
+    if (disambiguation === 'reject') {
+      throw new RangeError(`Ambiguous wall-clock time in ${timeZone}`);
+    }
+    return new Date(disambiguation === 'later' ? Math.max(candEarlier, candLater) : Math.min(candEarlier, candLater));
+  }
+
+  if (matchEarlier) return new Date(candEarlier);
+  if (matchLater) return new Date(candLater);
+
+  // Spring-forward gap: wall clock does not exist
+  if (disambiguation === 'reject') {
+    throw new RangeError(`Non-existent wall-clock time in ${timeZone}`);
+  }
+  return new Date(disambiguation === 'earlier' ? candLater : candEarlier);
+}

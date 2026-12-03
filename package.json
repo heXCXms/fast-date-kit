@@ -1,7 +1,7 @@
 {
   "name": "fast-date-kit",
-  "version": "1.0.0",
-  "description": "FastDateKit — Zero-dependency, ultra-lightweight, TypeScript-first immutable Date, Time, UTC, IANA Timezone, and Live-Formatting utility library built on native Intl APIs.",
+  "version": "1.1.0",
+  "description": "FastDateKit — Zero-dependency, ultra-lightweight, TypeScript-first immutable Date, Time, UTC, IANA Timezone, DST, Fluent Chaining, and Live-Formatting utility library built on native Intl APIs.",
   "keywords": [
     "fast-date-kit",
     "date",
@@ -10,13 +10,21 @@
     "utc",
     "timezone",
     "iana",
+    "dst",
+    "daylight-saving",
     "intl",
     "temporal",
+    "chain",
+    "fluent",
     "formatting",
+    "custom-parse-format",
+    "iso-duration",
     "relative-time",
     "live-clock",
     "countdown",
     "business-days",
+    "calendar-grid",
+    "date-range",
     "immutable",
     "typescript",
     "zero-dependency",
@@ -78,6 +86,10 @@
     "./range": {
       "types": "./types/index.d.ts",
       "import": "./dist/range.js"
+    },
+    "./chain": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/chain.js"
     },
     "./package.json": "./package.json"
   },

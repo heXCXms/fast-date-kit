@@ -8,6 +8,7 @@ import {
   buildLocalDate,
   daysInMonthNumber,
   normalizeUnit,
+  pad2,
 } from './internal/helpers.ts';
 import type { DateInput, TimeUnit } from './internal/helpers.ts';
 import { addDays, addMonths } from './manipulate.ts';
@@ -28,6 +29,21 @@ export interface NormalizedDateInterval {
   end: Date;
 }
 
+export interface BusinessDayOptions {
+  holidays?: readonly DateInput[];
+  weekendDays?: readonly number[];
+}
+
+export interface CalendarCell {
+  date: Date;
+  year: number;
+  month: number;
+  day: number;
+  isCurrentMonth: boolean;
+  isWeekend: boolean;
+  isToday: boolean;
+}
+
 function _calendarMonthDiff(a: Date, b: Date): number {
   const months = (a.getFullYear() - b.getFullYear()) * 12 + (a.getMonth() - b.getMonth());
   const anchor = addMonths(b, months);
@@ -40,11 +56,41 @@ function _calendarMonthDiff(a: Date, b: Date): number {
 }
 
 function _countWeekdaysFromMondayEpoch(utcDayIndex: number): number {
-  // 1970-01-01 was Thursday (day index 0 -> weekday 4). Shift so Monday = 0:
   const shifted = utcDayIndex + 3;
   const weeks = Math.floor(shifted / 7);
   const rem = ((shifted % 7) + 7) % 7;
   return weeks * 5 + Math.min(rem, 5);
+}
+
+function _toYmdKey(d: Date): string {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function _buildBizMatcher(options?: BusinessDayOptions): {
+  weekendSet: Set<number>;
+  holidaySet: Set<string>;
+} {
+  const weekendSet = new Set<number>(
+    options?.weekendDays && options.weekendDays.length > 0 ? options.weekendDays : [0, 6]
+  );
+  const holidaySet = new Set<string>();
+  if (options?.holidays) {
+    for (let i = 0; i < options.holidays.length; i++) {
+      holidaySet.add(_toYmdKey(assertValidDate(options.holidays[i], 'holiday')));
+    }
+  }
+  return { weekendSet, holidaySet };
+}
+
+/** Returns true if `date` is a business day (not a weekend or optional holiday). */
+export function isBusinessDay(date: DateInput, options?: BusinessDayOptions): boolean {
+  const d = assertValidDate(date);
+  if (!options || (!options.holidays?.length && !options.weekendDays?.length)) {
+    const dow = d.getDay();
+    return dow !== 0 && dow !== 6;
+  }
+  const { weekendSet, holidaySet } = _buildBizMatcher(options);
+  return !weekendSet.has(d.getDay()) && !holidaySet.has(_toYmdKey(d));
 }
 
 /** Returns the signed difference in milliseconds (`a - b`). */
@@ -120,43 +166,80 @@ export function age(birthDate: DateInput, refDate: DateInput = new Date()): AgeR
   return { years, months, days };
 }
 
-/** Counts Mon–Fri business days in `[start, end)` in O(1) time (negative if `start > end`). */
-export function diffBusinessDays(start: DateInput, end: DateInput): number {
+/** Counts business days in `[start, end)` (O(1) for Mon-Fri; supports optional `holidays` and `weekendDays`). */
+export function diffBusinessDays(
+  start: DateInput,
+  end: DateInput,
+  options?: BusinessDayOptions
+): number {
   const s = assertValidDate(start, 'start');
   const e = assertValidDate(end, 'end');
-  const sIdx = Math.floor(Date.UTC(s.getFullYear(), s.getMonth(), s.getDate()) / MS_DAY);
-  const eIdx = Math.floor(Date.UTC(e.getFullYear(), e.getMonth(), e.getDate()) / MS_DAY);
-  return _countWeekdaysFromMondayEpoch(eIdx) - _countWeekdaysFromMondayEpoch(sIdx);
+  if (!options || (!options.holidays?.length && !options.weekendDays?.length)) {
+    const sIdx = Math.floor(Date.UTC(s.getFullYear(), s.getMonth(), s.getDate()) / MS_DAY);
+    const eIdx = Math.floor(Date.UTC(e.getFullYear(), e.getMonth(), e.getDate()) / MS_DAY);
+    return _countWeekdaysFromMondayEpoch(eIdx) - _countWeekdaysFromMondayEpoch(sIdx);
+  }
+
+  const { weekendSet, holidaySet } = _buildBizMatcher(options);
+  const sMid = buildLocalDate(s.getFullYear(), s.getMonth(), s.getDate());
+  const eMid = buildLocalDate(e.getFullYear(), e.getMonth(), e.getDate());
+  if (sMid.getTime() === eMid.getTime()) return 0;
+
+  const dir = eMid.getTime() > sMid.getTime() ? 1 : -1;
+  const from = dir > 0 ? sMid : eMid;
+  const to = dir > 0 ? eMid : sMid;
+  let count = 0;
+  const cursor = new Date(from.getTime());
+  while (cursor.getTime() < to.getTime()) {
+    if (!weekendSet.has(cursor.getDay()) && !holidaySet.has(_toYmdKey(cursor))) {
+      count++;
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return dir * count;
 }
 
-/** Adds (or subtracts) `days` Mon–Fri business days without mutating `date` (O(1) time). */
-export function addBusinessDays(date: DateInput, days: number): Date {
+/** Adds (or subtracts) business days immutably (O(1) for Mon-Fri; supports optional `holidays` and `weekendDays`). */
+export function addBusinessDays(
+  date: DateInput,
+  days: number,
+  options?: BusinessDayOptions
+): Date {
   const d = assertValidDate(date);
   let remaining = Math.trunc(days);
   if (remaining === 0) return d;
 
   const dir = remaining > 0 ? 1 : -1;
-  const dow = d.getDay();
-
-  // If starting on a weekend, step onto the first business day in `dir`.
-  if (dow === 0 || dow === 6) {
-    const shift = dir > 0 ? (dow === 6 ? 2 : 1) : (dow === 6 ? -1 : -2);
-    d.setDate(d.getDate() + shift);
-    remaining -= dir;
+  if (!options || (!options.holidays?.length && !options.weekendDays?.length)) {
+    const dow = d.getDay();
+    if (dow === 0 || dow === 6) {
+      const shift = dir > 0 ? (dow === 6 ? 2 : 1) : (dow === 6 ? -1 : -2);
+      d.setDate(d.getDate() + shift);
+      remaining -= dir;
+    }
+    if (remaining !== 0) {
+      const fullWeeks = Math.trunc(remaining / 5);
+      if (fullWeeks !== 0) {
+        d.setDate(d.getDate() + fullWeeks * 7);
+        remaining -= fullWeeks * 5;
+      }
+      while (remaining !== 0) {
+        d.setDate(d.getDate() + dir);
+        const day = d.getDay();
+        if (day !== 0 && day !== 6) {
+          remaining -= dir;
+        }
+      }
+    }
+    return d;
   }
 
-  if (remaining !== 0) {
-    const fullWeeks = Math.trunc(remaining / 5);
-    if (fullWeeks !== 0) {
-      d.setDate(d.getDate() + fullWeeks * 7);
-      remaining -= fullWeeks * 5;
-    }
-    while (remaining !== 0) {
-      d.setDate(d.getDate() + dir);
-      const day = d.getDay();
-      if (day !== 0 && day !== 6) {
-        remaining -= dir;
-      }
+  const { weekendSet, holidaySet } = _buildBizMatcher(options);
+  if (weekendSet.size >= 7) throw new RangeError('weekendDays cannot exclude all 7 days');
+  while (remaining !== 0) {
+    d.setDate(d.getDate() + dir);
+    if (!weekendSet.has(d.getDay()) && !holidaySet.has(_toYmdKey(d))) {
+      remaining -= dir;
     }
   }
   return d;
@@ -247,6 +330,50 @@ export function mergeIntervals(intervals: readonly DateInterval[]): NormalizedDa
     }
   }
   return merged;
+}
+
+/** Clamps `interval` within `bounds` (`{ start, end }`), returning fresh Dates. */
+export function clampInterval(interval: DateInterval, bounds: DateInterval): NormalizedDateInterval {
+  const iLo = Math.min(assertValidDate(interval.start).getTime(), assertValidDate(interval.end).getTime());
+  const iHi = Math.max(assertValidDate(interval.start).getTime(), assertValidDate(interval.end).getTime());
+  const bLo = Math.min(assertValidDate(bounds.start).getTime(), assertValidDate(bounds.end).getTime());
+  const bHi = Math.max(assertValidDate(bounds.start).getTime(), assertValidDate(bounds.end).getTime());
+  const clampedStart = Math.max(bLo, Math.min(bHi, iLo));
+  const clampedEnd = Math.max(clampedStart, Math.min(bHi, iHi));
+  return { start: new Date(clampedStart), end: new Date(clampedEnd) };
+}
+
+/** Builds a 42-cell (6x7) UI calendar grid for `(year, month1To12)` starting on Sun (`0`) or Mon (`1`). */
+export function getMonthGrid(
+  year: number,
+  month1To12: number,
+  weekStartsOn: 0 | 1 = 0
+): CalendarCell[] {
+  const y = Math.trunc(year);
+  const m = Math.trunc(month1To12);
+  if (m < 1 || m > 12) throw new RangeError(`Invalid month (1-12): ${month1To12}`);
+  const first = buildLocalDate(y, m - 1, 1);
+  const offset = (first.getDay() - weekStartsOn + 7) % 7;
+  const cursor = buildLocalDate(y, m - 1, 1 - offset);
+  const nowDate = new Date();
+  const todayKey = _toYmdKey(nowDate);
+  const cells: CalendarCell[] = [];
+
+  for (let i = 0; i < 42; i++) {
+    const cellDate = new Date(cursor.getTime());
+    const dow = cellDate.getDay();
+    cells.push({
+      date: cellDate,
+      year: cellDate.getFullYear(),
+      month: cellDate.getMonth() + 1,
+      day: cellDate.getDate(),
+      isCurrentMonth: cellDate.getFullYear() === y && cellDate.getMonth() + 1 === m,
+      isWeekend: dow === 0 || dow === 6,
+      isToday: _toYmdKey(cellDate) === todayKey,
+    });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return cells;
 }
 
 /** Shortcut diff in whole (or precise) years (`a - b`). */

@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FastDateKit — Zero-Dependency TypeScript Date, UTC, Timezone &amp; Live Formatting</title>
-  <meta name="description" content="FastDateKit (fast-date-kit) is a zero-dependency, 11.1 KB gzipped, TypeScript-first immutable Date, Time, UTC, IANA Timezone, Country Code, and Live-Formatting utility library built on native Intl APIs.">
-  <meta name="keywords" content="fast-date-kit, typescript date library, zero dependency date, utc timezone converter, iana timezone list, timezone country code, live clock, relative time, countdown, business days, date shortcuts, immutable date">
+  <title>FastDateKit — Zero-Dependency TypeScript Date, DST Timezone, Fluent Chain &amp; Live Formatting</title>
+  <meta name="description" content="FastDateKit (fast-date-kit) is a zero-dependency, 16.6 KB gzipped, TypeScript-first immutable Date, Time, UTC, IANA Timezone, DST Transition, Fluent Chaining, Country Code, and Live-Formatting library built on native Intl APIs.">
+  <meta name="keywords" content="fast-date-kit, typescript date library, zero dependency date, dst timezone converter, daylight saving time javascript, fluent date chaining, iana timezone list, timezone country code, custom date parser, iso duration, calendar grid, live clock, relative time, countdown, business days, immutable date">
   <meta name="author" content="heXCXms">
   <link rel="canonical" href="https://fast-date-kit-docs.web.app/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="FastDateKit — TypeScript Date, UTC, Timezone &amp; Live Formatting">
-  <meta property="og:description" content="Zero-dependency, 11.1 KB gzipped, TypeScript-first Date, UTC, 400+ IANA Timezones with Country Codes, Shortcuts &amp; Live Formatting.">
+  <meta property="og:title" content="FastDateKit — TypeScript Date, DST Timezone, Chaining &amp; Live Formatting">
+  <meta property="og:description" content="Zero-dependency, 16.6 KB gzipped, TypeScript-first Date, UTC, DST transitions, 418+ IANA Timezones with Country Codes, Fluent Chaining &amp; Live Formatting.">
   <meta property="og:url" content="https://fast-date-kit-docs.web.app/">
   <meta property="og:site_name" content="FastDateKit">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="FastDateKit — TypeScript Date, UTC &amp; IANA Timezone Library">
-  <meta name="twitter:description" content="124 immutable Date, Time, UTC, IANA Timezone, Country Code, Diff &amp; Live Formatting utilities in ~11.1 KB gzip.">
+  <meta name="twitter:title" content="FastDateKit — TypeScript Date, DST &amp; IANA Timezone Library">
+  <meta name="twitter:description" content="143 immutable Date, DST Timezone, Fluent Chain, Country Code, Business Day &amp; Live Formatting utilities in ~16.6 KB gzip.">
 
   <script type="application/ld+json">
   {
@@ -27,7 +27,7 @@
     "alternateName": "FastDateKit",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Cross-platform (Node.js, Browser, Edge)",
-    "softwareVersion": "1.0.0",
+    "softwareVersion": "1.1.0",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://fast-date-kit-docs.web.app/",
     "codeRepository": "https://github.com/heXCXms/fast-date-kit",
@@ -807,7 +807,7 @@
       </div>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#quickstart">Quick Start</a>
-        <a href="#explorer">124 Functions</a>
+        <a href="#explorer">143 Functions</a>
         <a href="#tools">Format &amp; TZ</a>
         <a href="#directory">All Timezones</a>
         <a href="#tests">Self-Test</a>
@@ -847,7 +847,7 @@
       <div class="hero-frame">
         <div class="hero-top">
           <div>
-            <p class="micro-label">ZERO DEPENDENCIES &middot; NATIVE INTL &middot; 11.15 KB GZIP</p>
+            <p class="micro-label">ZERO DEPENDENCIES &middot; NATIVE INTL &middot; 16.6 KB GZIP</p>
             <h1 class="hero-title">FastDateKit</h1>
           </div>
           <div>
@@ -911,10 +911,10 @@
             <div class="hero-panel">
               <span class="pixel-tag">PRESS START</span>
               <h2 style="margin:0; font-family:var(--font-display); font-weight:800; font-size:21px;">
-                124 Date, UTC &amp; Zone Utilities
+                143 Date, DST &amp; Zone Utilities
               </h2>
               <p style="margin:0; color:var(--text-dim); font-size:13.5px;">
-                Immutable TypeScript date toolkit with custom tokens, IANA timezone &amp; country code resolution, shortcuts, business days, and live tickers.
+                Immutable TypeScript date toolkit with fluent chaining (<code>dk</code>), host-independent DST transitions, IANA country codes, custom format parsing, holidays, and live tickers.
               </p>
               <a class="retro-bevel-btn" href="#quickstart">Try Examples &darr;</a>
             </div>
@@ -979,14 +979,14 @@
       </div>
     </section>
 
-    <!-- 2. INTERACTIVE 124-FUNCTION EXPLORER -->
+    <!-- 2. INTERACTIVE 143-FUNCTION EXPLORER -->
     <section class="solid-card" id="explorer">
       <div class="section-head">
         <div>
-          <h2>Interactive API Explorer (All 124 Functions)</h2>
+          <h2>Interactive API Explorer (All 143 Functions)</h2>
           <p>Select any function to view its signature, description, live-updating TypeScript snippet, and interactive result.</p>
         </div>
-        <span class="section-tag" id="explorer-count">124 functions</span>
+        <span class="section-tag" id="explorer-count">143 functions</span>
       </div>
 
       <div class="cat-pills" id="cat-pills"></div>
@@ -1348,6 +1348,35 @@
               'countdown result: ' + JSON.stringify(F.countdown(nextYearTarget, now), null, 2)
             );
           }
+        },
+        {
+          id: 'chain-dst',
+          label: 'Fluent Chaining & DST',
+          subtitle: "import { dk, parseInZone, addInZone, getDSTTransitions } from 'fast-date-kit';",
+          code:
+            "import { dk, parseInZone, getDSTTransitions } from 'fast-date-kit';\n\n" +
+            "// Fluent immutable chaining (like classic date wrappers, zero deps)\n" +
+            "const formatted = dk('2026-03-07T14:00:00Z')\n" +
+            "  .addInZone(1, 'day', 'America/New_York')\n" +
+            "  .startOfInZone('day', 'America/New_York')\n" +
+            "  .formatInZone('America/New_York', 'YYYY-MM-DD HH:mm Z [z]');\n\n" +
+            "// Exact DST transition timestamps for any IANA zone\n" +
+            "const dst = getDSTTransitions(2026, 'America/New_York');\n" +
+            "const foldLater = parseInZone('2026-11-01 01:30:00', 'America/New_York', 'later');",
+          run: function () {
+            var chained = F.dk('2026-03-07T14:00:00Z')
+              .addInZone(1, 'day', 'America/New_York')
+              .startOfInZone('day', 'America/New_York')
+              .formatInZone('America/New_York', 'YYYY-MM-DD HH:mm Z z');
+            var dst = F.getDSTTransitions(2026, 'America/New_York');
+            var foldLater = F.parseInZone('2026-11-01 01:30:00', 'America/New_York', 'later');
+            return (
+              'Chained NY DST result: ' + chained + '\n' +
+              '2026 NY SpringForward: ' + (dst.springForward ? F.toISO(dst.springForward) : 'none') + '\n' +
+              '2026 NY FallBack:      ' + (dst.fallBack ? F.toISO(dst.fallBack) : 'none') + '\n' +
+              'Fall-back (later EST): ' + F.formatInZone(foldLater, 'America/New_York', 'YYYY-MM-DD HH:mm Z z')
+            );
+          }
         }
       ];
 
@@ -1388,7 +1417,7 @@
       });
       selectRecipe();
 
-      // 2. COMPLETE 124-FUNCTION EXPLORER
+      // 2. COMPLETE 143-FUNCTION EXPLORER
       var API = [
         ['parse', 'now', [], 'now(): Date', 'Returns a fresh Date for the current instant.'],
         ['parse', 'utcNow', [], 'utcNow(): Date', 'Returns a fresh Date representing the current UTC instant.'],
@@ -1399,6 +1428,9 @@
         ['parse', 'toUnixMs', ['2026-12-03T16:00:00Z'], 'toUnixMs(input: DateInput): number', 'Converts a DateInput to Unix epoch milliseconds.'],
         ['parse', 'fromISO', ['2026-07-15T12:30:00Z'], 'fromISO(iso: string): Date', 'Strictly parses an ISO-8601 string and rejects calendar rollover like Feb 30.'],
         ['parse', 'toISO', ['2026-07-15T12:30:00Z'], 'toISO(input: DateInput): string', 'Formats any valid DateInput as an ISO-8601 UTC string.'],
+        ['parse', 'parseFormat', ['25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A', 'UTC'], 'parseFormat(input: string, pattern: string, timeZone?: string, disambiguation?: DstDisambiguation): Date', 'Parses custom date strings strictly (e.g. DD/MM/YYYY hh:mm A) with calendar validation.'],
+        ['parse', 'parseISODuration', ['P1Y2M3DT4H5M6.5S'], 'parseISODuration(isoDuration: string): ParsedISODuration', 'Parses an ISO-8601 duration string into structured numeric units.'],
+        ['parse', 'toISODuration', [{ days: 2, hours: 3, minutes: 30 }], 'toISODuration(duration: Partial<ParsedISODuration>): string', 'Serializes duration fields into an ISO-8601 duration string like P2DT3H30M.'],
         ['parse', 'cloneDate', ['2026-12-03T10:00:00Z'], 'cloneDate(input: DateInput): Date', 'Returns a fresh cloned Date instance without mutating the original.'],
         ['parse', 'isValidDate', ['2026-02-28'], 'isValidDate(input: unknown): boolean', 'Checks whether a value represents a valid date (false for null, "", Invalid Date).'],
         ['parse', 'today', [], 'today(): Date', 'Returns today at 00:00:00.000 local time.'],
@@ -1420,14 +1452,25 @@
         ['format', 'liveRelativeTime', [], 'liveRelativeTime(date: DateInput, onUpdate: (formatted: string, target: Date) => void, options?: LiveRelativeTimeOptions): () => void', 'Starts an auto-updating relative time ticker and returns a stop() cleanup function.'],
         ['format', 'liveClock', [], 'liveClock(onTick: (formatted: string, nowDate: Date) => void, options?: LiveClockOptions): () => void', 'Starts a live formatted clock ticker (local or IANA zone) and returns a stop() cleanup function.'],
         ['format', 'liveTimezoneList', [], 'liveTimezoneList(onUpdate: (zones: TimezoneInfo[], nowDate: Date) => void, options?: LiveTimezoneListOptions): () => void', 'Streams live ticking timezone rows (with country codes, offsets, DST) and returns stop().'],
+        ['format', 'formatRange', ['2026-07-15T00:00:00Z', '2026-07-20T00:00:00Z', { dateStyle: 'medium', timeZone: 'UTC' }, 'en-US'], 'formatRange(start: DateInput, end: DateInput, options?: Intl.DateTimeFormatOptions, locale?: string): string', 'Formats a date range natively using Intl.DateTimeFormat.prototype.formatRange.'],
+        ['format', 'calendarTime', ['2026-07-15T14:30:00Z', '2026-07-15T08:00:00Z', 'en-US', 'UTC'], 'calendarTime(date: DateInput, refDate?: DateInput, locale?: string, timeZone?: string): string', 'Formats relative calendar labels like "Today at 2:30 PM" or "Tomorrow at ...".'],
+        ['format', 'fromNow', ['2026-12-01T12:00:00Z', 'en-US'], 'fromNow(date: DateInput, locale?: string): string', 'Shortcut returning relative time from date to now.'],
+        ['format', 'toNow', ['2026-12-10T12:00:00Z', 'en-US'], 'toNow(date: DateInput, locale?: string): string', 'Shortcut returning relative time from now to date.'],
 
-        ['timezone', 'toUTC', ['2026-07-15T08:00:00', 'America/New_York'], 'toUTC(date: DateInput, fromTimeZone?: string): Date', 'Converts a wall-clock Date in fromTimeZone to the exact UTC Date instant (DST-aware).'],
+        ['timezone', 'toUTC', ['2026-07-15T08:00:00', 'America/New_York', 'compatible'], 'toUTC(date: DateInput, fromTimeZone?: string, disambiguation?: DstDisambiguation): Date', 'Converts a wall-clock Date in fromTimeZone to UTC with DST disambiguation.'],
         ['timezone', 'fromUTC', ['2026-07-15T12:00:00Z', 'America/New_York'], 'fromUTC(date: DateInput, timeZone?: string): Date', 'Projects a UTC instant into a Date whose local wall-clock fields match timeZone.'],
-        ['timezone', 'convertZone', ['2026-07-15T12:00:00Z', 'UTC', 'Asia/Tokyo'], 'convertZone(date: DateInput, fromTimeZone: string, toTimeZone: string): Date', 'Converts a Date between any two IANA timezones (or UTC).'],
+        ['timezone', 'convertZone', ['2026-07-15T12:00:00Z', 'UTC', 'Asia/Tokyo'], 'convertZone(date: DateInput, fromTimeZone: string, toTimeZone: string, disambiguation?: DstDisambiguation): Date', 'Converts a Date between any two IANA timezones (or UTC).'],
+        ['timezone', 'parseInZone', ['2026-11-01 01:30:00', 'America/New_York', 'later'], 'parseInZone(wallClock: string | WallClockParts, timeZone: string, disambiguation?: DstDisambiguation): Date', 'Parses wall-clock time directly in any IANA zone with full DST gap/fold disambiguation.'],
         ['timezone', 'getOffsetMinutes', ['2026-07-15T12:00:00Z', 'Asia/Kolkata'], 'getOffsetMinutes(date: DateInput, timeZone?: string): number', 'Returns UTC offset in minutes East of UTC (e.g. 330 for Asia/Kolkata, -240 for EDT).'],
         ['timezone', 'getOffsetString', ['2026-07-15T12:00:00Z', 'Asia/Kolkata'], 'getOffsetString(date: DateInput, timeZone?: string, compact?: boolean): string', 'Returns formatted UTC offset string like "+05:30" or "+0530" (compact = true).'],
         ['timezone', 'getLocalTimezone', [], 'getLocalTimezone(): string', 'Returns the runtime IANA timezone identifier (e.g. "Asia/Calcutta" or "UTC").'],
-        ['timezone', 'isDST', ['2026-07-15T12:00:00Z', 'America/New_York'], 'isDST(date: DateInput, timeZone?: string): boolean', 'Detects if Daylight Saving Time is active at date in timeZone (works in both hemispheres).'],
+        ['timezone', 'isDST', ['2026-07-15T12:00:00Z', 'America/New_York'], 'isDST(date: DateInput, timeZone?: string): boolean', 'Detects DST across all 12 months (supports North/South & non-standard schedules).'],
+        ['timezone', 'getDSTTransitions', [2026, 'America/New_York'], 'getDSTTransitions(year: number, timeZone: string): DstTransitionsResult', 'Finds exact spring-forward & fall-back UTC timestamps and offset deltas for a year.'],
+        ['timezone', 'addInZone', ['2026-03-07T14:00:00Z', 1, 'day', 'America/New_York'], 'addInZone(date: DateInput, amount: number, unit: TimeUnit, timeZone: string): Date', 'Adds calendar/time units inside an IANA zone while preserving wall-clock time across DST.'],
+        ['timezone', 'subInZone', ['2026-03-08T14:00:00Z', 1, 'day', 'America/New_York'], 'subInZone(date: DateInput, amount: number, unit: TimeUnit, timeZone: string): Date', 'Subtracts calendar/time units inside an IANA zone across DST.'],
+        ['timezone', 'startOfInZone', ['2026-07-15T12:00:00Z', 'day', 'America/New_York'], 'startOfInZone(date: DateInput, unit: TimeUnit, timeZone: string, weekStartsOn?: 0 | 1): Date', 'Snaps date to start of unit inside timeZone (host-timezone independent).'],
+        ['timezone', 'endOfInZone', ['2026-07-15T12:00:00Z', 'day', 'America/New_York'], 'endOfInZone(date: DateInput, unit: TimeUnit, timeZone: string, weekStartsOn?: 0 | 1): Date', 'Snaps date to end of unit inside timeZone (host-timezone independent).'],
+        ['timezone', 'isSameInZone', ['2026-07-15T03:00:00Z', '2026-07-14T23:00:00Z', 'day', 'America/New_York'], 'isSameInZone(a: DateInput, b: DateInput, unit: TimeUnit, timeZone: string): boolean', 'Compares two instants at unit granularity inside any IANA timezone.'],
         ['timezone', 'startOfDayUTC', ['2026-12-03T16:30:00Z'], 'startOfDayUTC(date: DateInput): Date', 'Returns 00:00:00.000 UTC for the UTC calendar day of date.'],
         ['timezone', 'endOfDayUTC', ['2026-12-03T16:30:00Z'], 'endOfDayUTC(date: DateInput): Date', 'Returns 23:59:59.999 UTC for the UTC calendar day of date.'],
         ['timezone', 'getTimezones', [], 'getTimezones(): string[]', 'Lists all 400+ runtime IANA timezone names via Intl.supportedValuesOf.'],
@@ -1518,17 +1561,23 @@
         ['range', 'eachDayOfInterval', ['2026-12-01', '2026-12-05'], 'eachDayOfInterval(start: DateInput, end: DateInput): Date[]', 'Returns an array of Dates for each day in [start, end] inclusive.'],
         ['range', 'eachMonthOfInterval', ['2026-01-01', '2026-04-01'], 'eachMonthOfInterval(start: DateInput, end: DateInput): Date[]', 'Returns an array of Dates for the 1st of each month in [start, end].'],
         ['range', 'intervalsOverlap', [{ start: '2026-01-01', end: '2026-01-10' }, { start: '2026-01-08', end: '2026-01-15' }], 'intervalsOverlap(a: DateInterval, b: DateInterval, inclusive?: boolean): boolean', 'Checks whether two { start, end } intervals overlap.'],
-        ['range', 'mergeIntervals', [[{ start: '2026-01-01', end: '2026-01-05' }, { start: '2026-01-04', end: '2026-01-10' }]], 'mergeIntervals(intervals: readonly DateInterval[]): NormalizedDateInterval[]', 'Sorts and merges overlapping or touching date intervals.']
+        ['range', 'mergeIntervals', [[{ start: '2026-01-01', end: '2026-01-05' }, { start: '2026-01-04', end: '2026-01-10' }]], 'mergeIntervals(intervals: readonly DateInterval[]): NormalizedDateInterval[]', 'Sorts and merges overlapping or touching date intervals.'],
+        ['range', 'isBusinessDay', ['2026-12-25', { holidays: ['2026-12-25'] }], 'isBusinessDay(date: DateInput, options?: BusinessDayOptions): boolean', 'Checks if date is a business day (excluding weekends and optional holidays).'],
+        ['range', 'clampInterval', [{ start: '2026-01-01', end: '2026-12-31' }, { start: '2026-03-01', end: '2026-06-01' }], 'clampInterval(interval: DateInterval, bounds: DateInterval): NormalizedDateInterval', 'Clamps a date interval inside { start, end } bounds.'],
+        ['range', 'getMonthGrid', [2026, 12, 1], 'getMonthGrid(year: number, month1To12: number, weekStartsOn?: 0 | 1): CalendarCell[]', 'Builds a 42-cell (6x7) UI calendar grid for month pickers.'],
+        ['chain', 'chain', ['2026-07-15T12:00:00Z'], 'chain(input?: DateInput | FastDateChain): FastDateChain', 'Creates a fluent immutable chainable wrapper (.addDays().startOfInZone().formatInZone()).'],
+        ['chain', 'dk', ['2026-07-15T12:00:00Z'], 'dk(input?: DateInput | FastDateChain): FastDateChain', 'Concise alias for chain(input) supporting full fluent method chaining.']
       ];
 
       var CATS = [
-        ['all', 'All (124)'],
-        ['parse', 'Parse (14)'],
-        ['format', 'Format & Live (15)'],
-        ['timezone', 'Timezone & Country (15)'],
+        ['all', 'All (143)'],
+        ['parse', 'Parse (17)'],
+        ['format', 'Format & Live (19)'],
+        ['timezone', 'Timezone & DST (22)'],
         ['manipulate', 'Manipulate (32)'],
         ['compare', 'Compare & Sort (30)'],
-        ['range', 'Diff & Range (18)']
+        ['range', 'Diff & Range (21)'],
+        ['chain', 'Chain (2)']
       ];
 
       var activeCat = 'all';
@@ -1678,6 +1727,25 @@
           return;
         }
 
+        if (name === 'chain' || name === 'dk') {
+          var chainArgs = [];
+          try { chainArgs = JSON.parse(fnArgsEl.value || '[]'); } catch (_) { chainArgs = []; }
+          var arg = (Array.isArray(chainArgs) && chainArgs[0]) ? chainArgs[0] : '2026-07-15T12:00:00Z';
+          fnTsExampleEl.textContent =
+            "import { " + name + " } from 'fast-date-kit/chain';\n\n" +
+            "const out = " + name + "('" + arg + "')\n" +
+            "  .addInZone(2, 'day', 'America/New_York')\n" +
+            "  .startOfInZone('day', 'America/New_York')\n" +
+            "  .formatInZone('America/New_York', 'YYYY-MM-DD HH:mm Z z');";
+          var tChain0 = performance.now();
+          var chainRes = F[name](arg)
+            .addInZone(2, 'day', 'America/New_York')
+            .startOfInZone('day', 'America/New_York')
+            .formatInZone('America/New_York', 'YYYY-MM-DD HH:mm Z z');
+          fnTimeEl.textContent = 'Executed in ' + (performance.now() - tChain0).toFixed(3) + ' ms';
+          fnOutEl.textContent = chainRes;
+          return;
+        }
         try {
           var args = JSON.parse(fnArgsEl.value || '[]');
           if (!Array.isArray(args)) throw new Error('Arguments must be a JSON array');
@@ -1867,7 +1935,10 @@
           ['subDays & lowerBound', function () { return F.diffDays(new Date(2026, 5, 15), F.subDays(new Date(2026, 5, 15), 5)) === 5 && F.lowerBound(new Date(2026, 0, 1), new Date(2026, 5, 1)).getMonth() === 5; }],
           ['sortDates & isSameOrBefore', function () { return F.isSameOrBefore(new Date(2026, 0, 1), new Date(2026, 0, 2)) && F.sortDates(['2026-12-03', '2026-01-01'])[0].getMonth() === 0; }],
           ['diffBusinessDays O(1)', function () { return F.diffBusinessDays(new Date(2026, 11, 7), new Date(2026, 11, 14)) === 5; }],
-          ['age calendar exact', function () { var a = F.age(new Date(2000, 1, 29), new Date(2026, 2, 2)); return a.years === 26 && a.months === 0 && a.days === 1; }]
+          ['age calendar exact', function () { var a = F.age(new Date(2000, 1, 29), new Date(2026, 2, 2)); return a.years === 26 && a.months === 0 && a.days === 1; }],
+          ['DST transitions & disambig', function () { return F.getDSTTransitions(2026, 'America/New_York').transitions.length === 2 && F.formatInZone(F.parseInZone('2026-11-01 01:30:00', 'America/New_York', 'later'), 'America/New_York', 'Z') === '-05:00'; }],
+          ['addInZone across DST (23h)', function () { var a = F.parseInZone('2026-03-07 09:00:00', 'America/New_York'); var b = F.addInZone(a, 1, 'day', 'America/New_York'); return (b.getTime() - a.getTime()) === 23 * 3600000; }],
+          ['parseFormat + dk() chain', function () { return F.dk(F.parseFormat('25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A', 'UTC')).formatUTC('YYYY-MM-DD HH:mm') === '2026-12-25 16:30'; }]
         ];
         var grid = document.getElementById('test-results');
         grid.innerHTML = '';

@@ -59,7 +59,41 @@ export interface LiveClockOptions {
 }
 
 const _TOKEN_RE =
-  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|dd|HH|H|hh|h|mm|m|ss|s|SSS|A|a|ZZ|Z/g;
+  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DDD|DD|Do|D|dddd|ddd|dd|HH|H|hh|h|mm|m|ss|s|SSS|WW|W|Q|X|x|zzz|z|A|a|ZZ|Z/g;
+
+function _ordinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1: return `${n}st`;
+    case 2: return `${n}nd`;
+    case 3: return `${n}rd`;
+    default: return `${n}th`;
+  }
+}
+
+function _dayOfYearParts(year: number, month1To12: number, day: number): number {
+  return Math.round((Date.UTC(year, month1To12 - 1, day) - Date.UTC(year, 0, 0)) / MS_DAY);
+}
+
+function _isoWeekParts(year: number, month1To12: number, day: number): number {
+  const utc = new Date(Date.UTC(year, month1To12 - 1, day));
+  if (year >= 0 && year < 100) utc.setUTCFullYear(year);
+  const dayNum = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  if (utc.getUTCFullYear() >= 0 && utc.getUTCFullYear() < 100) yearStart.setUTCFullYear(utc.getUTCFullYear());
+  return Math.ceil(((utc.getTime() - yearStart.getTime()) / MS_DAY + 1) / 7);
+}
+
+function _formatZoneAbbr(date: Date, style: 'short' | 'long', locale?: string, timeZone?: string): string {
+  if (timeZone === 'UTC') return style === 'short' ? 'UTC' : 'Coordinated Universal Time';
+  const parts = getDtf(locale, { timeZone, timeZoneName: style }).formatToParts(date);
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].type === 'timeZoneName') return parts[i].value;
+  }
+  return timeZone || 'UTC';
+}
 
 function _formatWithParts(
   date: Date,
@@ -88,8 +122,12 @@ function _formatWithParts(
         return pad2(parts.month);
       case 'M':
         return String(parts.month);
+      case 'DDD':
+        return String(_dayOfYearParts(parts.year, parts.month, parts.day));
       case 'DD':
         return pad2(parts.day);
+      case 'Do':
+        return _ordinal(parts.day);
       case 'D':
         return String(parts.day);
       case 'dddd':
@@ -116,6 +154,20 @@ function _formatWithParts(
         return String(parts.second);
       case 'SSS':
         return pad3(ms);
+      case 'WW':
+        return pad2(_isoWeekParts(parts.year, parts.month, parts.day));
+      case 'W':
+        return String(_isoWeekParts(parts.year, parts.month, parts.day));
+      case 'Q':
+        return String(Math.floor((parts.month - 1) / 3) + 1);
+      case 'X':
+        return String(Math.floor(date.getTime() / MS_SECOND));
+      case 'x':
+        return String(date.getTime());
+      case 'zzz':
+        return _formatZoneAbbr(date, 'long', locale, timeZone);
+      case 'z':
+        return _formatZoneAbbr(date, 'short', locale, timeZone);
       case 'A':
         return h24 < 12 ? 'AM' : 'PM';
       case 'a':
@@ -446,4 +498,67 @@ export function liveTimezoneList(
     stopped = true;
     clearInterval(timer);
   };
+}
+
+/** Formats a date range natively using `Intl.DateTimeFormat.prototype.formatRange`. */
+export function formatRange(
+  start: DateInput,
+  end: DateInput,
+  options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },
+  locale?: string
+): string {
+  const s = toDate(start);
+  const e = toDate(end);
+  if (!isValidRawDate(s) || !isValidRawDate(e)) return 'Invalid Date';
+  const fmt = getDtf(locale, options);
+  const anyFmt = fmt as Intl.DateTimeFormat & { formatRange?: (a: Date, b: Date) => string };
+  if (typeof anyFmt.formatRange === 'function') {
+    return s.getTime() <= e.getTime() ? anyFmt.formatRange(s, e) : anyFmt.formatRange(e, s);
+  }
+  return `${fmt.format(s)} – ${fmt.format(e)}`;
+}
+
+/** Formats a date relative to `refDate` in calendar style (e.g. `'Today at 2:30 PM'`, `'Tomorrow at ...'`). */
+export function calendarTime(
+  date: DateInput,
+  refDate: DateInput = new Date(),
+  locale?: string,
+  timeZone?: string
+): string {
+  const d = toDate(date);
+  const ref = toDate(refDate);
+  if (!isValidRawDate(d) || !isValidRawDate(ref)) return 'Invalid Date';
+
+  const dp = timeZone
+    ? getZoneParts(d, timeZone)
+    : { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+  const rp = timeZone
+    ? getZoneParts(ref, timeZone)
+    : { year: ref.getFullYear(), month: ref.getMonth() + 1, day: ref.getDate() };
+
+  const dayDiff = Math.round(
+    (Date.UTC(dp.year, dp.month - 1, dp.day) - Date.UTC(rp.year, rp.month - 1, rp.day)) / MS_DAY
+  );
+  const timeStr = getDtf(locale, { timeStyle: 'short', timeZone }).format(d);
+
+  if (dayDiff === 0 || dayDiff === 1 || dayDiff === -1) {
+    const labelRaw = getRtf(locale, { numeric: 'auto' }).format(dayDiff, 'day');
+    const label = labelRaw.charAt(0).toUpperCase() + labelRaw.slice(1);
+    return `${label} at ${timeStr}`;
+  }
+  if (dayDiff > 1 && dayDiff < 7) {
+    const weekday = getDtf(locale, { weekday: 'long', timeZone }).format(d);
+    return `${weekday} at ${timeStr}`;
+  }
+  return getDtf(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(d);
+}
+
+/** Shortcut returning relative time from `date` to now (e.g. `'5 minutes ago'`). */
+export function fromNow(date: DateInput, locale?: string): string {
+  return relativeTime(date, new Date(), locale);
+}
+
+/** Shortcut returning relative time from now to `date` (inverse of `fromNow`). */
+export function toNow(date: DateInput, locale?: string): string {
+  return relativeTime(new Date(), date, locale);
 }

@@ -269,8 +269,84 @@ return d.getUTCDate();
 function isUtcZoneName(timeZone){
 return timeZone==='UTC'||timeZone==='Etc/UTC'||timeZone==='GMT'||timeZone==='Etc/GMT';
 }
+function resolveWallClockToUTC(
+year,
+month1To12,
+day,
+hour,
+minute,
+second,
+ms,
+timeZone,
+disambiguation='compatible'
+){
+if(isUtcZoneName(timeZone)){
+const utc=new Date(Date.UTC(year,month1To12-1,day,hour,minute,second,ms));
+if(year>=0&&year<100)utc.setUTCFullYear(year);
+return utc;
+}
+const wallUtcObj=new Date(Date.UTC(year,month1To12-1,day,hour,minute,second,ms));
+if(year>=0&&year<100)wallUtcObj.setUTCFullYear(year);
+const wallUtcMs=wallUtcObj.getTime();
+const baseOff=getZoneOffsetMs(new Date(wallUtcMs),timeZone);
+const offEarlier=getZoneOffsetMs(new Date(wallUtcMs-baseOff-2*MS_HOUR),timeZone);
+const offLater=getZoneOffsetMs(new Date(wallUtcMs-baseOff+2*MS_HOUR),timeZone);
+const candEarlier=wallUtcMs-offEarlier;
+const candLater=wallUtcMs-offLater;
+const matchesWall=(utcMs)=>{
+const p=getZoneParts(new Date(utcMs),timeZone);
+return(
+p.year===year&&
+p.month===month1To12&&
+p.day===day&&
+p.hour===hour&&
+p.minute===minute&&
+p.second===second
+);
+};
+if(candEarlier===candLater){
+return new Date(candEarlier);
+}
+const matchEarlier=matchesWall(candEarlier);
+const matchLater=matchesWall(candLater);
+if(matchEarlier&&matchLater){
+if(disambiguation==='reject'){
+throw new RangeError(`Ambiguous wall-clock time in ${timeZone}`);
+}
+return new Date(disambiguation==='later'?Math.max(candEarlier,candLater):Math.min(candEarlier,candLater));
+}
+if(matchEarlier)return new Date(candEarlier);
+if(matchLater)return new Date(candLater);
+if(disambiguation==='reject'){
+throw new RangeError(`Non-existent wall-clock time in ${timeZone}`);
+}
+return new Date(disambiguation==='earlier'?candLater:candEarlier);
+}
 const _ISO_RE=
 /^([+-]?\d{4,6})(?:-(\d{2})(?:-(\d{2}))?)?(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?(?:Z|([+-]\d{2}):?(\d{2}))?$/i;
+const _ISO_DUR_RE=
+/^([+-])?P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:[.,]\d+)?)S)?)?$/i;
+const _PARSE_FMT_TOKEN_RE=
+/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|SSS|A|a|ZZ|Z/g;
+let _enMonthLong=null;
+let _enMonthShort=null;
+function _getEnMonths(){
+if(!_enMonthLong||!_enMonthShort){
+_enMonthLong=[];
+_enMonthShort=[];
+const lFmt=getDtf('en-US',{month:'long',timeZone:'UTC'});
+const sFmt=getDtf('en-US',{month:'short',timeZone:'UTC'});
+for(let m=0;m<12;m++){
+const ref=new Date(Date.UTC(2026,m,15));
+_enMonthLong.push(lFmt.format(ref).toLowerCase());
+_enMonthShort.push(sFmt.format(ref).toLowerCase());
+}
+}
+return{long:_enMonthLong,short:_enMonthShort};
+}
+function _escapeRegex(str){
+return str.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+}
 function now(){
 return new Date();
 }
@@ -344,6 +420,217 @@ return local;
 function toISO(input){
 return assertValidDate(input).toISOString();
 }
+function parseFormat(
+input,
+pattern,
+timeZone,
+disambiguation='compatible'
+){
+if(typeof input!=='string'||typeof pattern!=='string'||!input.trim()||!pattern){
+return new Date(NaN);
+}
+const tokens=[];
+let regexStr='^';
+let lastIndex=0;
+_PARSE_FMT_TOKEN_RE.lastIndex=0;
+let m;
+while((m=_PARSE_FMT_TOKEN_RE.exec(pattern))!==null){
+if(m.index>lastIndex){
+regexStr+=_escapeRegex(pattern.slice(lastIndex,m.index));
+}
+if(m[1]!==undefined){
+regexStr+=_escapeRegex(m[1]);
+}else{
+const tok=m[0];
+tokens.push(tok);
+switch(tok){
+case'YYYY':regexStr+='(\\d{4})';break;
+case'YY':regexStr+='(\\d{2})';break;
+case'MMMM':regexStr+='([A-Za-z]+)';break;
+case'MMM':regexStr+='([A-Za-z]{3})';break;
+case'MM':
+case'DD':
+case'HH':
+case'hh':
+case'mm':
+case'ss':
+regexStr+='(\\d{2})';
+break;
+case'M':
+case'D':
+case'H':
+case'h':
+case'm':
+case's':
+regexStr+='(\\d{1,2})';
+break;
+case'SSS':regexStr+='(\\d{1,3})';break;
+case'A':
+case'a':
+regexStr+='(AM|PM|am|pm)';
+break;
+case'Z':regexStr+='(Z|[+-]\\d{2}:\\d{2})';break;
+case'ZZ':regexStr+='(Z|[+-]\\d{4})';break;
+}
+}
+lastIndex=m.index+m[0].length;
+}
+if(lastIndex<pattern.length){
+regexStr+=_escapeRegex(pattern.slice(lastIndex));
+}
+regexStr+='$';
+const parsed=new RegExp(regexStr).exec(input.trim());
+if(!parsed)return new Date(NaN);
+const nowRef=new Date();
+let year=nowRef.getFullYear();
+let month=1;
+let day=1;
+let hour24=null;
+let hour12=null;
+let meridiem=null;
+let minute=0;
+let second=0;
+let ms=0;
+let zoneOffsetMin=null;
+for(let i=0;i<tokens.length;i++){
+const tok=tokens[i];
+const val=parsed[i+1];
+switch(tok){
+case'YYYY':year=Number(val);break;
+case'YY':{
+const y2=Number(val);
+year=y2>=70?1900+y2:2000+y2;
+break;
+}
+case'MMMM':{
+const idx=_getEnMonths().long.indexOf(val.toLowerCase());
+if(idx<0)return new Date(NaN);
+month=idx+1;
+break;
+}
+case'MMM':{
+const idx=_getEnMonths().short.indexOf(val.toLowerCase());
+if(idx<0)return new Date(NaN);
+month=idx+1;
+break;
+}
+case'MM':
+case'M':
+month=Number(val);
+break;
+case'DD':
+case'D':
+day=Number(val);
+break;
+case'HH':
+case'H':
+hour24=Number(val);
+break;
+case'hh':
+case'h':
+hour12=Number(val);
+break;
+case'mm':
+case'm':
+minute=Number(val);
+break;
+case'ss':
+case's':
+second=Number(val);
+break;
+case'SSS':
+ms=Number(val.padEnd(3,'0'));
+break;
+case'A':
+case'a':
+meridiem=val.toUpperCase()==='PM'?'PM':'AM';
+break;
+case'Z':
+case'ZZ':{
+if(val==='Z'){
+zoneOffsetMin=0;
+}else{
+const clean=val.replace(':','');
+const sign=clean.startsWith('-')?-1:1;
+const oh=Number(clean.slice(1,3));
+const om=Number(clean.slice(3,5));
+if(oh>23||om>59)return new Date(NaN);
+zoneOffsetMin=sign*(oh*60+om);
+}
+break;
+}
+}
+}
+let hour=0;
+if(hour24!==null){
+hour=hour24;
+}else if(hour12!==null){
+if(hour12<1||hour12>12)return new Date(NaN);
+hour=meridiem==='PM'?(hour12===12?12:hour12+12):(hour12===12?0:hour12);
+}
+if(
+month<1||
+month>12||
+day<1||
+day>daysInMonthNumber(year,month)||
+hour<0||
+hour>23||
+minute<0||
+minute>59||
+second<0||
+second>59
+){
+return new Date(NaN);
+}
+if(zoneOffsetMin!==null){
+const utc=new Date(Date.UTC(year,month-1,day,hour,minute,second,ms));
+if(year>=0&&year<100)utc.setUTCFullYear(year);
+return new Date(utc.getTime()-zoneOffsetMin*60000);
+}
+if(timeZone){
+return resolveWallClockToUTC(year,month,day,hour,minute,second,ms,timeZone,disambiguation);
+}
+return buildLocalDate(year,month-1,day,hour,minute,second,ms);
+}
+function parseISODuration(isoDuration){
+if(typeof isoDuration!=='string')throw new RangeError('Invalid ISO duration');
+const trimmed=isoDuration.trim();
+const m=_ISO_DUR_RE.exec(trimmed);
+if(!m||trimmed==='P'||trimmed==='+P'||trimmed==='-P'||trimmed.endsWith('T')){
+throw new RangeError(`Invalid ISO duration: ${isoDuration}`);
+}
+const secFloat=m[8]?Number(m[8].replace(',','.')):0;
+const seconds=Math.trunc(secFloat);
+const ms=Math.round((secFloat-seconds)*1000);
+return{
+years:m[2]?Number(m[2]):0,
+months:m[3]?Number(m[3]):0,
+weeks:m[4]?Number(m[4]):0,
+days:m[5]?Number(m[5]):0,
+hours:m[6]?Number(m[6]):0,
+minutes:m[7]?Number(m[7]):0,
+seconds,
+ms,
+negative:m[1]==='-',
+};
+}
+function toISODuration(duration){
+if(!duration||typeof duration!=='object')return'PT0S';
+const sign=hasOwnKey(duration,'negative')&&duration.negative?'-':'';
+const y=hasOwnKey(duration,'years')&&duration.years?`${Math.trunc(duration.years)}Y`:'';
+const mo=hasOwnKey(duration,'months')&&duration.months?`${Math.trunc(duration.months)}M`:'';
+const w=hasOwnKey(duration,'weeks')&&duration.weeks?`${Math.trunc(duration.weeks)}W`:'';
+const d=hasOwnKey(duration,'days')&&duration.days?`${Math.trunc(duration.days)}D`:'';
+const h=hasOwnKey(duration,'hours')&&duration.hours?`${Math.trunc(duration.hours)}H`:'';
+const mi=hasOwnKey(duration,'minutes')&&duration.minutes?`${Math.trunc(duration.minutes)}M`:'';
+const secVal=(hasOwnKey(duration,'seconds')&&duration.seconds?duration.seconds:0)+
+(hasOwnKey(duration,'ms')&&duration.ms?duration.ms/1000:0);
+const s=secVal?`${Number(secVal.toFixed(3))}S`:'';
+const datePart=`${y}${mo}${w}${d}`;
+const timePart=`${h}${mi}${s}`;
+if(!datePart&&!timePart)return'PT0S';
+return`${sign}P${datePart}${timePart ? 'T' + timePart : ''}`;
+}
 function cloneDate(input){
 return toDate(input);
 }
@@ -387,6 +674,8 @@ const _FALLBACK_TIMEZONES=[
 'Australia/Sydney',
 'Pacific/Auckland',
 ];
+const _WALL_STR_RE=
+/^([+-]?\d{4,6})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/;
 let _tzToCountryCache=null;
 let _countryToTzsCache=null;
 function _ensureCountryMaps(){
@@ -447,25 +736,26 @@ if(parts[i].type==='timeZoneName')return parts[i].value;
 }
 return timeZone;
 }
-function toUTC(date,fromTimeZone){
+function toUTC(
+date,
+fromTimeZone,
+disambiguation='compatible'
+){
 const d=assertValidDate(date);
 if(!fromTimeZone||isUtcZoneName(fromTimeZone)){
 return new Date(d.getTime());
 }
-const y=d.getFullYear();
-const m=d.getMonth();
-const day=d.getDate();
-const hh=d.getHours();
-const mm=d.getMinutes();
-const ss=d.getSeconds();
-const ms=d.getMilliseconds();
-const wallUtc=new Date(Date.UTC(y,m,day,hh,mm,ss,ms));
-if(y>=0&&y<100)wallUtc.setUTCFullYear(y);
-const guessMs=wallUtc.getTime();
-const offset1=getZoneOffsetMs(new Date(guessMs),fromTimeZone);
-const utc1=guessMs-offset1;
-const offset2=getZoneOffsetMs(new Date(utc1),fromTimeZone);
-return new Date(offset2!==offset1?guessMs-offset2:utc1);
+return resolveWallClockToUTC(
+d.getFullYear(),
+d.getMonth()+1,
+d.getDate(),
+d.getHours(),
+d.getMinutes(),
+d.getSeconds(),
+d.getMilliseconds(),
+fromTimeZone,
+disambiguation
+);
 }
 function fromUTC(date,timeZone){
 const d=assertValidDate(date);
@@ -483,14 +773,54 @@ parts.second,
 d.getMilliseconds()
 );
 }
-function convertZone(date,fromTimeZone,toTimeZone){
+function convertZone(
+date,
+fromTimeZone,
+toTimeZone,
+disambiguation='compatible'
+){
 const utcDate=isUtcZoneName(fromTimeZone)
 ?assertValidDate(date)
-:toUTC(date,fromTimeZone);
+:toUTC(date,fromTimeZone,disambiguation);
 if(isUtcZoneName(toTimeZone)){
 return new Date(utcDate.getTime());
 }
 return fromUTC(utcDate,toTimeZone);
+}
+function parseInZone(
+wallClock,
+timeZone,
+disambiguation='compatible'
+){
+if(typeof wallClock==='string'){
+const m=_WALL_STR_RE.exec(wallClock.trim());
+if(!m)throw new RangeError(`Invalid wall-clock string: ${wallClock}`);
+const year=Number(m[1]);
+const month=Number(m[2]);
+const day=Number(m[3]);
+const hour=m[4]?Number(m[4]):0;
+const minute=m[5]?Number(m[5]):0;
+const second=m[6]?Number(m[6]):0;
+const ms=m[7]?Number(m[7].padEnd(3,'0')):0;
+if(month<1||month>12||day<1||day>daysInMonthNumber(year,month)||hour>23||minute>59||second>59){
+throw new RangeError(`Invalid calendar date/time: ${wallClock}`);
+}
+return resolveWallClockToUTC(year,month,day,hour,minute,second,ms,timeZone,disambiguation);
+}
+if(wallClock&&typeof wallClock==='object'){
+const year=Math.trunc(wallClock.year);
+const month=Math.trunc(wallClock.month);
+const day=Math.trunc(wallClock.day);
+const hour=Math.trunc(wallClock.hour??0);
+const minute=Math.trunc(wallClock.minute??0);
+const second=Math.trunc(wallClock.second??0);
+const ms=Math.trunc(wallClock.ms??0);
+if(month<1||month>12||day<1||day>daysInMonthNumber(year,month)||hour>23||minute>59||second>59){
+throw new RangeError('Invalid wall-clock parts');
+}
+return resolveWallClockToUTC(year,month,day,hour,minute,second,ms,timeZone,disambiguation);
+}
+throw new RangeError('Invalid wallClock input');
 }
 function getOffsetMinutes(date,timeZone){
 const d=assertValidDate(date);
@@ -512,17 +842,202 @@ const d=assertValidDate(date);
 const tz=timeZone||getLocalTimezone();
 if(isUtcZoneName(tz))return false;
 const year=timeZone?getZoneParts(d,tz).year:d.getFullYear();
-const jan=new Date(Date.UTC(year,0,1,12,0,0));
-const jul=new Date(Date.UTC(year,6,1,12,0,0));
-if(year>=0&&year<100){
-jan.setUTCFullYear(year);
-jul.setUTCFullYear(year);
+let minOff=Infinity;
+let maxOff=-Infinity;
+for(let m=0;m<12;m++){
+const probe=new Date(Date.UTC(year,m,15,12,0,0));
+if(year>=0&&year<100)probe.setUTCFullYear(year);
+const off=getOffsetMinutes(probe,tz);
+if(off<minOff)minOff=off;
+if(off>maxOff)maxOff=off;
 }
-const janOff=getOffsetMinutes(jan,tz);
-const julOff=getOffsetMinutes(jul,tz);
-if(janOff===julOff)return false;
-const standardOff=Math.min(janOff,julOff);
-return getOffsetMinutes(d,tz)>standardOff;
+if(minOff===maxOff)return false;
+return getOffsetMinutes(d,tz)>minOff;
+}
+function getDSTTransitions(year,timeZone){
+const y=Math.trunc(year);
+if(isUtcZoneName(timeZone)){
+return{year:y,timeZone,transitions:[],springForward:null,fallBack:null};
+}
+const yearStart=Date.UTC(y,0,1,0,0,0);
+const yearEnd=Date.UTC(y+1,0,1,0,0,0);
+const step=7*MS_DAY;
+const transitions=[];
+let prevMs=yearStart;
+let prevOff=getOffsetMinutes(prevMs,timeZone);
+for(let curMs=yearStart+step;curMs<=yearEnd+step;curMs+=step){
+const bounded=Math.min(curMs,yearEnd);
+const curOff=getOffsetMinutes(bounded,timeZone);
+if(curOff!==prevOff){
+let lo=prevMs;
+let hi=bounded;
+while(hi-lo>MS_SECOND){
+const mid=Math.floor((lo+hi)/2);
+if(getOffsetMinutes(mid,timeZone)===prevOff){
+lo=mid;
+}else{
+hi=mid;
+}
+}
+const fromOff=getOffsetMinutes(lo,timeZone);
+const toOff=getOffsetMinutes(hi,timeZone);
+if(hi<yearEnd&&fromOff!==toOff){
+const delta=toOff-fromOff;
+transitions.push({
+at:new Date(hi),
+fromOffsetMinutes:fromOff,
+toOffsetMinutes:toOff,
+deltaMinutes:delta,
+type:delta>0?'spring-forward':'fall-back',
+});
+}
+}
+prevMs=bounded;
+prevOff=curOff;
+if(bounded===yearEnd)break;
+}
+let springForward=null;
+let fallBack=null;
+for(let i=0;i<transitions.length;i++){
+if(transitions[i].type==='spring-forward'&&!springForward)springForward=transitions[i].at;
+if(transitions[i].type==='fall-back'&&!fallBack)fallBack=transitions[i].at;
+}
+return{year:y,timeZone,transitions,springForward,fallBack};
+}
+function addInZone(date,amount,unit,timeZone){
+const d=assertValidDate(date);
+const canonical=normalizeUnit(unit);
+if(canonical==='ms')return new Date(d.getTime()+amount);
+if(canonical==='second')return new Date(d.getTime()+amount*MS_SECOND);
+if(canonical==='minute')return new Date(d.getTime()+amount*MS_MINUTE);
+if(canonical==='hour')return new Date(d.getTime()+amount*MS_HOUR);
+const p=isUtcZoneName(timeZone)
+?{
+year:d.getUTCFullYear(),
+month:d.getUTCMonth()+1,
+day:d.getUTCDate(),
+hour:d.getUTCHours(),
+minute:d.getUTCMinutes(),
+second:d.getUTCSeconds(),
+}
+:getZoneParts(d,timeZone);
+const ms=d.getMilliseconds();
+const n=Math.trunc(amount);
+if(canonical==='day'||canonical==='week'||canonical==='isoWeek'){
+const dayShift=canonical==='day'?n:n*7;
+const shifted=new Date(Date.UTC(p.year,p.month-1,p.day+dayShift));
+return resolveWallClockToUTC(
+shifted.getUTCFullYear(),
+shifted.getUTCMonth()+1,
+shifted.getUTCDate(),
+p.hour,
+p.minute,
+p.second,
+ms,
+timeZone,
+'compatible'
+);
+}
+const totalMonthsShift=
+canonical==='month'?n:canonical==='quarter'?n*3:n*12;
+const targetIdx=p.month-1+totalMonthsShift;
+const targetYear=p.year+Math.floor(targetIdx/12);
+const targetMonth=((targetIdx%12)+12)%12+1;
+const targetDay=Math.min(p.day,daysInMonthNumber(targetYear,targetMonth));
+return resolveWallClockToUTC(targetYear,targetMonth,targetDay,p.hour,p.minute,p.second,ms,timeZone,'compatible');
+}
+function subInZone(date,amount,unit,timeZone){
+return addInZone(date,-amount,unit,timeZone);
+}
+function _zoneBoundary(
+date,
+unit,
+timeZone,
+weekStartsOn,
+isEnd
+){
+const d=assertValidDate(date);
+const canonical=normalizeUnit(unit);
+if(canonical==='ms')return d;
+const p=isUtcZoneName(timeZone)
+?{
+year:d.getUTCFullYear(),
+month:d.getUTCMonth()+1,
+day:d.getUTCDate(),
+hour:d.getUTCHours(),
+minute:d.getUTCMinutes(),
+second:d.getUTCSeconds(),
+weekday:d.getUTCDay(),
+}
+:getZoneParts(d,timeZone);
+const disambig=isEnd?'later':'earlier';
+let y=p.year;
+let m=p.month;
+let day=p.day;
+let hh=isEnd?23:0;
+let mm=isEnd?59:0;
+let ss=isEnd?59:0;
+const ms=isEnd?999:0;
+switch(canonical){
+case'year':
+m=isEnd?12:1;
+day=isEnd?31:1;
+break;
+case'quarter':{
+const qStart=Math.floor((p.month-1)/3)*3+1;
+m=isEnd?qStart+2:qStart;
+day=isEnd?daysInMonthNumber(y,m):1;
+break;
+}
+case'month':
+day=isEnd?daysInMonthNumber(y,m):1;
+break;
+case'week':
+case'isoWeek':{
+const startDay=canonical==='isoWeek'?1:weekStartsOn;
+const diff=(p.weekday-startDay+7)%7;
+const shift=isEnd?6-diff:-diff;
+const shifted=new Date(Date.UTC(y,m-1,day+shift));
+y=shifted.getUTCFullYear();
+m=shifted.getUTCMonth()+1;
+day=shifted.getUTCDate();
+break;
+}
+case'day':
+break;
+case'hour':
+hh=p.hour;
+break;
+case'minute':
+hh=p.hour;
+mm=p.minute;
+break;
+case'second':
+hh=p.hour;
+mm=p.minute;
+ss=p.second;
+break;
+}
+return resolveWallClockToUTC(y,m,day,hh,mm,ss,ms,timeZone,disambig);
+}
+function startOfInZone(
+date,
+unit,
+timeZone,
+weekStartsOn=0
+){
+return _zoneBoundary(date,unit,timeZone,weekStartsOn,false);
+}
+function endOfInZone(
+date,
+unit,
+timeZone,
+weekStartsOn=0
+){
+return _zoneBoundary(date,unit,timeZone,weekStartsOn,true);
+}
+function isSameInZone(a,b,unit,timeZone){
+return startOfInZone(a,unit,timeZone).getTime()===startOfInZone(b,unit,timeZone).getTime();
 }
 function startOfDayUTC(date){
 const d=toDate(date);
@@ -639,7 +1154,37 @@ out.sort((a,b)=>a.countryName.localeCompare(b.countryName,locale));
 return out;
 }
 const _TOKEN_RE=
-/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|dd|HH|H|hh|h|mm|m|ss|s|SSS|A|a|ZZ|Z/g;
+/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DDD|DD|Do|D|dddd|ddd|dd|HH|H|hh|h|mm|m|ss|s|SSS|WW|W|Q|X|x|zzz|z|A|a|ZZ|Z/g;
+function _ordinal(n){
+const mod100=n%100;
+if(mod100>=11&&mod100<=13)return`${n}th`;
+switch(n%10){
+case 1:return`${n}st`;
+case 2:return`${n}nd`;
+case 3:return`${n}rd`;
+default:return`${n}th`;
+}
+}
+function _dayOfYearParts(year,month1To12,day){
+return Math.round((Date.UTC(year,month1To12-1,day)-Date.UTC(year,0,0))/MS_DAY);
+}
+function _isoWeekParts(year,month1To12,day){
+const utc=new Date(Date.UTC(year,month1To12-1,day));
+if(year>=0&&year<100)utc.setUTCFullYear(year);
+const dayNum=utc.getUTCDay()||7;
+utc.setUTCDate(utc.getUTCDate()+4-dayNum);
+const yearStart=new Date(Date.UTC(utc.getUTCFullYear(),0,1));
+if(utc.getUTCFullYear()>=0&&utc.getUTCFullYear()<100)yearStart.setUTCFullYear(utc.getUTCFullYear());
+return Math.ceil(((utc.getTime()-yearStart.getTime())/MS_DAY+1)/7);
+}
+function _formatZoneAbbr(date,style,locale,timeZone){
+if(timeZone==='UTC')return style==='short'?'UTC':'Coordinated Universal Time';
+const parts=getDtf(locale,{timeZone,timeZoneName:style}).formatToParts(date);
+for(let i=0;i<parts.length;i++){
+if(parts[i].type==='timeZoneName')return parts[i].value;
+}
+return timeZone||'UTC';
+}
 function _formatWithParts(
 date,
 parts,
@@ -666,8 +1211,12 @@ case'MM':
 return pad2(parts.month);
 case'M':
 return String(parts.month);
+case'DDD':
+return String(_dayOfYearParts(parts.year,parts.month,parts.day));
 case'DD':
 return pad2(parts.day);
+case'Do':
+return _ordinal(parts.day);
 case'D':
 return String(parts.day);
 case'dddd':
@@ -694,6 +1243,20 @@ case's':
 return String(parts.second);
 case'SSS':
 return pad3(ms);
+case'WW':
+return pad2(_isoWeekParts(parts.year,parts.month,parts.day));
+case'W':
+return String(_isoWeekParts(parts.year,parts.month,parts.day));
+case'Q':
+return String(Math.floor((parts.month-1)/3)+1);
+case'X':
+return String(Math.floor(date.getTime()/MS_SECOND));
+case'x':
+return String(date.getTime());
+case'zzz':
+return _formatZoneAbbr(date,'long',locale,timeZone);
+case'z':
+return _formatZoneAbbr(date,'short',locale,timeZone);
 case'A':
 return h24<12?'AM':'PM';
 case'a':
@@ -974,6 +1537,58 @@ return()=>{
 stopped=true;
 clearInterval(timer);
 };
+}
+function formatRange(
+start,
+end,
+options={dateStyle:'medium'},
+locale
+){
+const s=toDate(start);
+const e=toDate(end);
+if(!isValidRawDate(s)||!isValidRawDate(e))return'Invalid Date';
+const fmt=getDtf(locale,options);
+const anyFmt=fmt;
+if(typeof anyFmt.formatRange==='function'){
+return s.getTime()<=e.getTime()?anyFmt.formatRange(s,e):anyFmt.formatRange(e,s);
+}
+return`${fmt.format(s)} – ${fmt.format(e)}`;
+}
+function calendarTime(
+date,
+refDate=new Date(),
+locale,
+timeZone
+){
+const d=toDate(date);
+const ref=toDate(refDate);
+if(!isValidRawDate(d)||!isValidRawDate(ref))return'Invalid Date';
+const dp=timeZone
+?getZoneParts(d,timeZone)
+:{year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()};
+const rp=timeZone
+?getZoneParts(ref,timeZone)
+:{year:ref.getFullYear(),month:ref.getMonth()+1,day:ref.getDate()};
+const dayDiff=Math.round(
+(Date.UTC(dp.year,dp.month-1,dp.day)-Date.UTC(rp.year,rp.month-1,rp.day))/MS_DAY
+);
+const timeStr=getDtf(locale,{timeStyle:'short',timeZone}).format(d);
+if(dayDiff===0||dayDiff===1||dayDiff===-1){
+const labelRaw=getRtf(locale,{numeric:'auto'}).format(dayDiff,'day');
+const label=labelRaw.charAt(0).toUpperCase()+labelRaw.slice(1);
+return`${label} at ${timeStr}`;
+}
+if(dayDiff>1&&dayDiff<7){
+const weekday=getDtf(locale,{weekday:'long',timeZone}).format(d);
+return`${weekday} at ${timeStr}`;
+}
+return getDtf(locale,{dateStyle:'medium',timeStyle:'short',timeZone}).format(d);
+}
+function fromNow(date,locale){
+return relativeTime(date,new Date(),locale);
+}
+function toNow(date,locale){
+return relativeTime(new Date(),date,locale);
 }
 function _addMonthsClamped(date,totalMonths){
 const targetMonthIndex=date.getMonth()+totalMonths;
@@ -1428,6 +2043,31 @@ const weeks=Math.floor(shifted/7);
 const rem=((shifted%7)+7)%7;
 return weeks*5+Math.min(rem,5);
 }
+function _toYmdKey(d){
+return`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+function _buildBizMatcher(options)
+{
+const weekendSet=new Set(
+options?.weekendDays&&options.weekendDays.length>0?options.weekendDays:[0,6]
+);
+const holidaySet=new Set();
+if(options?.holidays){
+for(let i=0;i<options.holidays.length;i++){
+holidaySet.add(_toYmdKey(assertValidDate(options.holidays[i],'holiday')));
+}
+}
+return{weekendSet,holidaySet};
+}
+function isBusinessDay(date,options){
+const d=assertValidDate(date);
+if(!options||(!options.holidays?.length&&!options.weekendDays?.length)){
+const dow=d.getDay();
+return dow!==0&&dow!==6;
+}
+const{weekendSet,holidaySet}=_buildBizMatcher(options);
+return!weekendSet.has(d.getDay())&&!holidaySet.has(_toYmdKey(d));
+}
 function diffMs(a,b){
 return assertValidDate(a).getTime()-assertValidDate(b).getTime();
 }
@@ -1492,18 +2132,45 @@ months+=12;
 }
 return{years,months,days};
 }
-function diffBusinessDays(start,end){
+function diffBusinessDays(
+start,
+end,
+options
+){
 const s=assertValidDate(start,'start');
 const e=assertValidDate(end,'end');
+if(!options||(!options.holidays?.length&&!options.weekendDays?.length)){
 const sIdx=Math.floor(Date.UTC(s.getFullYear(),s.getMonth(),s.getDate())/MS_DAY);
 const eIdx=Math.floor(Date.UTC(e.getFullYear(),e.getMonth(),e.getDate())/MS_DAY);
 return _countWeekdaysFromMondayEpoch(eIdx)-_countWeekdaysFromMondayEpoch(sIdx);
 }
-function addBusinessDays(date,days){
+const{weekendSet,holidaySet}=_buildBizMatcher(options);
+const sMid=buildLocalDate(s.getFullYear(),s.getMonth(),s.getDate());
+const eMid=buildLocalDate(e.getFullYear(),e.getMonth(),e.getDate());
+if(sMid.getTime()===eMid.getTime())return 0;
+const dir=eMid.getTime()>sMid.getTime()?1:-1;
+const from=dir>0?sMid:eMid;
+const to=dir>0?eMid:sMid;
+let count=0;
+const cursor=new Date(from.getTime());
+while(cursor.getTime()<to.getTime()){
+if(!weekendSet.has(cursor.getDay())&&!holidaySet.has(_toYmdKey(cursor))){
+count++;
+}
+cursor.setDate(cursor.getDate()+1);
+}
+return dir*count;
+}
+function addBusinessDays(
+date,
+days,
+options
+){
 const d=assertValidDate(date);
 let remaining=Math.trunc(days);
 if(remaining===0)return d;
 const dir=remaining>0?1:-1;
+if(!options||(!options.holidays?.length&&!options.weekendDays?.length)){
 const dow=d.getDay();
 if(dow===0||dow===6){
 const shift=dir>0?(dow===6?2:1):(dow===6?-1:-2);
@@ -1522,6 +2189,16 @@ const day=d.getDay();
 if(day!==0&&day!==6){
 remaining-=dir;
 }
+}
+}
+return d;
+}
+const{weekendSet,holidaySet}=_buildBizMatcher(options);
+if(weekendSet.size>=7)throw new RangeError('weekendDays cannot exclude all 7 days');
+while(remaining!==0){
+d.setDate(d.getDate()+dir);
+if(!weekendSet.has(d.getDay())&&!holidaySet.has(_toYmdKey(d))){
+remaining-=dir;
 }
 }
 return d;
@@ -1602,6 +2279,45 @@ merged.push({start:new Date(curStart),end:new Date(curEnd)});
 }
 return merged;
 }
+function clampInterval(interval,bounds){
+const iLo=Math.min(assertValidDate(interval.start).getTime(),assertValidDate(interval.end).getTime());
+const iHi=Math.max(assertValidDate(interval.start).getTime(),assertValidDate(interval.end).getTime());
+const bLo=Math.min(assertValidDate(bounds.start).getTime(),assertValidDate(bounds.end).getTime());
+const bHi=Math.max(assertValidDate(bounds.start).getTime(),assertValidDate(bounds.end).getTime());
+const clampedStart=Math.max(bLo,Math.min(bHi,iLo));
+const clampedEnd=Math.max(clampedStart,Math.min(bHi,iHi));
+return{start:new Date(clampedStart),end:new Date(clampedEnd)};
+}
+function getMonthGrid(
+year,
+month1To12,
+weekStartsOn=0
+){
+const y=Math.trunc(year);
+const m=Math.trunc(month1To12);
+if(m<1||m>12)throw new RangeError(`Invalid month (1-12): ${month1To12}`);
+const first=buildLocalDate(y,m-1,1);
+const offset=(first.getDay()-weekStartsOn+7)%7;
+const cursor=buildLocalDate(y,m-1,1-offset);
+const nowDate=new Date();
+const todayKey=_toYmdKey(nowDate);
+const cells=[];
+for(let i=0;i<42;i++){
+const cellDate=new Date(cursor.getTime());
+const dow=cellDate.getDay();
+cells.push({
+date:cellDate,
+year:cellDate.getFullYear(),
+month:cellDate.getMonth()+1,
+day:cellDate.getDate(),
+isCurrentMonth:cellDate.getFullYear()===y&&cellDate.getMonth()+1===m,
+isWeekend:dow===0||dow===6,
+isToday:_toYmdKey(cellDate)===todayKey,
+});
+cursor.setDate(cursor.getDate()+1);
+}
+return cells;
+}
 function diffYears(a,b,precise=false){
 return diffIn(a,b,'year',precise);
 }
@@ -1626,8 +2342,125 @@ return diffIn(a,b,'second',precise);
 function elapsedMs(start,end=new Date()){
 return Math.max(0,diffMs(end,start));
 }
-const VERSION='1.0.0';
-const fdk={VERSION,now,utcNow,parseDate,fromUnix,fromUnixMs,toUnix,toUnixMs,fromISO,toISO,cloneDate,isValidDate,today,tomorrow,yesterday,toUTC,fromUTC,convertZone,getOffsetMinutes,getOffsetString,getLocalTimezone,isDST,startOfDayUTC,endOfDayUTC,getTimezones,getCountryTimezones,getTimezoneCountry,getTimezoneInfo,listTimezones,listCountries,format,formatUTC,formatInZone,formatIntl,relativeTime,humanizeDuration,countdown,liveRelativeTime,liveClock,formatDate,formatTime,formatDateTime,formatShort,formatLong,liveTimezoneList,addYears,addMonths,addWeeks,addDays,addHours,addMinutes,addSeconds,addMs,subTime,startOf,endOf,setParts,clampDate,subYears,subMonths,subWeeks,subDays,subHours,subMinutes,subSeconds,subMs,addTime,lowerBound,upperBound,startOfToday,endOfToday,startOfWeek,endOfWeek,startOfMonth,endOfMonth,startOfYear,endOfYear,isBefore,isAfter,isSame,isSameDay,isSameMonth,isSameYear,isBetween,isToday,isYesterday,isTomorrow,isWeekend,isWeekday,isLeapYear,daysInMonth,dayOfYear,weekOfYear,quarterOfYear,minDate,maxDate,isSameOrBefore,isSameOrAfter,compareDates,sortDates,closestDate,isPast,isFuture,isThisWeek,isThisMonth,isThisYear,daysInYear,diffMs,diffIn,age,diffBusinessDays,addBusinessDays,nextWeekday,eachDayOfInterval,eachMonthOfInterval,intervalsOverlap,mergeIntervals,diffYears,diffMonths,diffWeeks,diffDays,diffHours,diffMinutes,diffSeconds,elapsedMs};
+function _addByUnit(d,amount,unit){
+switch(normalizeUnit(unit)){
+case'year':return addYears(d,amount);
+case'quarter':return addMonths(d,amount*3);
+case'month':return addMonths(d,amount);
+case'week':
+case'isoWeek':return addWeeks(d,amount);
+case'day':return addDays(d,amount);
+case'hour':return addHours(d,amount);
+case'minute':return addMinutes(d,amount);
+case'second':return addSeconds(d,amount);
+case'ms':return addMs(d,amount);
+}
+}
+function _unwrapInput(val){
+if(val!==null&&typeof val==='object'&&'value'in val&&val.value instanceof Date){
+return val.value;
+}
+return val;
+}
+function chain(input=new Date()){
+const d=toDate(_unwrapInput(input));
+return{
+get value(){
+return new Date(d.getTime());
+},
+toDate:()=>new Date(d.getTime()),
+valueOf:()=>d.getTime(),
+clone:()=>chain(d),
+isValid:()=>isValidRawDate(d),
+toISO:()=>toISO(d),
+toUnix:()=>toUnix(d),
+toUnixMs:()=>toUnixMs(d),
+year:()=>d.getFullYear(),
+month:()=>d.getMonth()+1,
+date:()=>d.getDate(),
+day:()=>d.getDay(),
+hour:()=>d.getHours(),
+minute:()=>d.getMinutes(),
+second:()=>d.getSeconds(),
+millisecond:()=>d.getMilliseconds(),
+format:(pattern,locale)=>format(d,pattern,locale),
+formatUTC:(pattern,locale)=>formatUTC(d,pattern,locale),
+formatInZone:(tz,opts,locale)=>formatInZone(d,tz,opts,locale),
+formatDate:(tz)=>formatDate(d,tz),
+formatTime:(tz)=>formatTime(d,tz),
+formatDateTime:(tz)=>formatDateTime(d,tz),
+formatShort:(locale)=>formatShort(d,locale),
+formatLong:(locale)=>formatLong(d,locale),
+relativeTime:(base,locale)=>relativeTime(d,base?_unwrapInput(base):new Date(),locale),
+calendarTime:(ref,locale,tz)=>calendarTime(d,ref?_unwrapInput(ref):new Date(),locale,tz),
+fromNow:(locale)=>fromNow(d,locale),
+toNow:(locale)=>toNow(d,locale),
+add:(amount,unit)=>chain(_addByUnit(d,amount,unit)),
+sub:(amount,unit)=>chain(_addByUnit(d,-amount,unit)),
+addTime:(dur)=>chain(addTime(d,dur)),
+subTime:(dur)=>chain(subTime(d,dur)),
+addYears:(n)=>chain(addYears(d,n)),
+addMonths:(n)=>chain(addMonths(d,n)),
+addWeeks:(n)=>chain(addWeeks(d,n)),
+addDays:(n)=>chain(addDays(d,n)),
+addHours:(n)=>chain(addHours(d,n)),
+addMinutes:(n)=>chain(addMinutes(d,n)),
+addSeconds:(n)=>chain(addSeconds(d,n)),
+addMs:(n)=>chain(addMs(d,n)),
+subYears:(n)=>chain(subYears(d,n)),
+subMonths:(n)=>chain(subMonths(d,n)),
+subWeeks:(n)=>chain(subWeeks(d,n)),
+subDays:(n)=>chain(subDays(d,n)),
+subHours:(n)=>chain(subHours(d,n)),
+subMinutes:(n)=>chain(subMinutes(d,n)),
+subSeconds:(n)=>chain(subSeconds(d,n)),
+subMs:(n)=>chain(subMs(d,n)),
+addInZone:(n,unit,tz)=>chain(addInZone(d,n,unit,tz)),
+subInZone:(n,unit,tz)=>chain(subInZone(d,n,unit,tz)),
+addBusinessDays:(n,opts)=>chain(addBusinessDays(d,n,opts)),
+startOf:(unit,weekStartsOn)=>chain(startOf(d,unit,weekStartsOn)),
+endOf:(unit,weekStartsOn)=>chain(endOf(d,unit,weekStartsOn)),
+startOfInZone:(unit,tz,weekStartsOn)=>chain(startOfInZone(d,unit,tz,weekStartsOn)),
+endOfInZone:(unit,tz,weekStartsOn)=>chain(endOfInZone(d,unit,tz,weekStartsOn)),
+set:(parts)=>chain(setParts(d,parts)),
+clamp:(min,max)=>chain(clampDate(d,_unwrapInput(min),_unwrapInput(max))),
+lowerBound:(min)=>chain(lowerBound(d,_unwrapInput(min))),
+upperBound:(max)=>chain(upperBound(d,_unwrapInput(max))),
+toUTC:(tz,disambig)=>chain(toUTC(d,tz,disambig)),
+fromUTC:(tz)=>chain(fromUTC(d,tz)),
+convertZone:(fromTz,toTz,disambig)=>chain(convertZone(d,fromTz,toTz,disambig)),
+isBefore:(other,unit)=>isBefore(d,_unwrapInput(other),unit),
+isAfter:(other,unit)=>isAfter(d,_unwrapInput(other),unit),
+isSame:(other,unit)=>isSame(d,_unwrapInput(other),unit),
+isSameOrBefore:(other,unit)=>isSameOrBefore(d,_unwrapInput(other),unit),
+isSameOrAfter:(other,unit)=>isSameOrAfter(d,_unwrapInput(other),unit),
+isSameDay:(other)=>isSameDay(d,_unwrapInput(other)),
+isSameMonth:(other)=>isSameMonth(d,_unwrapInput(other)),
+isSameYear:(other)=>isSameYear(d,_unwrapInput(other)),
+isSameInZone:(other,unit,tz)=>isSameInZone(d,_unwrapInput(other),unit,tz),
+isBetween:(start,end,inc)=>isBetween(d,_unwrapInput(start),_unwrapInput(end),inc),
+isDST:(tz)=>isDST(d,tz),
+isToday:()=>isToday(d),
+isYesterday:()=>isYesterday(d),
+isTomorrow:()=>isTomorrow(d),
+isWeekend:()=>isWeekend(d),
+isWeekday:()=>isWeekday(d),
+isLeapYear:()=>isLeapYear(d),
+daysInMonth:()=>daysInMonth(d),
+dayOfYear:()=>dayOfYear(d),
+weekOfYear:()=>weekOfYear(d),
+quarterOfYear:()=>quarterOfYear(d),
+diff:(other,unit='ms',precise=false)=>diffIn(d,_unwrapInput(other),unit,precise),
+diffDays:(other,precise=false)=>diffDays(d,_unwrapInput(other),precise),
+diffBusinessDays:(other,opts)=>diffBusinessDays(d,_unwrapInput(other),opts),
+age:(ref)=>age(d,ref?_unwrapInput(ref):new Date()),
+};
+}
+function dk(input=new Date()){
+return chain(input);
+}
+const VERSION='1.1.0';
+const fdk={VERSION,now,utcNow,parseDate,fromUnix,fromUnixMs,toUnix,toUnixMs,fromISO,toISO,parseFormat,parseISODuration,toISODuration,cloneDate,isValidDate,today,tomorrow,yesterday,toUTC,fromUTC,convertZone,parseInZone,getOffsetMinutes,getOffsetString,getLocalTimezone,isDST,getDSTTransitions,addInZone,subInZone,startOfInZone,endOfInZone,isSameInZone,startOfDayUTC,endOfDayUTC,getTimezones,getCountryTimezones,getTimezoneCountry,getTimezoneInfo,listTimezones,listCountries,format,formatUTC,formatInZone,formatIntl,relativeTime,humanizeDuration,countdown,liveRelativeTime,liveClock,formatDate,formatTime,formatDateTime,formatShort,formatLong,liveTimezoneList,formatRange,calendarTime,fromNow,toNow,addYears,addMonths,addWeeks,addDays,addHours,addMinutes,addSeconds,addMs,subTime,startOf,endOf,setParts,clampDate,subYears,subMonths,subWeeks,subDays,subHours,subMinutes,subSeconds,subMs,addTime,lowerBound,upperBound,startOfToday,endOfToday,startOfWeek,endOfWeek,startOfMonth,endOfMonth,startOfYear,endOfYear,isBefore,isAfter,isSame,isSameDay,isSameMonth,isSameYear,isBetween,isToday,isYesterday,isTomorrow,isWeekend,isWeekday,isLeapYear,daysInMonth,dayOfYear,weekOfYear,quarterOfYear,minDate,maxDate,isSameOrBefore,isSameOrAfter,compareDates,sortDates,closestDate,isPast,isFuture,isThisWeek,isThisMonth,isThisYear,daysInYear,isBusinessDay,diffMs,diffIn,age,diffBusinessDays,addBusinessDays,nextWeekday,eachDayOfInterval,eachMonthOfInterval,intervalsOverlap,mergeIntervals,clampInterval,getMonthGrid,diffYears,diffMonths,diffWeeks,diffDays,diffHours,diffMinutes,diffSeconds,elapsedMs,chain,dk};
 g.FastDateKit = fdk;
 g.fdk = fdk;
 })(typeof globalThis!=='undefined'?globalThis:window);

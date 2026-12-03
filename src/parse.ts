@@ -3,13 +3,57 @@ import {
   MS_SECOND,
   assertValidDate,
   buildLocalDate,
+  daysInMonthNumber,
+  getDtf,
+  hasOwnKey,
   isValidRawDate,
+  resolveWallClockToUTC,
   toDate,
 } from './internal/helpers.ts';
-import type { DateInput } from './internal/helpers.ts';
+import type { DateInput, DstDisambiguation } from './internal/helpers.ts';
+
+export interface ParsedISODuration {
+  years: number;
+  months: number;
+  weeks: number;
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  ms: number;
+  negative: boolean;
+}
 
 const _ISO_RE =
   /^([+-]?\d{4,6})(?:-(\d{2})(?:-(\d{2}))?)?(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?(?:Z|([+-]\d{2}):?(\d{2}))?$/i;
+
+const _ISO_DUR_RE =
+  /^([+-])?P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:[.,]\d+)?)S)?)?$/i;
+
+const _PARSE_FMT_TOKEN_RE =
+  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|SSS|A|a|ZZ|Z/g;
+
+let _enMonthLong: string[] | null = null;
+let _enMonthShort: string[] | null = null;
+
+function _getEnMonths(): { long: string[]; short: string[] } {
+  if (!_enMonthLong || !_enMonthShort) {
+    _enMonthLong = [];
+    _enMonthShort = [];
+    const lFmt = getDtf('en-US', { month: 'long', timeZone: 'UTC' });
+    const sFmt = getDtf('en-US', { month: 'short', timeZone: 'UTC' });
+    for (let m = 0; m < 12; m++) {
+      const ref = new Date(Date.UTC(2026, m, 15));
+      _enMonthLong.push(lFmt.format(ref).toLowerCase());
+      _enMonthShort.push(sFmt.format(ref).toLowerCase());
+    }
+  }
+  return { long: _enMonthLong, short: _enMonthShort };
+}
+
+function _escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 /** Returns a fresh Date representing the current instant. */
 export function now(): Date {
@@ -104,6 +148,234 @@ export function fromISO(iso: string): Date {
 /** Formats a DateInput as an ISO-8601 UTC string. */
 export function toISO(input: DateInput): string {
   return assertValidDate(input).toISOString();
+}
+
+/**
+ * Parses a custom formatted date string (e.g. `'25/12/2026 04:30 PM'` with `'DD/MM/YYYY hh:mm A'`)
+ * strictly into an immutable Date (returns Invalid Date on mismatch or calendar overflow).
+ */
+export function parseFormat(
+  input: string,
+  pattern: string,
+  timeZone?: string,
+  disambiguation: DstDisambiguation = 'compatible'
+): Date {
+  if (typeof input !== 'string' || typeof pattern !== 'string' || !input.trim() || !pattern) {
+    return new Date(NaN);
+  }
+
+  const tokens: string[] = [];
+  let regexStr = '^';
+  let lastIndex = 0;
+  _PARSE_FMT_TOKEN_RE.lastIndex = 0;
+
+  let m: RegExpExecArray | null;
+  while ((m = _PARSE_FMT_TOKEN_RE.exec(pattern)) !== null) {
+    if (m.index > lastIndex) {
+      regexStr += _escapeRegex(pattern.slice(lastIndex, m.index));
+    }
+    if (m[1] !== undefined) {
+      regexStr += _escapeRegex(m[1]);
+    } else {
+      const tok = m[0];
+      tokens.push(tok);
+      switch (tok) {
+        case 'YYYY': regexStr += '(\\d{4})'; break;
+        case 'YY': regexStr += '(\\d{2})'; break;
+        case 'MMMM': regexStr += '([A-Za-z]+)'; break;
+        case 'MMM': regexStr += '([A-Za-z]{3})'; break;
+        case 'MM':
+        case 'DD':
+        case 'HH':
+        case 'hh':
+        case 'mm':
+        case 'ss':
+          regexStr += '(\\d{2})';
+          break;
+        case 'M':
+        case 'D':
+        case 'H':
+        case 'h':
+        case 'm':
+        case 's':
+          regexStr += '(\\d{1,2})';
+          break;
+        case 'SSS': regexStr += '(\\d{1,3})'; break;
+        case 'A':
+        case 'a':
+          regexStr += '(AM|PM|am|pm)';
+          break;
+        case 'Z': regexStr += '(Z|[+-]\\d{2}:\\d{2})'; break;
+        case 'ZZ': regexStr += '(Z|[+-]\\d{4})'; break;
+      }
+    }
+    lastIndex = m.index + m[0].length;
+  }
+  if (lastIndex < pattern.length) {
+    regexStr += _escapeRegex(pattern.slice(lastIndex));
+  }
+  regexStr += '$';
+
+  const parsed = new RegExp(regexStr).exec(input.trim());
+  if (!parsed) return new Date(NaN);
+
+  const nowRef = new Date();
+  let year = nowRef.getFullYear();
+  let month = 1;
+  let day = 1;
+  let hour24: number | null = null;
+  let hour12: number | null = null;
+  let meridiem: 'AM' | 'PM' | null = null;
+  let minute = 0;
+  let second = 0;
+  let ms = 0;
+  let zoneOffsetMin: number | null = null;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    const val = parsed[i + 1];
+    switch (tok) {
+      case 'YYYY': year = Number(val); break;
+      case 'YY': {
+        const y2 = Number(val);
+        year = y2 >= 70 ? 1900 + y2 : 2000 + y2;
+        break;
+      }
+      case 'MMMM': {
+        const idx = _getEnMonths().long.indexOf(val.toLowerCase());
+        if (idx < 0) return new Date(NaN);
+        month = idx + 1;
+        break;
+      }
+      case 'MMM': {
+        const idx = _getEnMonths().short.indexOf(val.toLowerCase());
+        if (idx < 0) return new Date(NaN);
+        month = idx + 1;
+        break;
+      }
+      case 'MM':
+      case 'M':
+        month = Number(val);
+        break;
+      case 'DD':
+      case 'D':
+        day = Number(val);
+        break;
+      case 'HH':
+      case 'H':
+        hour24 = Number(val);
+        break;
+      case 'hh':
+      case 'h':
+        hour12 = Number(val);
+        break;
+      case 'mm':
+      case 'm':
+        minute = Number(val);
+        break;
+      case 'ss':
+      case 's':
+        second = Number(val);
+        break;
+      case 'SSS':
+        ms = Number(val.padEnd(3, '0'));
+        break;
+      case 'A':
+      case 'a':
+        meridiem = val.toUpperCase() === 'PM' ? 'PM' : 'AM';
+        break;
+      case 'Z':
+      case 'ZZ': {
+        if (val === 'Z') {
+          zoneOffsetMin = 0;
+        } else {
+          const clean = val.replace(':', '');
+          const sign = clean.startsWith('-') ? -1 : 1;
+          const oh = Number(clean.slice(1, 3));
+          const om = Number(clean.slice(3, 5));
+          if (oh > 23 || om > 59) return new Date(NaN);
+          zoneOffsetMin = sign * (oh * 60 + om);
+        }
+        break;
+      }
+    }
+  }
+
+  let hour = 0;
+  if (hour24 !== null) {
+    hour = hour24;
+  } else if (hour12 !== null) {
+    if (hour12 < 1 || hour12 > 12) return new Date(NaN);
+    hour = meridiem === 'PM' ? (hour12 === 12 ? 12 : hour12 + 12) : (hour12 === 12 ? 0 : hour12);
+  }
+
+  if (
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > daysInMonthNumber(year, month) ||
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59 ||
+    second < 0 ||
+    second > 59
+  ) {
+    return new Date(NaN);
+  }
+
+  if (zoneOffsetMin !== null) {
+    const utc = new Date(Date.UTC(year, month - 1, day, hour, minute, second, ms));
+    if (year >= 0 && year < 100) utc.setUTCFullYear(year);
+    return new Date(utc.getTime() - zoneOffsetMin * 60000);
+  }
+  if (timeZone) {
+    return resolveWallClockToUTC(year, month, day, hour, minute, second, ms, timeZone, disambiguation);
+  }
+  return buildLocalDate(year, month - 1, day, hour, minute, second, ms);
+}
+
+/** Parses an ISO-8601 duration string (e.g. `'P1Y2M3DT4H5M6.5S'`) into structured fields. */
+export function parseISODuration(isoDuration: string): ParsedISODuration {
+  if (typeof isoDuration !== 'string') throw new RangeError('Invalid ISO duration');
+  const trimmed = isoDuration.trim();
+  const m = _ISO_DUR_RE.exec(trimmed);
+  if (!m || trimmed === 'P' || trimmed === '+P' || trimmed === '-P' || trimmed.endsWith('T')) {
+    throw new RangeError(`Invalid ISO duration: ${isoDuration}`);
+  }
+  const secFloat = m[8] ? Number(m[8].replace(',', '.')) : 0;
+  const seconds = Math.trunc(secFloat);
+  const ms = Math.round((secFloat - seconds) * 1000);
+  return {
+    years: m[2] ? Number(m[2]) : 0,
+    months: m[3] ? Number(m[3]) : 0,
+    weeks: m[4] ? Number(m[4]) : 0,
+    days: m[5] ? Number(m[5]) : 0,
+    hours: m[6] ? Number(m[6]) : 0,
+    minutes: m[7] ? Number(m[7]) : 0,
+    seconds,
+    ms,
+    negative: m[1] === '-',
+  };
+}
+
+/** Serializes a duration object into an ISO-8601 duration string (e.g. `'P2DT3H30M'`). */
+export function toISODuration(duration: Partial<ParsedISODuration>): string {
+  if (!duration || typeof duration !== 'object') return 'PT0S';
+  const sign = hasOwnKey(duration, 'negative') && duration.negative ? '-' : '';
+  const y = hasOwnKey(duration, 'years') && duration.years ? `${Math.trunc(duration.years)}Y` : '';
+  const mo = hasOwnKey(duration, 'months') && duration.months ? `${Math.trunc(duration.months)}M` : '';
+  const w = hasOwnKey(duration, 'weeks') && duration.weeks ? `${Math.trunc(duration.weeks)}W` : '';
+  const d = hasOwnKey(duration, 'days') && duration.days ? `${Math.trunc(duration.days)}D` : '';
+  const h = hasOwnKey(duration, 'hours') && duration.hours ? `${Math.trunc(duration.hours)}H` : '';
+  const mi = hasOwnKey(duration, 'minutes') && duration.minutes ? `${Math.trunc(duration.minutes)}M` : '';
+  const secVal = (hasOwnKey(duration, 'seconds') && duration.seconds ? duration.seconds : 0) +
+    (hasOwnKey(duration, 'ms') && duration.ms ? duration.ms / 1000 : 0);
+  const s = secVal ? `${Number(secVal.toFixed(3))}S` : '';
+  const datePart = `${y}${mo}${w}${d}`;
+  const timePart = `${h}${mi}${s}`;
+  if (!datePart && !timePart) return 'PT0S';
+  return `${sign}P${datePart}${timePart ? 'T' + timePart : ''}`;
 }
 
 /** Returns a fresh cloned Date instance without mutating the input. */

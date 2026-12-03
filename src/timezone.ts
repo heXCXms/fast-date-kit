@@ -1,16 +1,22 @@
 import {
+  MS_DAY,
+  MS_HOUR,
   MS_MINUTE,
+  MS_SECOND,
   assertValidDate,
   buildLocalDate,
+  daysInMonthNumber,
   formatOffsetMinutes,
   getDtf,
   getZoneOffsetMs,
   getZoneParts,
   isUtcZoneName,
+  normalizeUnit,
   pad2,
+  resolveWallClockToUTC,
   toDate,
 } from './internal/helpers.ts';
-import type { DateInput } from './internal/helpers.ts';
+import type { DateInput, DstDisambiguation, TimeUnit } from './internal/helpers.ts';
 
 export interface TimezoneCountry {
   countryCode: string;
@@ -36,6 +42,32 @@ export interface TimezoneInfo {
   formatted: string;
 }
 
+export interface WallClockParts {
+  year: number;
+  month: number;
+  day: number;
+  hour?: number;
+  minute?: number;
+  second?: number;
+  ms?: number;
+}
+
+export interface DstTransition {
+  at: Date;
+  fromOffsetMinutes: number;
+  toOffsetMinutes: number;
+  deltaMinutes: number;
+  type: 'spring-forward' | 'fall-back';
+}
+
+export interface DstTransitionsResult {
+  year: number;
+  timeZone: string;
+  transitions: DstTransition[];
+  springForward: Date | null;
+  fallBack: Date | null;
+}
+
 const _FALLBACK_TIMEZONES = [
   'UTC',
   'America/New_York',
@@ -53,6 +85,9 @@ const _FALLBACK_TIMEZONES = [
   'Australia/Sydney',
   'Pacific/Auckland',
 ];
+
+const _WALL_STR_RE =
+  /^([+-]?\d{4,6})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/;
 
 let _tzToCountryCache: Map<string, string> | null = null;
 let _countryToTzsCache: Map<string, string[]> | null = null;
@@ -107,7 +142,7 @@ function _getRegionDisplayName(countryCode: string, locale = 'en'): string {
       return new Intl.DisplayNames([locale], { type: 'region' }).of(countryCode) || countryCode;
     }
   } catch {
-    // Fallback to country code
+    // Fallback
   }
   return countryCode;
 }
@@ -126,29 +161,28 @@ function _getZoneNamePart(date: Date, timeZone: string, style: 'short' | 'long',
 
 /**
  * Converts a Date (interpreted as wall-clock time in `fromTimeZone` when provided,
- * or normalized to a fresh UTC instant when omitted) to a UTC Date.
+ * or normalized to a fresh UTC instant when omitted) to a UTC Date with DST disambiguation.
  */
-export function toUTC(date: DateInput, fromTimeZone?: string): Date {
+export function toUTC(
+  date: DateInput,
+  fromTimeZone?: string,
+  disambiguation: DstDisambiguation = 'compatible'
+): Date {
   const d = assertValidDate(date);
   if (!fromTimeZone || isUtcZoneName(fromTimeZone)) {
     return new Date(d.getTime());
   }
-  const y = d.getFullYear();
-  const m = d.getMonth();
-  const day = d.getDate();
-  const hh = d.getHours();
-  const mm = d.getMinutes();
-  const ss = d.getSeconds();
-  const ms = d.getMilliseconds();
-
-  const wallUtc = new Date(Date.UTC(y, m, day, hh, mm, ss, ms));
-  if (y >= 0 && y < 100) wallUtc.setUTCFullYear(y);
-  const guessMs = wallUtc.getTime();
-
-  const offset1 = getZoneOffsetMs(new Date(guessMs), fromTimeZone);
-  const utc1 = guessMs - offset1;
-  const offset2 = getZoneOffsetMs(new Date(utc1), fromTimeZone);
-  return new Date(offset2 !== offset1 ? guessMs - offset2 : utc1);
+  return resolveWallClockToUTC(
+    d.getFullYear(),
+    d.getMonth() + 1,
+    d.getDate(),
+    d.getHours(),
+    d.getMinutes(),
+    d.getSeconds(),
+    d.getMilliseconds(),
+    fromTimeZone,
+    disambiguation
+  );
 }
 
 /**
@@ -174,17 +208,60 @@ export function fromUTC(date: DateInput, timeZone?: string): Date {
 
 /**
  * Converts a Date between two IANA timezones (or `'UTC'`).
- * When `fromTimeZone` is `'UTC'`, `date` is read as an epoch instant; otherwise its wall-clock
- * is interpreted in `fromTimeZone` and projected to `toTimeZone`.
  */
-export function convertZone(date: DateInput, fromTimeZone: string, toTimeZone: string): Date {
+export function convertZone(
+  date: DateInput,
+  fromTimeZone: string,
+  toTimeZone: string,
+  disambiguation: DstDisambiguation = 'compatible'
+): Date {
   const utcDate = isUtcZoneName(fromTimeZone)
     ? assertValidDate(date)
-    : toUTC(date, fromTimeZone);
+    : toUTC(date, fromTimeZone, disambiguation);
   if (isUtcZoneName(toTimeZone)) {
     return new Date(utcDate.getTime());
   }
   return fromUTC(utcDate, toTimeZone);
+}
+
+/**
+ * Parses a wall-clock string (`'YYYY-MM-DD HH:mm:ss'`) or `{ year, month, day, ... }`
+ * directly in `timeZone` into a true UTC Date without host-timezone distortion.
+ */
+export function parseInZone(
+  wallClock: string | WallClockParts,
+  timeZone: string,
+  disambiguation: DstDisambiguation = 'compatible'
+): Date {
+  if (typeof wallClock === 'string') {
+    const m = _WALL_STR_RE.exec(wallClock.trim());
+    if (!m) throw new RangeError(`Invalid wall-clock string: ${wallClock}`);
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    const hour = m[4] ? Number(m[4]) : 0;
+    const minute = m[5] ? Number(m[5]) : 0;
+    const second = m[6] ? Number(m[6]) : 0;
+    const ms = m[7] ? Number(m[7].padEnd(3, '0')) : 0;
+    if (month < 1 || month > 12 || day < 1 || day > daysInMonthNumber(year, month) || hour > 23 || minute > 59 || second > 59) {
+      throw new RangeError(`Invalid calendar date/time: ${wallClock}`);
+    }
+    return resolveWallClockToUTC(year, month, day, hour, minute, second, ms, timeZone, disambiguation);
+  }
+  if (wallClock && typeof wallClock === 'object') {
+    const year = Math.trunc(wallClock.year);
+    const month = Math.trunc(wallClock.month);
+    const day = Math.trunc(wallClock.day);
+    const hour = Math.trunc(wallClock.hour ?? 0);
+    const minute = Math.trunc(wallClock.minute ?? 0);
+    const second = Math.trunc(wallClock.second ?? 0);
+    const ms = Math.trunc(wallClock.ms ?? 0);
+    if (month < 1 || month > 12 || day < 1 || day > daysInMonthNumber(year, month) || hour > 23 || minute > 59 || second > 59) {
+      throw new RangeError('Invalid wall-clock parts');
+    }
+    return resolveWallClockToUTC(year, month, day, hour, minute, second, ms, timeZone, disambiguation);
+  }
+  throw new RangeError('Invalid wallClock input');
 }
 
 /** Returns the UTC offset in minutes East of UTC (e.g. +330 for Asia/Kolkata, -240 for EDT). */
@@ -208,24 +285,235 @@ export function getLocalTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
-/** Determines whether Daylight Saving Time is active at `date` in `timeZone` (or local zone). */
+/**
+ * Determines whether Daylight Saving Time is active at `date` in `timeZone` (or local zone).
+ * Samples all 12 months so non-standard DST schedules (including Ramadan pauses) are handled accurately.
+ */
 export function isDST(date: DateInput, timeZone?: string): boolean {
   const d = assertValidDate(date);
   const tz = timeZone || getLocalTimezone();
   if (isUtcZoneName(tz)) return false;
 
   const year = timeZone ? getZoneParts(d, tz).year : d.getFullYear();
-  const jan = new Date(Date.UTC(year, 0, 1, 12, 0, 0));
-  const jul = new Date(Date.UTC(year, 6, 1, 12, 0, 0));
-  if (year >= 0 && year < 100) {
-    jan.setUTCFullYear(year);
-    jul.setUTCFullYear(year);
+  let minOff = Infinity;
+  let maxOff = -Infinity;
+  for (let m = 0; m < 12; m++) {
+    const probe = new Date(Date.UTC(year, m, 15, 12, 0, 0));
+    if (year >= 0 && year < 100) probe.setUTCFullYear(year);
+    const off = getOffsetMinutes(probe, tz);
+    if (off < minOff) minOff = off;
+    if (off > maxOff) maxOff = off;
   }
-  const janOff = getOffsetMinutes(jan, tz);
-  const julOff = getOffsetMinutes(jul, tz);
-  if (janOff === julOff) return false;
-  const standardOff = Math.min(janOff, julOff);
-  return getOffsetMinutes(d, tz) > standardOff;
+  if (minOff === maxOff) return false;
+  return getOffsetMinutes(d, tz) > minOff;
+}
+
+/** Finds all DST transitions (exact UTC instant & offset delta) for `year` in `timeZone`. */
+export function getDSTTransitions(year: number, timeZone: string): DstTransitionsResult {
+  const y = Math.trunc(year);
+  if (isUtcZoneName(timeZone)) {
+    return { year: y, timeZone, transitions: [], springForward: null, fallBack: null };
+  }
+  const yearStart = Date.UTC(y, 0, 1, 0, 0, 0);
+  const yearEnd = Date.UTC(y + 1, 0, 1, 0, 0, 0);
+  const step = 7 * MS_DAY;
+  const transitions: DstTransition[] = [];
+
+  let prevMs = yearStart;
+  let prevOff = getOffsetMinutes(prevMs, timeZone);
+
+  for (let curMs = yearStart + step; curMs <= yearEnd + step; curMs += step) {
+    const bounded = Math.min(curMs, yearEnd);
+    const curOff = getOffsetMinutes(bounded, timeZone);
+    if (curOff !== prevOff) {
+      let lo = prevMs;
+      let hi = bounded;
+      while (hi - lo > MS_SECOND) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (getOffsetMinutes(mid, timeZone) === prevOff) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      const fromOff = getOffsetMinutes(lo, timeZone);
+      const toOff = getOffsetMinutes(hi, timeZone);
+      if (hi < yearEnd && fromOff !== toOff) {
+        const delta = toOff - fromOff;
+        transitions.push({
+          at: new Date(hi),
+          fromOffsetMinutes: fromOff,
+          toOffsetMinutes: toOff,
+          deltaMinutes: delta,
+          type: delta > 0 ? 'spring-forward' : 'fall-back',
+        });
+      }
+    }
+    prevMs = bounded;
+    prevOff = curOff;
+    if (bounded === yearEnd) break;
+  }
+
+  let springForward: Date | null = null;
+  let fallBack: Date | null = null;
+  for (let i = 0; i < transitions.length; i++) {
+    if (transitions[i].type === 'spring-forward' && !springForward) springForward = transitions[i].at;
+    if (transitions[i].type === 'fall-back' && !fallBack) fallBack = transitions[i].at;
+  }
+  return { year: y, timeZone, transitions, springForward, fallBack };
+}
+
+/** Adds `amount` of `unit` directly inside `timeZone`, preserving wall-clock time across DST shifts. */
+export function addInZone(date: DateInput, amount: number, unit: TimeUnit, timeZone: string): Date {
+  const d = assertValidDate(date);
+  const canonical = normalizeUnit(unit);
+  if (canonical === 'ms') return new Date(d.getTime() + amount);
+  if (canonical === 'second') return new Date(d.getTime() + amount * MS_SECOND);
+  if (canonical === 'minute') return new Date(d.getTime() + amount * MS_MINUTE);
+  if (canonical === 'hour') return new Date(d.getTime() + amount * MS_HOUR);
+
+  const p = isUtcZoneName(timeZone)
+    ? {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+        hour: d.getUTCHours(),
+        minute: d.getUTCMinutes(),
+        second: d.getUTCSeconds(),
+      }
+    : getZoneParts(d, timeZone);
+  const ms = d.getMilliseconds();
+  const n = Math.trunc(amount);
+
+  if (canonical === 'day' || canonical === 'week' || canonical === 'isoWeek') {
+    const dayShift = canonical === 'day' ? n : n * 7;
+    const shifted = new Date(Date.UTC(p.year, p.month - 1, p.day + dayShift));
+    return resolveWallClockToUTC(
+      shifted.getUTCFullYear(),
+      shifted.getUTCMonth() + 1,
+      shifted.getUTCDate(),
+      p.hour,
+      p.minute,
+      p.second,
+      ms,
+      timeZone,
+      'compatible'
+    );
+  }
+
+  const totalMonthsShift =
+    canonical === 'month' ? n : canonical === 'quarter' ? n * 3 : n * 12;
+  const targetIdx = p.month - 1 + totalMonthsShift;
+  const targetYear = p.year + Math.floor(targetIdx / 12);
+  const targetMonth = ((targetIdx % 12) + 12) % 12 + 1;
+  const targetDay = Math.min(p.day, daysInMonthNumber(targetYear, targetMonth));
+  return resolveWallClockToUTC(targetYear, targetMonth, targetDay, p.hour, p.minute, p.second, ms, timeZone, 'compatible');
+}
+
+/** Subtracts `amount` of `unit` directly inside `timeZone` across DST transitions. */
+export function subInZone(date: DateInput, amount: number, unit: TimeUnit, timeZone: string): Date {
+  return addInZone(date, -amount, unit, timeZone);
+}
+
+function _zoneBoundary(
+  date: DateInput,
+  unit: TimeUnit,
+  timeZone: string,
+  weekStartsOn: 0 | 1,
+  isEnd: boolean
+): Date {
+  const d = assertValidDate(date);
+  const canonical = normalizeUnit(unit);
+  if (canonical === 'ms') return d;
+
+  const p = isUtcZoneName(timeZone)
+    ? {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+        hour: d.getUTCHours(),
+        minute: d.getUTCMinutes(),
+        second: d.getUTCSeconds(),
+        weekday: d.getUTCDay(),
+      }
+    : getZoneParts(d, timeZone);
+
+  const disambig: DstDisambiguation = isEnd ? 'later' : 'earlier';
+  let y = p.year;
+  let m = p.month;
+  let day = p.day;
+  let hh = isEnd ? 23 : 0;
+  let mm = isEnd ? 59 : 0;
+  let ss = isEnd ? 59 : 0;
+  const ms = isEnd ? 999 : 0;
+
+  switch (canonical) {
+    case 'year':
+      m = isEnd ? 12 : 1;
+      day = isEnd ? 31 : 1;
+      break;
+    case 'quarter': {
+      const qStart = Math.floor((p.month - 1) / 3) * 3 + 1;
+      m = isEnd ? qStart + 2 : qStart;
+      day = isEnd ? daysInMonthNumber(y, m) : 1;
+      break;
+    }
+    case 'month':
+      day = isEnd ? daysInMonthNumber(y, m) : 1;
+      break;
+    case 'week':
+    case 'isoWeek': {
+      const startDay = canonical === 'isoWeek' ? 1 : weekStartsOn;
+      const diff = (p.weekday - startDay + 7) % 7;
+      const shift = isEnd ? 6 - diff : -diff;
+      const shifted = new Date(Date.UTC(y, m - 1, day + shift));
+      y = shifted.getUTCFullYear();
+      m = shifted.getUTCMonth() + 1;
+      day = shifted.getUTCDate();
+      break;
+    }
+    case 'day':
+      break;
+    case 'hour':
+      hh = p.hour;
+      break;
+    case 'minute':
+      hh = p.hour;
+      mm = p.minute;
+      break;
+    case 'second':
+      hh = p.hour;
+      mm = p.minute;
+      ss = p.second;
+      break;
+  }
+
+  return resolveWallClockToUTC(y, m, day, hh, mm, ss, ms, timeZone, disambig);
+}
+
+/** Snaps `date` to the start of `unit` in `timeZone` (host-timezone independent, DST-aware). */
+export function startOfInZone(
+  date: DateInput,
+  unit: TimeUnit,
+  timeZone: string,
+  weekStartsOn: 0 | 1 = 0
+): Date {
+  return _zoneBoundary(date, unit, timeZone, weekStartsOn, false);
+}
+
+/** Snaps `date` to the end of `unit` in `timeZone` (host-timezone independent, DST-aware). */
+export function endOfInZone(
+  date: DateInput,
+  unit: TimeUnit,
+  timeZone: string,
+  weekStartsOn: 0 | 1 = 0
+): Date {
+  return _zoneBoundary(date, unit, timeZone, weekStartsOn, true);
+}
+
+/** Returns true if `a` and `b` fall in the same `unit` inside `timeZone`. */
+export function isSameInZone(a: DateInput, b: DateInput, unit: TimeUnit, timeZone: string): boolean {
+  return startOfInZone(a, unit, timeZone).getTime() === startOfInZone(b, unit, timeZone).getTime();
 }
 
 /** Returns a fresh Date set to 00:00:00.000 UTC for the given date's UTC calendar day. */
