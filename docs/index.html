@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="pixar-liquid" data-scanlines="on">
+<html lang="en" data-scanlines="on">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FastDateKit — Liquid Glass &amp; Retro Pixar 3D Date, Timezone &amp; Live Formatting Console</title>
+  <title>FastDateKit — Zero-Dependency TypeScript Date, UTC, Timezone &amp; Live Formatting</title>
   <meta name="description" content="FastDateKit (fast-date-kit) is a zero-dependency, 11.1 KB gzipped, TypeScript-first immutable Date, Time, UTC, IANA Timezone, Country Code, and Live-Formatting utility library built on native Intl APIs.">
   <meta name="keywords" content="fast-date-kit, typescript date library, zero dependency date, utc timezone converter, iana timezone list, timezone country code, live clock, relative time, countdown, business days, date shortcuts, immutable date">
   <meta name="author" content="heXCXms">
   <link rel="canonical" href="https://fast-date-kit-docs.web.app/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="FastDateKit — Date, UTC, Timezone &amp; Live Formatting Console">
+  <meta property="og:title" content="FastDateKit — TypeScript Date, UTC, Timezone &amp; Live Formatting">
   <meta property="og:description" content="Zero-dependency, 11.1 KB gzipped, TypeScript-first Date, UTC, 400+ IANA Timezones with Country Codes, Shortcuts &amp; Live Formatting.">
   <meta property="og:url" content="https://fast-date-kit-docs.web.app/">
   <meta property="og:site_name" content="FastDateKit">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="FastDateKit — TypeScript Date, UTC &amp; IANA Timezone Console">
+  <meta name="twitter:title" content="FastDateKit — TypeScript Date, UTC &amp; IANA Timezone Library">
   <meta name="twitter:description" content="124 immutable Date, Time, UTC, IANA Timezone, Country Code, Diff &amp; Live Formatting utilities in ~11.1 KB gzip.">
 
   <script type="application/ld+json">
@@ -47,53 +47,114 @@
   <style>
     :root {
       --font-display: ui-rounded, "Nunito", "Quicksand", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
-      --surface-dark: #0c091a;
-      --surface-card: #131026;
-      --surface-input: #191533;
-      --surface-border: rgba(167, 139, 250, 0.28);
-      --text-main: #f3f0ff;
-      --text-dim: #b4abd8;
-      --accent: #ff8e72;
-      --accent-2: #a78bfa;
+      --bg-dark: #0a0816;
+      --card-bg: #120f24;
+      --card-elev: #181430;
+      --code-bg: #080612;
+      --border: rgba(167, 139, 250, 0.22);
+      --border-strong: rgba(167, 139, 250, 0.44);
+      --text: #f4f1ff;
+      --text-dim: #a9a1cf;
+      --coral: #ff8e72;
+      --violet: #a78bfa;
+      --sky: #7dd3fc;
       --ok: #4ade80;
       --err: #fb7185;
     }
 
-    html[data-theme="crt-green"] {
-      --surface-card: #0b1b10;
-      --surface-input: #102516;
-      --surface-border: rgba(92, 255, 141, 0.32);
-      --text-main: #d8ffe2;
-      --text-dim: #5fd684;
-      --accent: #5cff8d;
-      --accent-2: #b8ffcb;
-    }
-
-    html[data-theme="amber-1984"] {
-      --surface-card: #1d1306;
-      --surface-input: #281b09;
-      --surface-border: rgba(255, 176, 0, 0.34);
-      --text-main: #ffe6ab;
-      --text-dim: #d4931d;
-      --accent: #ffb000;
-      --accent-2: #ffd97d;
-    }
-
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      background: var(--surface-dark);
-      color: var(--text-main);
-      font-family: var(--font-display);
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: var(--font-sans);
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
     }
+
+    /* Sticky Solid Dark Navigation Bar */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0a0816;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--coral);
+      background: rgba(255, 142, 114, 0.12);
+      border: 1px solid rgba(255, 142, 114, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-links a, .nav-btn {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: color 0.16s ease, background-color 0.16s ease;
+    }
+    .nav-links a:hover, .nav-btn:hover {
+      color: #ffffff;
+      background: var(--card-elev);
+    }
+    .bmac-pill {
+      background: #ffdd00 !important;
+      color: #111111 !important;
+      font-weight: 700 !important;
+      border-radius: 8px;
+      padding: 6px 12px !important;
+      text-decoration: none;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .bmac-pill:hover { transform: translateY(-1px); opacity: 0.94; }
 
     /* =========================================================================
        HERO STAGE: CONTROLLED GRADIENT MESH + PIXEL STARFIELD + 10% NEON GRID
-       + 5% CRT SCANLINES + EXACTLY 4 LIQUID GLASS LAYERS (3 Z-LEVELS)
+       + 5% CRT SCANLINES + STRICTLY 4 LIQUID GLASS LAYERS (3 Z-LEVELS)
        ========================================================================= */
     .liquid-hero {
       position: relative;
@@ -106,7 +167,6 @@
         linear-gradient(135deg, #16123f 0%, #4c1d95 52%, #e86f5c 100%);
     }
 
-    /* Subtle pixel-art starfield */
     .pixel-stars {
       position: absolute;
       inset: 0;
@@ -125,7 +185,6 @@
       opacity: 0.75;
     }
 
-    /* Faint neon grid lines at 10% opacity */
     .neon-grid {
       position: absolute;
       inset: 0;
@@ -138,7 +197,6 @@
       -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
     }
 
-    /* CRT scanline overlay at 5% opacity across the full hero section */
     html[data-scanlines="on"] .crt-scanlines {
       position: absolute;
       inset: 0;
@@ -160,7 +218,6 @@
       margin: 0 auto;
     }
 
-    /* Micro-labels: monospace, uppercase, 11px, rgba(255,255,255,0.6) */
     .micro-label {
       font-family: var(--font-mono);
       text-transform: uppercase;
@@ -175,10 +232,10 @@
       font-weight: 800;
       color: #ffffff;
       margin: 0;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
 
-    /* Shared liquid glass specular top edge + hover lift (ONLY transform & opacity animated, NEVER blur) */
+    /* Liquid glass: animate ONLY transform & opacity, NEVER blur */
     .glass-panel {
       position: relative;
       will-change: transform;
@@ -209,14 +266,9 @@
       transition: opacity 0.28s ease;
     }
 
-    .glass-panel:hover {
-      transform: translateY(-4px);
-    }
-
+    .glass-panel:hover { transform: translateY(-4px); }
     .glass-panel:hover::before,
-    .glass-panel:hover::after {
-      opacity: 1;
-    }
+    .glass-panel:hover::after { opacity: 1; }
 
     /* Z-Level 1: Deep Frost */
     .glass-deep {
@@ -226,35 +278,28 @@
       border-radius: 24px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 18px 46px rgba(10, 6, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      padding: 28px;
+      padding: 26px;
     }
 
     .deep-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
-
-    .hero-title {
-      font-size: clamp(28px, 4vw, 42px);
-      line-height: 1.1;
-    }
+    .hero-title { font-size: clamp(28px, 4vw, 40px); line-height: 1.08; }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 22px;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
       align-items: stretch;
     }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
 
-    @media (max-width: 860px) {
-      .hero-grid { grid-template-columns: 1fr; }
-    }
-
-    /* Z-Level 2: Mid Frost (3D Pixar Character Stage) */
+    /* Z-Level 2: Mid Frost */
     .glass-mid {
       backdrop-filter: blur(18px) saturate(1.6);
       -webkit-backdrop-filter: blur(18px) saturate(1.6);
@@ -262,22 +307,21 @@
       border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      padding: 22px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      min-height: 310px;
+      min-height: 295px;
     }
 
-    /* Specular edge highlight where character's warm light hits glass */
     .character-edge-glow {
       position: absolute;
       bottom: 0;
       left: 18%;
       right: 18%;
       height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(255, 210, 178, 0.9), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 210, 178, 0.92), transparent);
       opacity: 0.78;
       pointer-events: none;
     }
@@ -291,40 +335,33 @@
       flex: 1;
       width: 100%;
     }
-
     .pixar-char {
-      width: 205px;
-      height: 205px;
+      width: 196px;
+      height: 196px;
       animation: floatChar 3.8s ease-in-out infinite;
       will-change: transform;
     }
-
     .glass-floor-shadow {
-      width: 126px;
-      height: 20px;
+      width: 122px;
+      height: 18px;
       border-radius: 50%;
       background: radial-gradient(ellipse at center, rgba(16, 8, 36, 0.52) 0%, rgba(16, 8, 36, 0) 72%);
-      margin-top: -8px;
+      margin-top: -6px;
       animation: shadowPulse 3.8s ease-in-out infinite;
       will-change: transform, opacity;
     }
 
     @keyframes floatChar {
       0%, 100% { transform: translateY(0px) rotate(-1deg); }
-      50% { transform: translateY(-10px) rotate(1.2deg); }
+      50% { transform: translateY(-9px) rotate(1.2deg); }
     }
-
     @keyframes shadowPulse {
       0%, 100% { transform: scale(1); opacity: 0.85; }
       50% { transform: scale(0.86); opacity: 0.52; }
     }
 
-    /* Z-Level 3: Front Frost (max 2 sibling front-frost cards -> 4 glass layers total!) */
-    .front-stack {
-      display: grid;
-      gap: 18px;
-      align-content: space-between;
-    }
+    /* Z-Level 3: Front Frost (2 sibling cards = 4 glass layers total) */
+    .front-stack { display: grid; gap: 16px; align-content: space-between; }
 
     .glass-front {
       backdrop-filter: blur(10px) saturate(1.8);
@@ -336,278 +373,347 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
-    /* ONE pixel-font label in the front-frost card */
     .pixel-tag {
       display: inline-block;
       align-self: flex-start;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.2em;
       color: #fff3b0;
       background: rgba(16, 10, 42, 0.65);
       padding: 4px 10px;
       border-radius: 4px;
       text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
-      animation: blinkSoft 1.8s steps(2, start) infinite;
     }
 
-    @keyframes blinkSoft {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.68; }
-    }
-
-    /* Beveled outset border on ONE element ONLY (this retro CTA button) */
+    /* Beveled outset border on ONE element ONLY */
     .retro-bevel-btn {
       align-self: flex-start;
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #16102f;
       background: linear-gradient(180deg, #ffe29a 0%, #ff9f7f 100%);
       border: 3px outset #fff1c9;
-      padding: 10px 18px;
+      padding: 9px 18px;
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .retro-bevel-btn:hover { transform: translateY(-2px); opacity: 0.96; }
-    .retro-bevel-btn:active { transform: translateY(1px); }
 
     .front-clock-readout {
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: 32px;
+      font-size: clamp(24px, 3vw, 32px);
       line-height: 1.1;
       color: #ffffff;
-      letter-spacing: 0.02em;
     }
 
     /* =========================================================================
-       SOLID DARK BODY WORKBENCH (ALL BODY TEXT & INTERACTIVE TOOLS ON SOLID DARK)
+       SOLID DARK CONTENT & INTERACTIVE DOCS (ZERO GLASS, ZERO BODY ON GLASS)
        ========================================================================= */
-    .workbench {
+    .main-content {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 26px 20px 44px;
+      padding: 28px 20px 56px;
       display: grid;
-      gap: 18px;
+      gap: 24px;
     }
 
     .solid-card {
-      background: var(--surface-card);
-      border: 1px solid var(--surface-border);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 22px;
     }
 
-    .toolbar-bar {
+    .section-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
       gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-
-    .toolbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .flat-btn, select, input, textarea {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-main);
-      background: var(--surface-input);
-      border: 1px solid var(--surface-border);
-      border-radius: 8px;
-      padding: 7px 11px;
-    }
-
-    .flat-btn {
-      cursor: pointer;
-      text-decoration: none;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .flat-btn:hover { border-color: var(--accent); color: #ffffff; }
-
-    .bmac-btn {
-      background: #ffdd00;
-      color: #111111;
-      border-color: #ffdd00;
-    }
-    .bmac-btn:hover { color: #000000; opacity: 0.92; }
-
-    .lead-copy {
+    .section-head h2 {
       margin: 0;
-      color: var(--text-dim);
-      font-size: 14px;
-      max-width: 68ch;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .stat-tile {
-      background: var(--surface-input);
-      border: 1px solid var(--surface-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .stat-tile .lbl {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-    .stat-tile .val {
-      font-weight: 800;
-      font-size: 15px;
-      color: #ffffff;
-      margin-top: 2px;
-    }
-
-    h2.sec-title {
-      margin: 0 0 12px 0;
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: 17px;
+      font-size: 20px;
       color: #ffffff;
+    }
+    .section-head p {
+      margin: 4px 0 0 0;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--coral);
+    }
+
+    /* Install & CDN Quick Bar */
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .install-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--surface-border);
-      padding-bottom: 8px;
-    }
-    h2.sec-title span {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--accent);
-      letter-spacing: 0.1em;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 18px;
-    }
-
-    .clocks-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
     }
-    .clock-tile {
-      background: var(--surface-input);
-      border: 1px solid var(--surface-border);
-      border-radius: 10px;
-      padding: 10px 12px;
+    .install-box code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--sky);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .clock-zone { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
-    .clock-time { font-family: var(--font-mono); font-size: 19px; font-weight: 800; color: #ffffff; margin: 3px 0; }
-    .clock-date { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
 
-    .form-row {
+    .btn-flat {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-flat:hover { background: #231d44; border-color: var(--violet); transform: translateY(-1px); }
+    .btn-flat.primary {
+      background: linear-gradient(135deg, #6d4aff, #db617b);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn-flat.active {
+      background: #2b2355;
+      border-color: var(--coral);
+      color: #ffffff;
+    }
+
+    /* Recipes Section */
+    .tab-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
-      align-items: center;
+      margin-bottom: 14px;
     }
-    .form-row input[type="text"],
-    .form-row select { flex: 1 1 180px; }
+    .recipe-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) { .recipe-split { grid-template-columns: 1fr; } }
 
-    .output-screen {
-      background: #080614;
-      border: 1px solid var(--surface-border);
-      border-radius: 10px;
-      padding: 11px 13px;
+    .code-panel {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    pre.code-block {
+      margin: 0;
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e4dcff;
       white-space: pre-wrap;
       word-break: break-word;
-      min-height: 44px;
-      color: var(--accent-2);
+    }
+    .code-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    .tz-table-wrap {
-      max-height: 310px;
-      overflow-y: auto;
-      border: 1px solid var(--surface-border);
-      border-radius: 10px;
-      background: #080614;
+    .output-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ok);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 90px;
     }
-    table.tz-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
-    .tz-table th, .tz-table td {
-      text-align: left;
-      padding: 7px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .tz-table th {
-      position: sticky;
-      top: 0;
-      background: var(--surface-input);
-      color: #ffffff;
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-    .tz-table tr:hover td { background: rgba(167, 139, 250, 0.1); }
 
-    .explorer-layout {
+    /* Interactive Function Explorer */
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .explorer-grid {
       display: grid;
-      grid-template-columns: 290px 1fr;
-      gap: 14px;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
     }
-    @media (max-width: 860px) { .explorer-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .explorer-grid { grid-template-columns: 1fr; } }
+
+    .input-ctrl, select, textarea {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--code-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+    .input-ctrl:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--coral);
+    }
 
     .fn-list {
-      max-height: 410px;
+      max-height: 500px;
       overflow-y: auto;
-      border: 1px solid var(--surface-border);
+      background: var(--code-bg);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      background: #080614;
       padding: 6px;
       display: grid;
       gap: 4px;
+      align-content: start;
     }
     .fn-item {
       text-align: left;
       width: 100%;
       background: transparent;
-      color: var(--text-main);
+      color: var(--text-dim);
       border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 6px 8px;
+      border-radius: 7px;
+      padding: 7px 10px;
       cursor: pointer;
       font-family: var(--font-mono);
       font-size: 12px;
       display: flex;
       justify-content: space-between;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
     }
-    .fn-item:hover, .fn-item.active {
-      border-color: var(--accent-2);
-      background: var(--surface-input);
+    .fn-item:hover { background: var(--card-elev); color: #ffffff; }
+    .fn-item.active {
+      background: #241d4a;
+      border-color: var(--violet);
       color: #ffffff;
     }
-    .fn-cat { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); text-transform: uppercase; }
+    .fn-badge {
+      font-size: 10px;
+      color: var(--coral);
+      text-transform: uppercase;
+    }
 
-    textarea { width: 100%; min-height: 80px; resize: vertical; }
+    .fn-detail {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .sig-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--sky);
+      overflow-x: auto;
+    }
+    .fn-desc {
+      margin: 0;
+      color: var(--text);
+      font-size: 14px;
+    }
+    textarea.args-box { width: 100%; min-height: 70px; resize: vertical; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .form-row .input-ctrl, .form-row select { flex: 1 1 180px; }
+
+    /* World Clocks & Tools */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .clocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .clock-tile {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .clock-zone { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+    .clock-time { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: #ffffff; margin: 3px 0; }
+    .clock-date { font-family: var(--font-mono); font-size: 11px; color: var(--coral); }
+
+    .tz-table-wrap {
+      max-height: 320px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--code-bg);
+    }
+    table.tz-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
+    .tz-table th, .tz-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .tz-table th {
+      position: sticky;
+      top: 0;
+      background: var(--card-elev);
+      color: #ffffff;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .tz-table tr:hover td { background: rgba(167, 139, 250, 0.12); cursor: pointer; }
 
     .test-grid {
       display: grid;
@@ -616,10 +722,10 @@
       margin-top: 12px;
     }
     .test-row {
-      border: 1px solid var(--surface-border);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--surface-input);
-      padding: 7px 10px;
+      background: var(--code-bg);
+      padding: 8px 10px;
       font-family: var(--font-mono);
       font-size: 12px;
       display: flex;
@@ -629,22 +735,42 @@
     .pass { color: var(--ok); font-weight: 800; }
     .fail { color: var(--err); font-weight: 800; }
 
-    .tokens-help { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 8px; }
-
     footer {
       text-align: center;
       color: var(--text-dim);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 10px 0 18px;
+      font-size: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
-    footer a { color: #ffffff; }
+    footer a { color: #ffffff; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
 
-  <!-- HERO: LIQUID GLASSMORPHISM (MAX 4 GLASS LAYERS) OVER GRADIENT MESH + PIXEL STARS + 10% NEON GRID + 5% CRT SCANLINES -->
-  <section class="liquid-hero" aria-label="FastDateKit Liquid Glass Hero">
+  <!-- TOP NAVIGATION -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#">
+        <span>FastDateKit</span>
+        <span class="nav-badge" id="nav-ver">v1.0.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#quickstart">Quick Start</a>
+        <a href="#explorer">124 Functions</a>
+        <a href="#tools">Format &amp; Timezones</a>
+        <a href="#directory">All Timezones</a>
+        <a href="#tests">Self-Test</a>
+        <button class="nav-btn" id="scanline-toggle">Scanlines: On</button>
+        <a href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.npmjs.com/package/fast-date-kit" target="_blank" rel="noopener noreferrer">npm</a>
+        <a class="bmac-pill" href="https://www.buymeacoffee.com/msuthar" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO: LIQUID GLASSMORPHISM (4 GLASS LAYERS TOTAL) + RETRO PIXAR 3D CHARACTER -->
+  <section class="liquid-hero" aria-label="FastDateKit Hero Showcase">
     <div class="pixel-stars" aria-hidden="true"></div>
     <div class="neon-grid" aria-hidden="true"></div>
     <div class="crt-scanlines" aria-hidden="true"></div>
@@ -654,22 +780,21 @@
       <div class="glass-panel glass-deep">
         <div class="deep-header">
           <div>
-            <p class="micro-label">FAST-DATE-KIT // V<span id="ver-badge">1.0.0</span> // INTL ENGINE</p>
+            <p class="micro-label">ZERO DEPENDENCIES &middot; NATIVE INTL &middot; 11.15 KB GZIP</p>
             <h1 class="headline hero-title">FastDateKit</h1>
           </div>
           <div>
-            <p class="micro-label">0 DEPS &middot; 11.15 KB GZIP &middot; 124 UTILITIES</p>
+            <p class="micro-label" id="hero-tz-micro">TIMEZONE // DETECTING</p>
           </div>
         </div>
 
         <div class="hero-grid">
-          <!-- Glass Layer 2: Mid Frost (Pixar 3D Character Floating Stage) -->
+          <!-- Glass Layer 2: Mid Frost (3D Pixar-Style Floating Character) -->
           <div class="glass-panel glass-mid">
-            <p class="micro-label" style="align-self:flex-start;">CHRONO-01 // TOON GI MASCOT</p>
+            <p class="micro-label" style="align-self:flex-start;">MASCOT // TICKY-01</p>
             <div class="pixar-stage">
-              <svg class="pixar-char" viewBox="0 0 220 220" role="img" aria-label="Retro Pixar 3D Chrono Bot mascot">
+              <svg class="pixar-char" viewBox="0 0 220 220" role="img" aria-label="Retro Pixar 3D Chrono mascot">
                 <defs>
-                  <!-- Soft Global Illumination & Warm Coral Bounce Gradients -->
                   <radialGradient id="bodyGrad" cx="38%" cy="30%" r="70%">
                     <stop offset="0%" stop-color="#fff4ea"/>
                     <stop offset="48%" stop-color="#c4b5fd"/>
@@ -691,13 +816,9 @@
                     <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
                   </linearGradient>
                 </defs>
-
-                <!-- Top Antenna / Winding Crown -->
                 <rect x="103" y="18" width="14" height="18" rx="6" fill="url(#bellGrad)"/>
                 <circle cx="110" cy="14" r="9" fill="url(#bellGrad)"/>
                 <ellipse cx="107" cy="11" rx="3.5" ry="2" fill="#ffffff" opacity="0.75"/>
-
-                <!-- Left & Right Retro Alarm Bell Ears -->
                 <g transform="rotate(-24 54 60)">
                   <rect x="34" y="42" width="40" height="24" rx="12" fill="url(#bellGrad)"/>
                   <ellipse cx="49" cy="48" rx="10" ry="3.5" fill="#ffffff" opacity="0.5"/>
@@ -706,19 +827,11 @@
                   <rect x="146" y="42" width="40" height="24" rx="12" fill="url(#bellGrad)"/>
                   <ellipse cx="161" cy="48" rx="10" ry="3.5" fill="#ffffff" opacity="0.5"/>
                 </g>
-
-                <!-- Chubby Rounded Pixar Bot Torso/Head -->
                 <rect x="44" y="48" width="132" height="126" rx="54" fill="url(#bodyGrad)"/>
-                <!-- Warm coral subsurface bounce light along bottom-right -->
                 <rect x="44" y="48" width="132" height="126" rx="54" fill="url(#rimCoral)" opacity="0.55"/>
-                <!-- Top glossy specular highlight -->
                 <ellipse cx="90" cy="64" rx="34" ry="11" fill="#ffffff" opacity="0.45"/>
-
-                <!-- Dark Glossy Visor Faceplate -->
                 <rect x="62" y="76" width="96" height="66" rx="28" fill="url(#faceGrad)"/>
                 <path d="M 76 82 Q 110 74 144 82" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/>
-
-                <!-- Expressive Pixar Eyes with Dual Catchlights -->
                 <ellipse cx="89" cy="107" rx="12" ry="15" fill="#7dd3fc"/>
                 <ellipse cx="131" cy="107" rx="12" ry="15" fill="#7dd3fc"/>
                 <circle cx="89" cy="108" r="7" fill="#1e1b4b"/>
@@ -727,37 +840,29 @@
                 <circle cx="127" cy="101" r="4" fill="#ffffff"/>
                 <circle cx="93" cy="113" r="1.8" fill="#ffffff" opacity="0.85"/>
                 <circle cx="135" cy="113" r="1.8" fill="#ffffff" opacity="0.85"/>
-
-                <!-- Cheerful Smile -->
                 <path d="M 99 124 Q 110 133 121 124" fill="none" stroke="#ffd6c4" stroke-width="3.2" stroke-linecap="round"/>
-
-                <!-- Little Floating Hands -->
                 <ellipse cx="34" cy="126" rx="12" ry="15" fill="url(#bellGrad)"/>
                 <ellipse cx="186" cy="126" rx="12" ry="15" fill="url(#bellGrad)"/>
-
-                <!-- Little Rounded Feet -->
                 <ellipse cx="84" cy="182" rx="17" ry="10" fill="url(#bellGrad)"/>
                 <ellipse cx="136" cy="182" rx="17" ry="10" fill="url(#bellGrad)"/>
               </svg>
               <div class="glass-floor-shadow" aria-hidden="true"></div>
             </div>
-            <p class="micro-label" id="hero-tz-micro">LOCAL ZONE // DETECTING</p>
+            <p class="micro-label" id="hero-zones-micro">418+ IANA ZONES &middot; ISO COUNTRY CODES</p>
             <div class="character-edge-glow" aria-hidden="true"></div>
           </div>
 
-          <!-- Front Stack: Glass Layers 3 & 4 (Front Frost) -->
+          <!-- Glass Layers 3 & 4: Front Frost -->
           <div class="front-stack">
-            <!-- Glass Layer 3: Front Frost (Retro Pixel Label + Beveled Button) -->
             <div class="glass-panel glass-front">
               <span class="pixel-tag">PRESS START</span>
-              <h2 class="headline" style="font-size:22px;">Zero-Dep Date Engine</h2>
-              <p class="micro-label">418+ IANA ZONES &middot; COUNTRY CODES &middot; TEMPORAL</p>
-              <a class="retro-bevel-btn" href="#workbench">OPEN CONSOLE &darr;</a>
+              <h2 class="headline" style="font-size:22px;">124 Date &amp; Zone Utilities</h2>
+              <p class="micro-label">IMMUTABLE &middot; TREE-SHAKABLE &middot; TEMPORAL READY</p>
+              <a class="retro-bevel-btn" href="#quickstart">Try Examples &darr;</a>
             </div>
 
-            <!-- Glass Layer 4: Front Frost (Live UTC & Countdown HUD) -->
             <div class="glass-panel glass-front">
-              <p class="micro-label">LIVE UTC TELEMETRY // T-MINUS <span id="hero-countdown">--d --h --m --s</span></p>
+              <p class="micro-label">UTC CLOCK &middot; NEXT YEAR <span id="hero-countdown">--d --h --m --s</span></p>
               <div class="front-clock-readout" id="hero-utc-clock">--:--:-- UTC</div>
               <p class="micro-label" id="hero-utc-date">----</p>
             </div>
@@ -767,107 +872,205 @@
     </div>
   </section>
 
-  <!-- SOLID DARK SURFACE WORKBENCH (ALL BODY TEXT & INTERACTIVE TOOLS LIVE HERE) -->
-  <main class="workbench" id="workbench">
-    <section class="solid-card">
-      <div class="toolbar-bar">
-        <p class="lead-copy">
-          <strong>FastDateKit</strong> provides 124 immutable TypeScript-first date, time, UTC, IANA timezone,
-          ISO country-code, diff, lower/upper-bound, and live-formatting utilities powered by native
-          <code>Intl</code> APIs with zero runtime dependencies.
-        </p>
-        <div class="toolbar-actions">
-          <button class="flat-btn" data-set-theme="pixar-liquid">PIXAR DARK</button>
-          <button class="flat-btn" data-set-theme="crt-green">CRT GREEN</button>
-          <button class="flat-btn" data-set-theme="amber-1984">AMBER 1984</button>
-          <button class="flat-btn" id="scanline-toggle">SCANLINES: ON</button>
-          <a class="flat-btn" href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">GITHUB</a>
-          <a class="flat-btn" href="https://www.npmjs.com/package/fast-date-kit" target="_blank" rel="noopener noreferrer">NPM</a>
-          <a class="flat-btn bmac-btn" href="https://www.buymeacoffee.com/msuthar" target="_blank" rel="noopener noreferrer">BUY ME A COFFEE</a>
+  <!-- SOLID DARK CONTENT & INTERACTIVE DOCUMENTATION -->
+  <main class="main-content">
+
+    <!-- 1. QUICK START & LIVE CODE RECIPES -->
+    <section class="solid-card" id="quickstart">
+      <div class="section-head">
+        <div>
+          <h2>Quick Start &amp; Real-World Recipes</h2>
+          <p>Install via npm or drop in the CDN script. Every function is immutable, tree-shakable, and typed.</p>
+        </div>
+        <span class="section-tag">Zero Dependencies</span>
+      </div>
+
+      <div class="install-grid">
+        <div class="install-box">
+          <code>npm install fast-date-kit</code>
+          <button class="btn-flat" data-copy-text="npm install fast-date-kit">Copy</button>
+        </div>
+        <div class="install-box">
+          <code>https://fast-date-kit-docs.web.app/cdn/fast-date-kit.min.js</code>
+          <button class="btn-flat" data-copy-text="https://fast-date-kit-docs.web.app/cdn/fast-date-kit.min.js">Copy CDN</button>
+        </div>
+        <div class="install-box">
+          <code>https://fast-date-kit-docs.web.app/cdn/fast-date-kit.esm.js</code>
+          <button class="btn-flat" data-copy-text="https://fast-date-kit-docs.web.app/cdn/fast-date-kit.esm.js">Copy ESM</button>
         </div>
       </div>
-      <div class="stats-row">
-        <div class="stat-tile"><div class="lbl">Dependencies</div><div class="val">0 Runtime / 0 Dev</div></div>
-        <div class="stat-tile"><div class="lbl">API Exports</div><div class="val">124 Utilities + VERSION</div></div>
-        <div class="stat-tile"><div class="lbl">Bundle Size</div><div class="val">11.15 KB gzip</div></div>
-        <div class="stat-tile"><div class="lbl">IANA Zones / Countries</div><div class="val" id="tz-count-stat">--</div></div>
-        <div class="stat-tile"><div class="lbl">Local Timezone</div><div class="val" id="local-tz">Detecting...</div></div>
+
+      <div style="margin-top:20px;">
+        <div class="tab-row" id="recipe-tabs"></div>
+        <div class="recipe-split">
+          <div class="code-panel">
+            <pre class="code-block" id="recipe-code"></pre>
+            <div class="code-actions">
+              <span class="section-tag" id="recipe-subtitle">ESM / TypeScript</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-flat" id="recipe-copy-btn">Copy Code</button>
+                <button class="btn-flat primary" id="recipe-run-btn">Run Recipe</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-tag" style="margin-bottom:6px;">Live Output</div>
+            <div class="output-box" id="recipe-output">Click "Run Recipe" to see live output.</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="solid-card">
-      <h2 class="sec-title">Live UTC &amp; Multi-Region World Clock <span>liveClock</span></h2>
-      <div class="clocks-grid" id="world-clocks"></div>
+    <!-- 2. INTERACTIVE 124-FUNCTION EXPLORER WITH SIGNATURES, DESCRIPTIONS & CODE EXAMPLES -->
+    <section class="solid-card" id="explorer">
+      <div class="section-head">
+        <div>
+          <h2>Interactive API Explorer (All 124 Functions)</h2>
+          <p>Pick any function to read its signature, see a copy-ready TypeScript example, edit inputs, and run it live.</p>
+        </div>
+        <span class="section-tag" id="explorer-count">124 functions</span>
+      </div>
+
+      <div class="cat-pills" id="cat-pills"></div>
+
+      <div class="explorer-grid">
+        <div>
+          <div class="form-row">
+            <input class="input-ctrl" type="text" id="fn-search" placeholder="Search functions (e.g. diffDays, timezone, sub)..." aria-label="Search functions">
+          </div>
+          <div class="fn-list" id="fn-list"></div>
+        </div>
+
+        <div class="fn-detail">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <strong id="fn-title" style="font-size:18px; color:#ffffff;">formatInZone</strong>
+            <span class="nav-badge" id="fn-cat-badge">format</span>
+          </div>
+
+          <p class="fn-desc" id="fn-desc"></p>
+          <div class="sig-box" id="fn-sig"></div>
+
+          <div>
+            <div class="section-tag" style="margin-bottom:6px;">TypeScript Usage Example (updates with your inputs)</div>
+            <div class="code-panel">
+              <pre class="code-block" id="fn-ts-example"></pre>
+              <div class="code-actions">
+                <span class="section-tag" id="fn-exec-time"></span>
+                <button class="btn-flat" id="copy-ts-btn">Copy TypeScript Example</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label for="fn-args" class="section-tag">Interactive Arguments (JSON Array)</label>
+              <span style="font-size:12px; color:var(--text-dim);">Press Ctrl+Enter to run</span>
+            </div>
+            <textarea class="args-box" id="fn-args"></textarea>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+              <button class="btn-flat primary" id="fn-run-btn">Run Function</button>
+              <button class="btn-flat" id="fn-reset-btn">Reset Example</button>
+              <button class="btn-flat" id="copy-output-btn">Copy Output</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-tag" style="margin-bottom:6px;">Result</div>
+            <div class="output-box" id="fn-output"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <div class="grid-2">
-      <section class="solid-card">
-        <h2 class="sec-title">Custom Format Pattern Builder <span>format / formatInZone</span></h2>
-        <div class="form-row">
-          <input type="text" id="fmt-pattern" value="dddd, MMM DD YYYY HH:mm:ss.SSS [UTC]Z" aria-label="Format pattern">
+    <!-- 3. WORLD CLOCK + CUSTOM FORMATTER + TIMEZONE CONVERTER -->
+    <section class="solid-card" id="tools">
+      <div class="section-head">
+        <div>
+          <h2>Live World Clock, Format Tester &amp; DST Converter</h2>
+          <p>Powered directly by <code>liveClock</code>, <code>format</code>, <code>formatInZone</code>, <code>toUTC</code>, and <code>isDST</code>.</p>
         </div>
-        <div class="form-row">
-          <select id="fmt-zone" aria-label="Format timezone">
-            <option value="">Local Timezone</option>
-            <option value="UTC">UTC</option>
-            <option value="America/New_York">America/New_York (US)</option>
-            <option value="Europe/London">Europe/London (GB)</option>
-            <option value="Asia/Kolkata">Asia/Kolkata (IN)</option>
-            <option value="Asia/Tokyo">Asia/Tokyo (JP)</option>
-            <option value="Australia/Sydney">Australia/Sydney (AU)</option>
-          </select>
-          <select id="fmt-locale" aria-label="Format locale">
-            <option value="en-US">en-US</option>
-            <option value="en-GB">en-GB</option>
-            <option value="fr-FR">fr-FR</option>
-            <option value="de-DE">de-DE</option>
-            <option value="es-ES">es-ES</option>
-            <option value="ja-JP">ja-JP</option>
-            <option value="hi-IN">hi-IN</option>
-          </select>
-        </div>
-        <div class="output-screen" id="fmt-output"></div>
-        <div class="tokens-help">
-          Tokens: YYYY YY MMMM MMM MM M DD D dddd ddd dd HH H hh h mm m ss s SSS A a Z ZZ [literal]
-        </div>
-      </section>
+        <span class="section-tag">Real-Time Intl</span>
+      </div>
 
-      <section class="solid-card">
-        <h2 class="sec-title">IANA Timezone &amp; DST Converter <span>convertZone / isDST</span></h2>
-        <div class="form-row">
-          <input type="text" id="tz-input" value="2026-07-15T14:30:00Z" aria-label="ISO date input">
-        </div>
-        <div class="form-row">
-          <select id="tz-from" aria-label="Source timezone">
-            <option value="UTC">From: UTC</option>
-            <option value="America/New_York">From: America/New_York (US)</option>
-            <option value="Europe/London">From: Europe/London (GB)</option>
-            <option value="Asia/Kolkata">From: Asia/Kolkata (IN)</option>
-            <option value="Asia/Tokyo">From: Asia/Tokyo (JP)</option>
-          </select>
-          <select id="tz-to" aria-label="Target timezone">
-            <option value="Asia/Tokyo">To: Asia/Tokyo (JP)</option>
-            <option value="America/New_York">To: America/New_York (US)</option>
-            <option value="Europe/London">To: Europe/London (GB)</option>
-            <option value="Asia/Kolkata">To: Asia/Kolkata (IN)</option>
-            <option value="Australia/Sydney">To: Australia/Sydney (AU)</option>
-            <option value="UTC">To: UTC</option>
-          </select>
-          <button class="flat-btn" id="tz-convert-btn">CONVERT</button>
-        </div>
-        <div class="output-screen" id="tz-output"></div>
-      </section>
-    </div>
+      <div class="clocks-grid" id="world-clocks" style="margin-bottom:20px;"></div>
 
-    <section class="solid-card">
-      <h2 class="sec-title">Live All-Timezone List &amp; Country Code Directory <span>listTimezones / listCountries</span></h2>
+      <div class="grid-2">
+        <div>
+          <h3 style="margin:0 0 10px 0; font-size:15px; color:#ffffff;">Custom Format Pattern Builder</h3>
+          <div class="form-row">
+            <input class="input-ctrl" type="text" id="fmt-pattern" value="dddd, MMM DD YYYY HH:mm:ss.SSS [UTC]Z" aria-label="Format pattern">
+          </div>
+          <div class="form-row">
+            <select id="fmt-zone" aria-label="Format timezone">
+              <option value="">Local Timezone</option>
+              <option value="UTC">UTC</option>
+              <option value="America/New_York">America/New_York (US)</option>
+              <option value="Europe/London">Europe/London (GB)</option>
+              <option value="Asia/Kolkata">Asia/Kolkata (IN)</option>
+              <option value="Asia/Tokyo">Asia/Tokyo (JP)</option>
+              <option value="Australia/Sydney">Australia/Sydney (AU)</option>
+            </select>
+            <select id="fmt-locale" aria-label="Format locale">
+              <option value="en-US">en-US</option>
+              <option value="en-GB">en-GB</option>
+              <option value="fr-FR">fr-FR</option>
+              <option value="de-DE">de-DE</option>
+              <option value="es-ES">es-ES</option>
+              <option value="ja-JP">ja-JP</option>
+              <option value="hi-IN">hi-IN</option>
+            </select>
+          </div>
+          <div class="output-box" id="fmt-output"></div>
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-top:8px;">
+            Tokens: YYYY YY MMMM MMM MM M DD D dddd ddd dd HH H hh h mm m ss s SSS A a Z ZZ [literal]
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 10px 0; font-size:15px; color:#ffffff;">IANA Timezone &amp; DST Converter</h3>
+          <div class="form-row">
+            <input class="input-ctrl" type="text" id="tz-input" value="2026-07-15T14:30:00Z" aria-label="ISO date input">
+          </div>
+          <div class="form-row">
+            <select id="tz-from" aria-label="Source timezone">
+              <option value="UTC">From: UTC</option>
+              <option value="America/New_York">From: America/New_York (US)</option>
+              <option value="Europe/London">From: Europe/London (GB)</option>
+              <option value="Asia/Kolkata">From: Asia/Kolkata (IN)</option>
+              <option value="Asia/Tokyo">From: Asia/Tokyo (JP)</option>
+            </select>
+            <select id="tz-to" aria-label="Target timezone">
+              <option value="Asia/Tokyo">To: Asia/Tokyo (JP)</option>
+              <option value="America/New_York">To: America/New_York (US)</option>
+              <option value="Europe/London">To: Europe/London (GB)</option>
+              <option value="Asia/Kolkata">To: Asia/Kolkata (IN)</option>
+              <option value="Australia/Sydney">To: Australia/Sydney (AU)</option>
+              <option value="UTC">To: UTC</option>
+            </select>
+            <button class="btn-flat primary" id="tz-convert-btn">Convert</button>
+          </div>
+          <div class="output-box" id="tz-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ALL TIMEZONES & COUNTRY CODES LIVE DIRECTORY -->
+    <section class="solid-card" id="directory">
+      <div class="section-head">
+        <div>
+          <h2>Live All-Timezone &amp; ISO Country Code Directory</h2>
+          <p>Resolved dynamically from <code>Intl.supportedValuesOf</code>, <code>Intl.Locale</code>, and <code>Intl.DisplayNames</code> — click any row to inspect in the Explorer.</p>
+        </div>
+        <span class="section-tag" id="tz-match-count">--</span>
+      </div>
+
       <div class="form-row">
-        <input type="text" id="tz-filter" placeholder="Search IANA zone, country code (IN, US, GB), country name, or offset (+05:30)..." aria-label="Filter all timezones">
+        <input class="input-ctrl" type="text" id="tz-filter" placeholder="Filter by timezone (America/New_York), country code (IN, US, GB), country name, or offset (+05:30)..." aria-label="Filter all timezones">
         <select id="country-filter" aria-label="Filter by country code">
           <option value="">All Countries</option>
         </select>
-        <span id="tz-match-count" class="fn-cat"></span>
       </div>
+
       <div class="tz-table-wrap">
         <table class="tz-table">
           <thead>
@@ -885,47 +1088,25 @@
       </div>
     </section>
 
-    <section class="solid-card">
-      <h2 class="sec-title">Searchable Function Explorer (124 Utilities &amp; Shortcuts) <span>Ctrl+Enter</span></h2>
-      <div class="explorer-layout">
+    <!-- 5. BROWSER SELF-TEST SUITE -->
+    <section class="solid-card" id="tests">
+      <div class="section-head">
         <div>
-          <div class="form-row">
-            <input type="text" id="fn-search" placeholder="Filter 124 functions..." aria-label="Filter functions">
-          </div>
-          <div class="fn-list" id="fn-list"></div>
+          <h2>Built-In Browser Verification Suite</h2>
+          <p>Live assertions executing directly against the browser bundle loaded on this page.</p>
         </div>
-        <div>
-          <div class="form-row">
-            <strong id="fn-selected-name" style="color:#ffffff">formatUTC</strong>
-            <span id="fn-selected-cat" class="fn-cat">format</span>
-            <span id="fn-exec-time" class="fn-cat"></span>
-          </div>
-          <label for="fn-args" class="fn-cat">Arguments (JSON Array)</label>
-          <textarea id="fn-args"></textarea>
-          <div class="form-row" style="margin-top:8px;">
-            <button class="flat-btn" id="fn-run-btn">RUN (CTRL+ENTER)</button>
-            <button class="flat-btn" id="copy-import-btn">COPY TS IMPORT</button>
-            <button class="flat-btn" id="copy-output-btn">COPY OUTPUT</button>
-          </div>
-          <div class="output-screen" id="fn-output"></div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="section-tag" id="test-summary"></span>
+          <button class="btn-flat primary" id="run-tests-btn">Re-Run Tests</button>
         </div>
       </div>
-    </section>
-
-    <section class="solid-card">
-      <h2 class="sec-title">Live Ticker Sandbox &amp; Browser Self-Test Suite <span>liveRelativeTime</span></h2>
-      <div class="form-row">
-        <button class="flat-btn" id="sandbox-toggle-btn">PAUSE LIVE SANDBOX</button>
-        <button class="flat-btn" id="run-tests-btn">RUN BROWSER TEST SUITE</button>
-        <span id="test-summary" class="fn-cat"></span>
-      </div>
-      <div class="output-screen" id="sandbox-output">Starting live ticker...</div>
       <div class="test-grid" id="test-results"></div>
     </section>
 
     <footer>
       MIT Licensed &copy; 2026 <a href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">heXCXms</a>
-      &middot; CDN: <code>https://fast-date-kit-docs.web.app/cdn/fast-date-kit.min.js</code>
+      &middot; <a href="https://www.npmjs.com/package/fast-date-kit" target="_blank" rel="noopener noreferrer">npm package</a>
+      &middot; <a href="https://www.buymeacoffee.com/msuthar" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
     </footer>
   </main>
 
@@ -935,31 +1116,34 @@
       var F = window.FastDateKit;
       if (!F) return;
 
-      document.getElementById('ver-badge').textContent = F.VERSION;
+      document.getElementById('nav-ver').textContent = 'v' + F.VERSION;
       var localTz = F.getLocalTimezone();
-      document.getElementById('local-tz').textContent = localTz;
-      document.getElementById('hero-tz-micro').textContent = 'LOCAL ZONE // ' + localTz.toUpperCase();
-
       var allZoneNames = F.getTimezones();
       var allCountries = F.listCountries('en');
-      document.getElementById('tz-count-stat').textContent = allZoneNames.length + ' / ' + allCountries.length;
+      document.getElementById('hero-tz-micro').textContent = 'LOCAL ZONE // ' + localTz.toUpperCase();
+      document.getElementById('hero-zones-micro').textContent = allZoneNames.length + ' IANA ZONES · ' + allCountries.length + ' COUNTRIES';
 
-      // Theme & scanlines
+      // Scanline toggle
       var htmlEl = document.documentElement;
-      document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          htmlEl.setAttribute('data-theme', btn.getAttribute('data-set-theme'));
-        });
-      });
       var scanBtn = document.getElementById('scanline-toggle');
       scanBtn.addEventListener('click', function () {
         var next = htmlEl.getAttribute('data-scanlines') === 'on' ? 'off' : 'on';
         htmlEl.setAttribute('data-scanlines', next);
-        scanBtn.textContent = 'SCANLINES: ' + next.toUpperCase();
+        scanBtn.textContent = 'Scanlines: ' + (next === 'on' ? 'On' : 'Off');
       });
 
-      // Hero Front-Frost UTC Telemetry + Countdown
-      var openedAt = F.now();
+      // Generic copy buttons
+      document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var txt = btn.getAttribute('data-copy-text');
+          if (navigator.clipboard) navigator.clipboard.writeText(txt);
+          var prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = prev; }, 1200);
+        });
+      });
+
+      // Hero Front-Frost UTC Clock + Countdown
       var nextYearTarget = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
       F.liveClock(function (txt, cur) {
         document.getElementById('hero-utc-clock').textContent = txt;
@@ -967,9 +1151,511 @@
         document.getElementById('hero-countdown').textContent = F.countdown(nextYearTarget, cur).formatted;
       }, { timeZone: 'UTC', pattern: 'HH:mm:ss [UTC]', intervalMs: 1000 });
 
-      // Live World Clocks
-      var zones = [
-        { label: 'UTC (Universal)', tz: 'UTC' },
+      // =======================================================================
+      // 1. REAL-WORLD RECIPES
+      // =======================================================================
+      var RECIPES = [
+        {
+          id: 'quickstart',
+          label: 'Format & Parse',
+          subtitle: "import { fromISO, format, formatInZone, relativeTime } from 'fast-date-kit';",
+          code:
+            "import { fromISO, format, formatInZone, relativeTime } from 'fast-date-kit';\n\n" +
+            "const meeting = fromISO('2026-07-15T14:30:00Z');\n" +
+            "const ny = formatInZone(meeting, 'America/New_York', 'dddd, MMM DD YYYY hh:mm A Z');\n" +
+            "const tokyo = formatInZone(meeting, 'Asia/Tokyo', 'YYYY-MM-DD HH:mm Z');\n" +
+            "const rel = relativeTime(meeting, '2026-07-15T12:00:00Z', 'en-US');",
+          run: function () {
+            var meeting = F.fromISO('2026-07-15T14:30:00Z');
+            return (
+              'meeting (ISO): ' + F.toISO(meeting) + '\n' +
+              'New York:      ' + F.formatInZone(meeting, 'America/New_York', 'dddd, MMM DD YYYY hh:mm A Z', 'en-US') + '\n' +
+              'Tokyo:         ' + F.formatInZone(meeting, 'Asia/Tokyo', 'YYYY-MM-DD HH:mm Z', 'en-US') + '\n' +
+              'Relative:      ' + F.relativeTime(meeting, '2026-07-15T12:00:00Z', 'en-US')
+            );
+          }
+        },
+        {
+          id: 'tz-country',
+          label: 'Timezones & Countries',
+          subtitle: "import { getTimezoneCountry, getCountryTimezones, getTimezoneInfo, isDST } from 'fast-date-kit/timezone';",
+          code:
+            "import { getTimezoneCountry, getCountryTimezones, getTimezoneInfo, isDST } from 'fast-date-kit/timezone';\n\n" +
+            "const india = getTimezoneCountry('Asia/Kolkata');\n" +
+            "const usZones = getCountryTimezones('US');\n" +
+            "const info = getTimezoneInfo('Europe/London');\n" +
+            "const nyDst = isDST('2026-07-15T12:00:00Z', 'America/New_York');",
+          run: function () {
+            return (
+              'getTimezoneCountry("Asia/Kolkata"): ' + JSON.stringify(F.getTimezoneCountry('Asia/Kolkata')) + '\n' +
+              'getCountryTimezones("US") count:    ' + F.getCountryTimezones('US').length + ' (first 3: ' + F.getCountryTimezones('US').slice(0, 3).join(', ') + ')\n' +
+              'getTimezoneInfo("Europe/London"):   ' + JSON.stringify(F.getTimezoneInfo('Europe/London'), null, 2) + '\n' +
+              'isDST("America/New_York", July):    ' + F.isDST('2026-07-15T12:00:00Z', 'America/New_York')
+            );
+          }
+        },
+        {
+          id: 'shortcuts',
+          label: 'Diff, Bounds & Shortcuts',
+          subtitle: "import { subDays, addDays, lowerBound, sortDates, diffDays } from 'fast-date-kit';",
+          code:
+            "import { subDays, addDays, lowerBound, upperBound, sortDates, diffDays } from 'fast-date-kit';\n\n" +
+            "const todayDate = new Date('2026-12-03T12:00:00Z');\n" +
+            "const weekAgo = subDays(todayDate, 7);\n" +
+            "const nextMonth = addDays(todayDate, 30);\n" +
+            "const clamped = lowerBound('2025-01-01', '2026-06-01');\n" +
+            "const sorted = sortDates([nextMonth, todayDate, weekAgo], 'asc');\n" +
+            "const gapDays = diffDays(nextMonth, weekAgo);",
+          run: function () {
+            var td = new Date('2026-12-03T12:00:00Z');
+            var w = F.subDays(td, 7);
+            var n = F.addDays(td, 30);
+            var cl = F.lowerBound('2025-01-01', '2026-06-01');
+            var sr = F.sortDates([n, td, w], 'asc').map(function (d) { return F.formatDate(d, 'UTC'); });
+            return (
+              'weekAgo:  ' + F.formatDate(w, 'UTC') + '\n' +
+              'next30d:  ' + F.formatDate(n, 'UTC') + '\n' +
+              'clamped:  ' + F.formatDate(cl) + '\n' +
+              'sorted:   ' + JSON.stringify(sr) + '\n' +
+              'diffDays: ' + F.diffDays(n, w)
+            );
+          }
+        },
+        {
+          id: 'business',
+          label: 'Business Days & Age',
+          subtitle: "import { addBusinessDays, diffBusinessDays, age, mergeIntervals } from 'fast-date-kit/range';",
+          code:
+            "import { addBusinessDays, diffBusinessDays, age, mergeIntervals } from 'fast-date-kit/range';\n\n" +
+            "const due = addBusinessDays('2026-12-04', 5);\n" +
+            "const workDays = diffBusinessDays('2026-12-04', due);\n" +
+            "const personAge = age('1998-05-14', '2026-12-03');\n" +
+            "const merged = mergeIntervals([\n" +
+            "  { start: '2026-01-01', end: '2026-01-05' },\n" +
+            "  { start: '2026-01-04', end: '2026-01-10' }\n" +
+            "]);",
+          run: function () {
+            var due = F.addBusinessDays('2026-12-04', 5);
+            var wd = F.diffBusinessDays('2026-12-04', due);
+            var a = F.age('1998-05-14', '2026-12-03');
+            var m = F.mergeIntervals([
+              { start: '2026-01-01', end: '2026-01-05' },
+              { start: '2026-01-04', end: '2026-01-10' }
+            ]).map(function (iv) { return { start: F.formatDate(iv.start), end: F.formatDate(iv.end) }; });
+            return (
+              'due date (+5 biz days): ' + F.formatDate(due) + '\n' +
+              'diffBusinessDays:       ' + wd + '\n' +
+              'age:                    ' + JSON.stringify(a) + '\n' +
+              'mergeIntervals:         ' + JSON.stringify(m)
+            );
+          }
+        },
+        {
+          id: 'live',
+          label: 'Live Clock & Countdown',
+          subtitle: "import { liveClock, liveRelativeTime, countdown } from 'fast-date-kit/format';",
+          code:
+            "import { liveClock, countdown } from 'fast-date-kit/format';\n\n" +
+            "const stop = liveClock(\n" +
+            "  (formatted) => console.log('Tokyo:', formatted),\n" +
+            "  { timeZone: 'Asia/Tokyo', pattern: 'YYYY-MM-DD HH:mm:ss', intervalMs: 1000 }\n" +
+            ");\n" +
+            "// Call stop() on unmount to clean up timers\n" +
+            "const nyCountdown = countdown('2027-01-01T00:00:00Z');",
+          run: function () {
+            var now = F.now();
+            return (
+              'Tokyo live tick:  ' + F.formatInZone(now, 'Asia/Tokyo', 'YYYY-MM-DD HH:mm:ss') + '\n' +
+              'London live tick: ' + F.formatInZone(now, 'Europe/London', 'YYYY-MM-DD HH:mm:ss') + '\n' +
+              'countdown result: ' + JSON.stringify(F.countdown(nextYearTarget, now), null, 2)
+            );
+          }
+        }
+      ];
+
+      var activeRecipe = RECIPES[0];
+      var recipeTabsEl = document.getElementById('recipe-tabs');
+      var recipeCodeEl = document.getElementById('recipe-code');
+      var recipeSubEl = document.getElementById('recipe-subtitle');
+      var recipeOutEl = document.getElementById('recipe-output');
+
+      function renderRecipeTabs() {
+        recipeTabsEl.innerHTML = '';
+        RECIPES.forEach(function (r) {
+          var btn = document.createElement('button');
+          btn.className = 'btn-flat' + (r.id === activeRecipe.id ? ' active' : '');
+          btn.textContent = r.label;
+          btn.addEventListener('click', function () {
+            activeRecipe = r;
+            selectRecipe();
+          });
+          recipeTabsEl.appendChild(btn);
+        });
+      }
+      function selectRecipe() {
+        recipeCodeEl.textContent = activeRecipe.code;
+        recipeSubEl.textContent = activeRecipe.subtitle;
+        recipeOutEl.textContent = activeRecipe.run();
+        renderRecipeTabs();
+      }
+      document.getElementById('recipe-run-btn').addEventListener('click', function () {
+        recipeOutEl.textContent = activeRecipe.run();
+      });
+      document.getElementById('recipe-copy-btn').addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(activeRecipe.code);
+        var btn = document.getElementById('recipe-copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy Code'; }, 1200);
+      });
+      selectRecipe();
+
+      // =======================================================================
+      // 2. COMPLETE 124-FUNCTION EXPLORER WITH SIGNATURES, DESCRIPTIONS & EXAMPLES
+      // =======================================================================
+      var SIG_DEFAULTS = {
+        parse: 'Returns an immutable Date or epoch primitive from the input.',
+        format: 'Formats a DateInput using custom tokens or native Intl APIs.',
+        timezone: 'Converts or queries IANA timezones, offsets, DST, and ISO country codes.',
+        manipulate: 'Returns a fresh Date with immutable calendar/time updates applied.',
+        compare: 'Compares, sorts, or queries calendar properties without mutating inputs.',
+        range: 'Computes diffs, calendar age, business days, and interval operations.'
+      };
+
+      // [category, name, argsPreset, signature, description]
+      var API = [
+        ['parse', 'now', [], 'now(): Date', 'Returns a fresh Date for the current instant.'],
+        ['parse', 'utcNow', [], 'utcNow(): Date', 'Returns a fresh Date representing the current UTC instant.'],
+        ['parse', 'parseDate', ['2026-12-03T16:00:00Z'], 'parseDate(input: DateInput): Date', 'Parses a Date, epoch ms, string, or Temporal object into an immutable Date.'],
+        ['parse', 'fromUnix', [1796313600], 'fromUnix(seconds: number): Date', 'Creates a Date from Unix epoch seconds.'],
+        ['parse', 'fromUnixMs', [1796313600000], 'fromUnixMs(ms: number): Date', 'Creates a Date from Unix epoch milliseconds.'],
+        ['parse', 'toUnix', ['2026-12-03T16:00:00Z'], 'toUnix(input: DateInput): number', 'Converts a DateInput to whole Unix epoch seconds.'],
+        ['parse', 'toUnixMs', ['2026-12-03T16:00:00Z'], 'toUnixMs(input: DateInput): number', 'Converts a DateInput to Unix epoch milliseconds.'],
+        ['parse', 'fromISO', ['2026-07-15T12:30:00Z'], 'fromISO(iso: string): Date', 'Strictly parses an ISO-8601 string and rejects calendar rollover like Feb 30.'],
+        ['parse', 'toISO', ['2026-07-15T12:30:00Z'], 'toISO(input: DateInput): string', 'Formats any valid DateInput as an ISO-8601 UTC string.'],
+        ['parse', 'cloneDate', ['2026-12-03T10:00:00Z'], 'cloneDate(input: DateInput): Date', 'Returns a fresh cloned Date instance without mutating the original.'],
+        ['parse', 'isValidDate', ['2026-02-28'], 'isValidDate(input: unknown): boolean', 'Checks whether a value represents a valid date (false for null, "", Invalid Date).'],
+        ['parse', 'today', [], 'today(): Date', 'Returns today at 00:00:00.000 local time.'],
+        ['parse', 'tomorrow', [], 'tomorrow(): Date', 'Returns tomorrow at 00:00:00.000 local time.'],
+        ['parse', 'yesterday', [], 'yesterday(): Date', 'Returns yesterday at 00:00:00.000 local time.'],
+
+        ['format', 'format', ['2026-12-03T16:30:00Z', 'dddd, MMM DD YYYY HH:mm', 'en-US'], 'format(date: DateInput, pattern?: string, locale?: string): string', 'Formats a date in local time using custom tokens and cached Intl month/weekday names.'],
+        ['format', 'formatUTC', ['2026-12-03T16:30:00Z', 'YYYY-MM-DD HH:mm:ss [UTC]Z', 'en-US'], 'formatUTC(date: DateInput, pattern?: string, locale?: string): string', 'Formats a date in UTC using custom tokens.'],
+        ['format', 'formatInZone', ['2026-07-15T12:00:00Z', 'America/New_York', 'YYYY-MM-DD hh:mm A Z', 'en-US'], 'formatInZone(date: DateInput, timeZone: string, patternOrIntlOpts?: string | Intl.DateTimeFormatOptions, locale?: string): string', 'Formats a date directly in any IANA timezone using custom tokens or Intl options.'],
+        ['format', 'formatIntl', ['2026-12-03T16:30:00Z', { dateStyle: 'full', timeZone: 'UTC' }, 'en-US'], 'formatIntl(date: DateInput, options?: Intl.DateTimeFormatOptions, locale?: string): string', 'Formats a date with a cached native Intl.DateTimeFormat instance.'],
+        ['format', 'formatDate', ['2026-12-03T16:30:00Z', 'UTC'], 'formatDate(date: DateInput, timeZone?: string): string', 'Shortcut to format a date as YYYY-MM-DD (local or in a specific timezone).'],
+        ['format', 'formatTime', ['2026-12-03T16:30:00Z', 'UTC'], 'formatTime(date: DateInput, timeZone?: string): string', 'Shortcut to format time as HH:mm:ss (local or in a specific timezone).'],
+        ['format', 'formatDateTime', ['2026-12-03T16:30:00Z', 'UTC'], 'formatDateTime(date: DateInput, timeZone?: string): string', 'Shortcut to format date & time as YYYY-MM-DD HH:mm:ss.'],
+        ['format', 'formatShort', ['2026-12-03T16:30:00Z', 'en-US'], 'formatShort(date: DateInput, locale?: string): string', 'Shortcut for Intl short date & short time formatting.'],
+        ['format', 'formatLong', ['2026-12-03T16:30:00Z', 'en-US'], 'formatLong(date: DateInput, locale?: string): string', 'Shortcut for Intl long date & medium time formatting.'],
+        ['format', 'relativeTime', ['2026-12-03T15:55:00Z', '2026-12-03T16:00:00Z', 'en-US'], 'relativeTime(date: DateInput, baseDate?: DateInput, locale?: string): string', 'Formats relative time (e.g. "5 minutes ago", "tomorrow") via Intl.RelativeTimeFormat.'],
+        ['format', 'humanizeDuration', [90061000, { largest: 3 }], 'humanizeDuration(ms: number, options?: HumanizeDurationOptions): string', 'Converts a millisecond duration into a clean human-readable string.'],
+        ['format', 'countdown', ['2027-01-01T00:00:00Z', '2026-12-03T16:00:00Z'], 'countdown(targetDate: DateInput, nowDate?: DateInput): CountdownResult', 'Returns { totalMs, days, hours, minutes, seconds, isPast, formatted } countdown breakdown.'],
+        ['format', 'liveRelativeTime', [], 'liveRelativeTime(date: DateInput, onUpdate: (formatted: string, target: Date) => void, options?: LiveRelativeTimeOptions): () => void', 'Starts an auto-updating relative time ticker and returns a stop() cleanup function.'],
+        ['format', 'liveClock', [], 'liveClock(onTick: (formatted: string, nowDate: Date) => void, options?: LiveClockOptions): () => void', 'Starts a live formatted clock ticker (local or IANA zone) and returns a stop() cleanup function.'],
+        ['format', 'liveTimezoneList', [], 'liveTimezoneList(onUpdate: (zones: TimezoneInfo[], nowDate: Date) => void, options?: LiveTimezoneListOptions): () => void', 'Streams live ticking timezone rows (with country codes, offsets, DST) and returns stop().'],
+
+        ['timezone', 'toUTC', ['2026-07-15T08:00:00', 'America/New_York'], 'toUTC(date: DateInput, fromTimeZone?: string): Date', 'Converts a wall-clock Date in fromTimeZone to the exact UTC Date instant (DST-aware).'],
+        ['timezone', 'fromUTC', ['2026-07-15T12:00:00Z', 'America/New_York'], 'fromUTC(date: DateInput, timeZone?: string): Date', 'Projects a UTC instant into a Date whose local wall-clock fields match timeZone.'],
+        ['timezone', 'convertZone', ['2026-07-15T12:00:00Z', 'UTC', 'Asia/Tokyo'], 'convertZone(date: DateInput, fromTimeZone: string, toTimeZone: string): Date', 'Converts a Date between any two IANA timezones (or UTC).'],
+        ['timezone', 'getOffsetMinutes', ['2026-07-15T12:00:00Z', 'Asia/Kolkata'], 'getOffsetMinutes(date: DateInput, timeZone?: string): number', 'Returns UTC offset in minutes East of UTC (e.g. 330 for Asia/Kolkata, -240 for EDT).'],
+        ['timezone', 'getOffsetString', ['2026-07-15T12:00:00Z', 'Asia/Kolkata'], 'getOffsetString(date: DateInput, timeZone?: string, compact?: boolean): string', 'Returns formatted UTC offset string like "+05:30" or "+0530" (compact = true).'],
+        ['timezone', 'getLocalTimezone', [], 'getLocalTimezone(): string', 'Returns the runtime IANA timezone identifier (e.g. "Asia/Calcutta" or "UTC").'],
+        ['timezone', 'isDST', ['2026-07-15T12:00:00Z', 'America/New_York'], 'isDST(date: DateInput, timeZone?: string): boolean', 'Detects if Daylight Saving Time is active at date in timeZone (works in both hemispheres).'],
+        ['timezone', 'startOfDayUTC', ['2026-12-03T16:30:00Z'], 'startOfDayUTC(date: DateInput): Date', 'Returns 00:00:00.000 UTC for the UTC calendar day of date.'],
+        ['timezone', 'endOfDayUTC', ['2026-12-03T16:30:00Z'], 'endOfDayUTC(date: DateInput): Date', 'Returns 23:59:59.999 UTC for the UTC calendar day of date.'],
+        ['timezone', 'getTimezones', [], 'getTimezones(): string[]', 'Lists all 400+ runtime IANA timezone names via Intl.supportedValuesOf.'],
+        ['timezone', 'getCountryTimezones', ['US'], 'getCountryTimezones(countryCode: string): string[]', 'Returns all IANA timezones for an ISO-3166-1 alpha-2 country code (e.g. "US", "IN").'],
+        ['timezone', 'getTimezoneCountry', ['Asia/Kolkata', 'en'], 'getTimezoneCountry(timeZone: string, locale?: string): TimezoneCountry | null', 'Resolves { countryCode, countryName } for any IANA timezone (including aliases like Asia/Kolkata).'],
+        ['timezone', 'getTimezoneInfo', ['Asia/Kolkata'], 'getTimezoneInfo(timeZone: string, date?: DateInput, locale?: string): TimezoneInfo', 'Returns full live metadata (countryCode, countryName, offset, DST, shortName, formatted time).'],
+        ['timezone', 'listTimezones', [], 'listTimezones(date?: DateInput, locale?: string): TimezoneInfo[]', 'Returns live TimezoneInfo objects for every supported IANA timezone.'],
+        ['timezone', 'listCountries', ['en'], 'listCountries(locale?: string): CountryTimezoneInfo[]', 'Lists all ISO-3166-1 countries sorted by name with their associated IANA timezones.'],
+
+        ['manipulate', 'addYears', ['2024-02-29T12:00:00Z', 1], 'addYears(date: DateInput, amount: number): Date', 'Adds calendar years immutably, clamping Feb 29 to Feb 28 in non-leap years.'],
+        ['manipulate', 'addMonths', ['2026-01-31T12:00:00Z', 1], 'addMonths(date: DateInput, amount: number): Date', 'Adds calendar months immutably, clamping overflow days to month end.'],
+        ['manipulate', 'addWeeks', ['2026-12-03T12:00:00Z', 2], 'addWeeks(date: DateInput, amount: number): Date', 'Adds calendar weeks immutably.'],
+        ['manipulate', 'addDays', ['2026-12-03T12:00:00Z', 10], 'addDays(date: DateInput, amount: number): Date', 'Adds calendar days immutably while preserving wall-clock time across DST.'],
+        ['manipulate', 'addHours', ['2026-12-03T12:00:00Z', 6], 'addHours(date: DateInput, amount: number): Date', 'Adds hours immutably.'],
+        ['manipulate', 'addMinutes', ['2026-12-03T12:00:00Z', 45], 'addMinutes(date: DateInput, amount: number): Date', 'Adds minutes immutably.'],
+        ['manipulate', 'addSeconds', ['2026-12-03T12:00:00Z', 90], 'addSeconds(date: DateInput, amount: number): Date', 'Adds seconds immutably.'],
+        ['manipulate', 'addMs', ['2026-12-03T12:00:00Z', 500], 'addMs(date: DateInput, amount: number): Date', 'Adds milliseconds immutably.'],
+        ['manipulate', 'addTime', ['2026-12-03T12:00:00Z', { days: 3, hours: 4 }], 'addTime(date: DateInput, duration: DurationInput): Date', 'Adds multiple duration units ({ years, months, days, hours, ... }) immutably.'],
+        ['manipulate', 'subYears', ['2026-12-03T12:00:00Z', 2], 'subYears(date: DateInput, amount: number): Date', 'Subtracts calendar years immutably.'],
+        ['manipulate', 'subMonths', ['2026-12-03T12:00:00Z', 3], 'subMonths(date: DateInput, amount: number): Date', 'Subtracts calendar months immutably.'],
+        ['manipulate', 'subWeeks', ['2026-12-03T12:00:00Z', 1], 'subWeeks(date: DateInput, amount: number): Date', 'Subtracts calendar weeks immutably.'],
+        ['manipulate', 'subDays', ['2026-12-03T12:00:00Z', 7], 'subDays(date: DateInput, amount: number): Date', 'Subtracts calendar days immutably.'],
+        ['manipulate', 'subHours', ['2026-12-03T12:00:00Z', 6], 'subHours(date: DateInput, amount: number): Date', 'Subtracts hours immutably.'],
+        ['manipulate', 'subMinutes', ['2026-12-03T12:00:00Z', 30], 'subMinutes(date: DateInput, amount: number): Date', 'Subtracts minutes immutably.'],
+        ['manipulate', 'subSeconds', ['2026-12-03T12:00:00Z', 45], 'subSeconds(date: DateInput, amount: number): Date', 'Subtracts seconds immutably.'],
+        ['manipulate', 'subMs', ['2026-12-03T12:00:00Z', 250], 'subMs(date: DateInput, amount: number): Date', 'Subtracts milliseconds immutably.'],
+        ['manipulate', 'subTime', ['2026-12-03T12:00:00Z', { days: 3, hours: 4 }], 'subTime(date: DateInput, duration: DurationInput): Date', 'Subtracts multiple duration units immutably.'],
+        ['manipulate', 'startOf', ['2026-12-03T16:45:12Z', 'month'], 'startOf(date: DateInput, unit: TimeUnit, weekStartsOn?: 0 | 1): Date', 'Snaps a date to the start of a year, quarter, month, week, isoWeek, day, hour, minute, or second.'],
+        ['manipulate', 'endOf', ['2026-12-03T16:45:12Z', 'month'], 'endOf(date: DateInput, unit: TimeUnit, weekStartsOn?: 0 | 1): Date', 'Snaps a date to the end (.999 ms) of any unit.'],
+        ['manipulate', 'startOfToday', [], 'startOfToday(): Date', 'Shortcut returning today at 00:00:00.000 local time.'],
+        ['manipulate', 'endOfToday', [], 'endOfToday(): Date', 'Shortcut returning today at 23:59:59.999 local time.'],
+        ['manipulate', 'startOfWeek', [], 'startOfWeek(date?: DateInput, weekStartsOn?: 0 | 1): Date', 'Shortcut returning the start of the week.'],
+        ['manipulate', 'endOfWeek', [], 'endOfWeek(date?: DateInput, weekStartsOn?: 0 | 1): Date', 'Shortcut returning the end of the week.'],
+        ['manipulate', 'startOfMonth', [], 'startOfMonth(date?: DateInput): Date', 'Shortcut returning the 1st of the month at 00:00:00.000.'],
+        ['manipulate', 'endOfMonth', [], 'endOfMonth(date?: DateInput): Date', 'Shortcut returning the last day of the month at 23:59:59.999.'],
+        ['manipulate', 'startOfYear', [], 'startOfYear(date?: DateInput): Date', 'Shortcut returning Jan 1 at 00:00:00.000.'],
+        ['manipulate', 'endOfYear', [], 'endOfYear(date?: DateInput): Date', 'Shortcut returning Dec 31 at 23:59:59.999.'],
+        ['manipulate', 'setParts', ['2026-12-03T16:45:12Z', { year: 2028, month: 2, day: 29 }], 'setParts(date: DateInput, parts: DateParts): Date', 'Updates selected fields (with 1-indexed month 1-12) without mutating input.'],
+        ['manipulate', 'clampDate', ['2025-01-01T00:00:00Z', '2026-01-01T00:00:00Z', '2026-12-31T00:00:00Z'], 'clampDate(date: DateInput, min: DateInput, max: DateInput): Date', 'Clamps a date between min and max inclusive.'],
+        ['manipulate', 'lowerBound', ['2025-01-01T00:00:00Z', '2026-06-01T00:00:00Z'], 'lowerBound(date: DateInput, min: DateInput): Date', 'Enforces a minimum date bound (max(date, min)).'],
+        ['manipulate', 'upperBound', ['2027-01-01T00:00:00Z', '2026-06-01T00:00:00Z'], 'upperBound(date: DateInput, max: DateInput): Date', 'Enforces a maximum date bound (min(date, max)).'],
+
+        ['compare', 'isBefore', ['2026-01-01T00:00:00Z', '2026-06-01T00:00:00Z'], 'isBefore(a: DateInput, b: DateInput, unit?: TimeUnit): boolean', 'Returns true if a is strictly before b (optionally compared at unit granularity).'],
+        ['compare', 'isAfter', ['2026-06-01T00:00:00Z', '2026-01-01T00:00:00Z'], 'isAfter(a: DateInput, b: DateInput, unit?: TimeUnit): boolean', 'Returns true if a is strictly after b.'],
+        ['compare', 'isSame', ['2026-06-01T01:00:00', '2026-06-01T22:00:00', 'day'], 'isSame(a: DateInput, b: DateInput, unit?: TimeUnit): boolean', 'Returns true if a and b match at the given instant or unit.'],
+        ['compare', 'isSameOrBefore', ['2026-06-01', '2026-06-01', 'day'], 'isSameOrBefore(a: DateInput, b: DateInput, unit?: TimeUnit): boolean', 'Returns true if a <= b.'],
+        ['compare', 'isSameOrAfter', ['2026-06-02', '2026-06-01', 'day'], 'isSameOrAfter(a: DateInput, b: DateInput, unit?: TimeUnit): boolean', 'Returns true if a >= b.'],
+        ['compare', 'isSameDay', ['2026-06-01T01:00:00', '2026-06-01T22:00:00'], 'isSameDay(a: DateInput, b: DateInput): boolean', 'Returns true if both dates fall on the same local calendar day.'],
+        ['compare', 'isSameMonth', ['2026-06-01', '2026-06-28'], 'isSameMonth(a: DateInput, b: DateInput): boolean', 'Returns true if both dates fall in the same month and year.'],
+        ['compare', 'isSameYear', ['2026-01-01', '2026-12-31'], 'isSameYear(a: DateInput, b: DateInput): boolean', 'Returns true if both dates fall in the same year.'],
+        ['compare', 'isBetween', ['2026-06-15', '2026-06-01', '2026-06-30', '[]'], "isBetween(date: DateInput, start: DateInput, end: DateInput, inclusivity?: '[]' | '[)' | '(]' | '()'): boolean", 'Checks if date lies between start and end with configurable boundary inclusivity.'],
+        ['compare', 'compareDates', ['2026-01-01', '2026-06-01'], 'compareDates(a: DateInput, b: DateInput): -1 | 0 | 1', 'Three-way comparator (-1, 0, 1) suitable for Array.prototype.sort.'],
+        ['compare', 'sortDates', [['2026-12-03', '2026-01-01', '2026-07-04'], 'asc'], "sortDates(dates: readonly DateInput[], order?: 'asc' | 'desc'): Date[]", 'Immutably sorts an array of dates ascending or descending.'],
+        ['compare', 'closestDate', ['2026-06-15', ['2026-01-01', '2026-06-18', '2026-12-31']], 'closestDate(target: DateInput, dates: readonly DateInput[]): Date | null', 'Finds the date in an array closest to target.'],
+        ['compare', 'isPast', ['2020-01-01'], 'isPast(date: DateInput, nowDate?: DateInput): boolean', 'Returns true if date is strictly before nowDate.'],
+        ['compare', 'isFuture', ['2030-01-01'], 'isFuture(date: DateInput, nowDate?: DateInput): boolean', 'Returns true if date is strictly after nowDate.'],
+        ['compare', 'isToday', [new Date().toISOString()], 'isToday(date: DateInput): boolean', 'Returns true if date is today.'],
+        ['compare', 'isYesterday', [F.yesterday().toISOString()], 'isYesterday(date: DateInput): boolean', 'Returns true if date is yesterday.'],
+        ['compare', 'isTomorrow', [F.tomorrow().toISOString()], 'isTomorrow(date: DateInput): boolean', 'Returns true if date is tomorrow.'],
+        ['compare', 'isThisWeek', [new Date().toISOString()], 'isThisWeek(date: DateInput): boolean', 'Returns true if date is within the current local week.'],
+        ['compare', 'isThisMonth', [new Date().toISOString()], 'isThisMonth(date: DateInput): boolean', 'Returns true if date is within the current local month.'],
+        ['compare', 'isThisYear', [new Date().toISOString()], 'isThisYear(date: DateInput): boolean', 'Returns true if date is within the current local year.'],
+        ['compare', 'isWeekend', ['2026-12-05T12:00:00'], 'isWeekend(date: DateInput): boolean', 'Returns true for Saturday or Sunday.'],
+        ['compare', 'isWeekday', ['2026-12-04T12:00:00'], 'isWeekday(date: DateInput): boolean', 'Returns true for Monday through Friday.'],
+        ['compare', 'isLeapYear', [2024], 'isLeapYear(input: DateInput | number): boolean', 'Checks if a year number or Date falls in a leap year.'],
+        ['compare', 'daysInYear', [2024], 'daysInYear(input: DateInput | number): number', 'Returns 366 for leap years or 365 for common years.'],
+        ['compare', 'daysInMonth', [2024, 2], 'daysInMonth(input: DateInput | number, month?: number): number', 'Returns number of days in the month for a DateInput or (year, month1To12).'],
+        ['compare', 'dayOfYear', ['2024-12-31T12:00:00'], 'dayOfYear(date: DateInput): number', 'Returns 1-based day of the year (1-366).'],
+        ['compare', 'weekOfYear', ['2026-12-03T12:00:00'], 'weekOfYear(date: DateInput): number', 'Returns the ISO-8601 week number (1-53).'],
+        ['compare', 'quarterOfYear', ['2026-12-03T12:00:00'], 'quarterOfYear(date: DateInput): number', 'Returns the calendar quarter (1-4).'],
+        ['compare', 'minDate', ['2026-05-01', '2026-01-15', '2026-09-01'], 'minDate(...dates: DateInput[]): Date', 'Returns the earliest date among arguments.'],
+        ['compare', 'maxDate', ['2026-05-01', '2026-01-15', '2026-09-01'], 'maxDate(...dates: DateInput[]): Date', 'Returns the latest date among arguments.'],
+
+        ['range', 'diffMs', ['2026-12-04T00:00:00Z', '2026-12-03T00:00:00Z'], 'diffMs(a: DateInput, b: DateInput): number', 'Signed millisecond difference (a - b).'],
+        ['range', 'diffIn', ['2026-12-25T00:00:00Z', '2026-12-03T00:00:00Z', 'day'], 'diffIn(a: DateInput, b: DateInput, unit: TimeUnit, precise?: boolean): number', 'Difference (a - b) in any unit (truncated or floating-point when precise = true).'],
+        ['range', 'diffYears', ['2028-01-01', '2026-01-01'], 'diffYears(a: DateInput, b: DateInput, precise?: boolean): number', 'Shortcut diff in calendar years (a - b).'],
+        ['range', 'diffMonths', ['2026-07-01', '2026-01-01'], 'diffMonths(a: DateInput, b: DateInput, precise?: boolean): number', 'Shortcut diff in calendar months (a - b).'],
+        ['range', 'diffWeeks', ['2026-01-15', '2026-01-01'], 'diffWeeks(a: DateInput, b: DateInput, precise?: boolean): number', 'Shortcut diff in weeks (a - b).'],
+        ['range', 'diffDays', ['2026-12-25', '2026-12-03'], 'diffDays(a: DateInput, b: DateInput, precise?: boolean): number', 'Shortcut diff in days (a - b).'],
+        ['range', 'diffHours', ['2026-12-04T00:00:00Z', '2026-12-03T12:00:00Z'], 'diffHours(a: DateInput, b: DateInput, precise?: boolean): number', 'Shortcut diff in hours (a - b).'],
+        ['range', 'diffMinutes', ['2026-12-03T12:45:00Z', '2026-12-03T12:00:00Z'], 'diffMinutes(a: DateInput, b: DateInput, precise?: boolean): number', 'Shortcut diff in minutes (a - b).'],
+        ['range', 'diffSeconds', ['2026-12-03T12:01:30Z', '2026-12-03T12:00:00Z'], 'diffSeconds(a: DateInput, b: DateInput, precise?: boolean): number', 'Shortcut diff in seconds (a - b).'],
+        ['range', 'elapsedMs', ['2026-12-03T00:00:00Z', '2026-12-03T00:00:05Z'], 'elapsedMs(start: DateInput, end?: DateInput): number', 'Returns non-negative elapsed milliseconds from start to end (defaults to now).'],
+        ['range', 'age', ['1998-05-14', '2026-12-03'], 'age(birthDate: DateInput, refDate?: DateInput): AgeResult', 'Computes exact calendar age { years, months, days }.'],
+        ['range', 'diffBusinessDays', ['2026-12-01', '2026-12-15'], 'diffBusinessDays(start: DateInput, end: DateInput): number', 'Counts Mon-Fri business days in O(1) time.'],
+        ['range', 'addBusinessDays', ['2026-12-04', 5], 'addBusinessDays(date: DateInput, days: number): Date', 'Adds or subtracts Mon-Fri business days in O(1) time.'],
+        ['range', 'nextWeekday', ['2026-12-03', 1], 'nextWeekday(date: DateInput, weekday: number): Date', 'Advances strictly forward to the next matching weekday (0=Sun..6=Sat).'],
+        ['range', 'eachDayOfInterval', ['2026-12-01', '2026-12-05'], 'eachDayOfInterval(start: DateInput, end: DateInput): Date[]', 'Returns an array of Dates for each day in [start, end] inclusive.'],
+        ['range', 'eachMonthOfInterval', ['2026-01-01', '2026-04-01'], 'eachMonthOfInterval(start: DateInput, end: DateInput): Date[]', 'Returns an array of Dates for the 1st of each month in [start, end].'],
+        ['range', 'intervalsOverlap', [{ start: '2026-01-01', end: '2026-01-10' }, { start: '2026-01-08', end: '2026-01-15' }], 'intervalsOverlap(a: DateInterval, b: DateInterval, inclusive?: boolean): boolean', 'Checks whether two { start, end } intervals overlap.'],
+        ['range', 'mergeIntervals', [[{ start: '2026-01-01', end: '2026-01-05' }, { start: '2026-01-04', end: '2026-01-10' }]], 'mergeIntervals(intervals: readonly DateInterval[]): NormalizedDateInterval[]', 'Sorts and merges overlapping or touching date intervals.']
+      ];
+
+      var CATS = [
+        ['all', 'All (124)'],
+        ['parse', 'Parse (14)'],
+        ['format', 'Format & Live (15)'],
+        ['timezone', 'Timezone & Country (15)'],
+        ['manipulate', 'Manipulate (32)'],
+        ['compare', 'Compare & Sort (30)'],
+        ['range', 'Diff & Range (18)']
+      ];
+
+      var activeCat = 'all';
+      var selectedFn = API[16]; // formatInZone default
+      var catPillsEl = document.getElementById('cat-pills');
+      var fnListEl = document.getElementById('fn-list');
+      var fnSearchEl = document.getElementById('fn-search');
+      var fnTitleEl = document.getElementById('fn-title');
+      var fnCatBadgeEl = document.getElementById('fn-cat-badge');
+      var fnDescEl = document.getElementById('fn-desc');
+      var fnSigEl = document.getElementById('fn-sig');
+      var fnTsExampleEl = document.getElementById('fn-ts-example');
+      var fnArgsEl = document.getElementById('fn-args');
+      var fnOutEl = document.getElementById('fn-output');
+      var fnTimeEl = document.getElementById('fn-exec-time');
+      var explorerStopLive = null;
+
+      function renderCatPills() {
+        catPillsEl.innerHTML = '';
+        CATS.forEach(function (c) {
+          var btn = document.createElement('button');
+          btn.className = 'btn-flat' + (activeCat === c[0] ? ' active' : '');
+          btn.textContent = c[1];
+          btn.addEventListener('click', function () {
+            activeCat = c[0];
+            renderCatPills();
+            renderFnList();
+          });
+          catPillsEl.appendChild(btn);
+        });
+      }
+
+      function renderFnList() {
+        var q = fnSearchEl.value.trim().toLowerCase();
+        var filtered = API.filter(function (item) {
+          if (activeCat !== 'all' && item[0] !== activeCat) return false;
+          if (!q) return true;
+          return item[1].toLowerCase().indexOf(q) >= 0 || item[4].toLowerCase().indexOf(q) >= 0;
+        });
+        document.getElementById('explorer-count').textContent = filtered.length + ' shown / ' + API.length + ' total';
+        fnListEl.innerHTML = '';
+        filtered.forEach(function (item) {
+          var btn = document.createElement('button');
+          btn.className = 'fn-item' + (item[1] === selectedFn[1] ? ' active' : '');
+          btn.innerHTML = '<span>' + item[1] + '</span><span class="fn-badge">' + item[0] + '</span>';
+          btn.addEventListener('click', function () {
+            selectedFn = item;
+            selectFunction();
+          });
+          fnListEl.appendChild(btn);
+        });
+      }
+
+      function formatArgForTS(v) {
+        if (typeof v === 'string') return "'" + v.replace(/'/g, "\\'") + "'";
+        return JSON.stringify(v);
+      }
+
+      function buildTSExample(item, args) {
+        var mod = item[0];
+        var name = item[1];
+        if (name === 'liveClock') {
+          return (
+            "import { liveClock } from 'fast-date-kit/format';\n\n" +
+            "const stop = liveClock((formatted, nowDate) => {\n" +
+            "  console.log('UTC:', formatted);\n" +
+            "}, { timeZone: 'UTC', pattern: 'YYYY-MM-DD HH:mm:ss', intervalMs: 1000 });\n\n" +
+            "// stop();"
+          );
+        }
+        if (name === 'liveRelativeTime') {
+          return (
+            "import { liveRelativeTime } from 'fast-date-kit/format';\n\n" +
+            "const stop = liveRelativeTime(Date.now() - 12000, (text) => {\n" +
+            "  console.log('Status:', text);\n" +
+            "}, { intervalMs: 1000, locale: 'en-US' });"
+          );
+        }
+        if (name === 'liveTimezoneList') {
+          return (
+            "import { liveTimezoneList } from 'fast-date-kit/format';\n\n" +
+            "const stop = liveTimezoneList((zones) => {\n" +
+            "  console.log(zones.map((z) => `${z.countryCode} ${z.timeZone}: ${z.formatted}`));\n" +
+            "}, { timeZones: ['UTC', 'Asia/Kolkata', 'America/New_York'], intervalMs: 1000 });"
+          );
+        }
+        var argStr = args.map(formatArgForTS).join(', ');
+        return (
+          "import { " + name + " } from 'fast-date-kit/" + mod + "';\n\n" +
+          "const result = " + name + "(" + argStr + ");\n" +
+          "console.log(result);"
+        );
+      }
+
+      function serializeResult(val) {
+        if (val instanceof Date) {
+          return isNaN(val.getTime())
+            ? 'Invalid Date'
+            : val.toISOString() + '  (Local: ' + F.format(val, 'YYYY-MM-DD HH:mm:ss') + ')';
+        }
+        if (Array.isArray(val)) {
+          var preview = val.length > 12 ? val.slice(0, 12) : val;
+          var txt = JSON.stringify(preview.map(function (v) { return v instanceof Date ? v.toISOString() : v; }), null, 2);
+          return val.length > 12 ? txt + '\n... (' + val.length + ' total items)' : txt;
+        }
+        if (val && typeof val === 'object') return JSON.stringify(val, null, 2);
+        return String(val);
+      }
+
+      function stopExplorerLive() {
+        if (explorerStopLive) {
+          explorerStopLive();
+          explorerStopLive = null;
+        }
+      }
+
+      function executeSelectedFn() {
+        stopExplorerLive();
+        var name = selectedFn[1];
+        if (name === 'liveClock') {
+          fnTsExampleEl.textContent = buildTSExample(selectedFn, []);
+          fnTimeEl.textContent = 'Live (1000ms)';
+          explorerStopLive = F.liveClock(function (txt) {
+            fnOutEl.textContent = '[LIVE TICK] ' + txt + '\n(Click any other function or Run to stop)';
+          }, { timeZone: 'UTC', pattern: 'YYYY-MM-DD HH:mm:ss [UTC]', intervalMs: 1000 });
+          return;
+        }
+        if (name === 'liveRelativeTime') {
+          var start = new Date(Date.now() - 5000);
+          fnTsExampleEl.textContent = buildTSExample(selectedFn, []);
+          fnTimeEl.textContent = 'Live (1000ms)';
+          explorerStopLive = F.liveRelativeTime(start, function (txt) {
+            fnOutEl.textContent = '[LIVE RELATIVE] ' + txt;
+          }, { intervalMs: 1000, locale: 'en-US' });
+          return;
+        }
+        if (name === 'liveTimezoneList') {
+          fnTsExampleEl.textContent = buildTSExample(selectedFn, []);
+          fnTimeEl.textContent = 'Live (1000ms)';
+          explorerStopLive = F.liveTimezoneList(function (rows) {
+            fnOutEl.textContent = rows.map(function (r) {
+              return (r.countryCode || '--') + ' | ' + r.timeZone + ' (' + r.offsetString + ') -> ' + r.formatted;
+            }).join('\n');
+          }, { timeZones: ['UTC', 'Asia/Kolkata', 'America/New_York', 'Asia/Tokyo'], intervalMs: 1000 });
+          return;
+        }
+
+        try {
+          var args = JSON.parse(fnArgsEl.value || '[]');
+          if (!Array.isArray(args)) throw new Error('Arguments must be a JSON array');
+          fnTsExampleEl.textContent = buildTSExample(selectedFn, args);
+          var t0 = performance.now();
+          var res = F[name].apply(null, args);
+          var dt = performance.now() - t0;
+          fnTimeEl.textContent = 'Executed in ' + dt.toFixed(3) + ' ms';
+          fnOutEl.textContent = serializeResult(res);
+        } catch (err) {
+          fnOutEl.textContent = 'ERROR: ' + err.message;
+        }
+      }
+
+      function selectFunction() {
+        fnTitleEl.textContent = selectedFn[1];
+        fnCatBadgeEl.textContent = selectedFn[0];
+        fnDescEl.textContent = selectedFn[4] || SIG_DEFAULTS[selectedFn[0]];
+        fnSigEl.textContent = selectedFn[3];
+        fnArgsEl.value = JSON.stringify(selectedFn[2]);
+        renderFnList();
+        executeSelectedFn();
+      }
+
+      fnSearchEl.addEventListener('input', renderFnList);
+      document.getElementById('fn-run-btn').addEventListener('click', executeSelectedFn);
+      document.getElementById('fn-reset-btn').addEventListener('click', selectFunction);
+      fnArgsEl.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.key === 'Enter') executeSelectedFn();
+      });
+      document.getElementById('copy-ts-btn').addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(fnTsExampleEl.textContent);
+        fnTimeEl.textContent = 'Copied TypeScript example!';
+      });
+      document.getElementById('copy-output-btn').addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(fnOutEl.textContent);
+        fnTimeEl.textContent = 'Copied output!';
+      });
+
+      renderCatPills();
+      selectFunction();
+
+      // =======================================================================
+      // 3. WORLD CLOCKS, FORMATTER, TIMEZONE CONVERTER
+      // =======================================================================
+      var worldZones = [
+        { label: 'UTC', tz: 'UTC' },
         { label: 'Local (' + localTz + ')', tz: '' },
         { label: 'US // New York', tz: 'America/New_York' },
         { label: 'GB // London', tz: 'Europe/London' },
@@ -977,7 +1663,7 @@
         { label: 'JP // Tokyo', tz: 'Asia/Tokyo' }
       ];
       var clocksEl = document.getElementById('world-clocks');
-      zones.forEach(function (z) {
+      worldZones.forEach(function (z) {
         var tile = document.createElement('div');
         tile.className = 'clock-tile';
         tile.innerHTML =
@@ -995,7 +1681,6 @@
         }, { timeZone: z.tz || undefined, pattern: 'HH:mm:ss', intervalMs: 1000 });
       });
 
-      // Custom Format Pattern Builder
       var fmtPattern = document.getElementById('fmt-pattern');
       var fmtZone = document.getElementById('fmt-zone');
       var fmtLocale = document.getElementById('fmt-locale');
@@ -1018,7 +1703,6 @@
       setInterval(updateFormatPreview, 500);
       updateFormatPreview();
 
-      // Timezone Converter
       var tzInput = document.getElementById('tz-input');
       var tzFrom = document.getElementById('tz-from');
       var tzTo = document.getElementById('tz-to');
@@ -1026,10 +1710,7 @@
       function runTzConvert() {
         try {
           var parsed = F.parseDate(tzInput.value);
-          if (!F.isValidDate(parsed)) {
-            tzOut.textContent = 'Invalid input date.';
-            return;
-          }
+          if (!F.isValidDate(parsed)) { tzOut.textContent = 'Invalid input date.'; return; }
           var fromZ = tzFrom.value;
           var toZ = tzTo.value;
           var utcInstant = fromZ === 'UTC' ? parsed : F.toUTC(parsed, fromZ);
@@ -1048,7 +1729,9 @@
       document.getElementById('tz-convert-btn').addEventListener('click', runTzConvert);
       runTzConvert();
 
-      // Live All-Timezone List & Country Code Directory
+      // =======================================================================
+      // 4. ALL TIMEZONES & COUNTRY CODES DIRECTORY
+      // =======================================================================
       var countrySelect = document.getElementById('country-filter');
       allCountries.forEach(function (c) {
         var opt = document.createElement('option');
@@ -1091,6 +1774,14 @@
             '<td>' + row.offsetString + '</td>' +
             '<td>' + (row.isDST ? 'DST' : 'STD') + '</td>' +
             '<td>' + liveStr + '</td>';
+          tr.addEventListener('click', function () {
+            var target = API.find(function (a) { return a[1] === 'getTimezoneInfo'; });
+            if (target) {
+              selectedFn = [target[0], target[1], [row.timeZone], target[3], target[4]];
+              selectFunction();
+              document.getElementById('explorer').scrollIntoView({ behavior: 'smooth' });
+            }
+          });
           tzTableBody.appendChild(tr);
         });
       }
@@ -1099,249 +1790,14 @@
       setInterval(renderTimezoneTable, 1000);
       renderTimezoneTable();
 
-      // Searchable Function Explorer (all 124 functions)
-      var PRESETS = [
-        ['parse', 'now', []],
-        ['parse', 'utcNow', []],
-        ['parse', 'parseDate', ['2026-12-03T16:00:00Z']],
-        ['parse', 'fromUnix', [1796313600]],
-        ['parse', 'fromUnixMs', [1796313600000]],
-        ['parse', 'toUnix', ['2026-12-03T16:00:00Z']],
-        ['parse', 'toUnixMs', ['2026-12-03T16:00:00Z']],
-        ['parse', 'fromISO', ['2026-07-15T12:30:00Z']],
-        ['parse', 'toISO', ['2026-07-15T12:30:00Z']],
-        ['parse', 'cloneDate', ['2026-12-03T10:00:00Z']],
-        ['parse', 'isValidDate', ['2026-02-28']],
-        ['parse', 'today', []],
-        ['parse', 'tomorrow', []],
-        ['parse', 'yesterday', []],
-        ['format', 'format', ['2026-12-03T16:30:00Z', 'dddd, MMM DD YYYY HH:mm', 'en-US']],
-        ['format', 'formatUTC', ['2026-12-03T16:30:00Z', 'YYYY-MM-DD HH:mm:ss [UTC]Z', 'en-US']],
-        ['format', 'formatInZone', ['2026-07-15T12:00:00Z', 'America/New_York', 'YYYY-MM-DD hh:mm A Z', 'en-US']],
-        ['format', 'formatIntl', ['2026-12-03T16:30:00Z', { dateStyle: 'full', timeZone: 'UTC' }, 'en-US']],
-        ['format', 'formatDate', ['2026-12-03T16:30:00Z', 'UTC']],
-        ['format', 'formatTime', ['2026-12-03T16:30:00Z', 'UTC']],
-        ['format', 'formatDateTime', ['2026-12-03T16:30:00Z', 'UTC']],
-        ['format', 'formatShort', ['2026-12-03T16:30:00Z', 'en-US']],
-        ['format', 'formatLong', ['2026-12-03T16:30:00Z', 'en-US']],
-        ['format', 'relativeTime', ['2026-12-03T15:55:00Z', '2026-12-03T16:00:00Z', 'en-US']],
-        ['format', 'humanizeDuration', [90061000, { largest: 3 }]],
-        ['format', 'countdown', ['2027-01-01T00:00:00Z', '2026-12-03T16:00:00Z']],
-        ['format', 'liveRelativeTime', ['LIVE_DEMO']],
-        ['format', 'liveClock', ['LIVE_DEMO']],
-        ['format', 'liveTimezoneList', ['LIVE_DEMO']],
-        ['timezone', 'toUTC', ['2026-07-15T08:00:00', 'America/New_York']],
-        ['timezone', 'fromUTC', ['2026-07-15T12:00:00Z', 'America/New_York']],
-        ['timezone', 'convertZone', ['2026-07-15T12:00:00Z', 'UTC', 'Asia/Tokyo']],
-        ['timezone', 'getOffsetMinutes', ['2026-07-15T12:00:00Z', 'Asia/Kolkata']],
-        ['timezone', 'getOffsetString', ['2026-07-15T12:00:00Z', 'Asia/Kolkata']],
-        ['timezone', 'getLocalTimezone', []],
-        ['timezone', 'isDST', ['2026-07-15T12:00:00Z', 'America/New_York']],
-        ['timezone', 'startOfDayUTC', ['2026-12-03T16:30:00Z']],
-        ['timezone', 'endOfDayUTC', ['2026-12-03T16:30:00Z']],
-        ['timezone', 'getTimezones', []],
-        ['timezone', 'getCountryTimezones', ['US']],
-        ['timezone', 'getTimezoneCountry', ['Asia/Kolkata', 'en']],
-        ['timezone', 'getTimezoneInfo', ['Asia/Kolkata']],
-        ['timezone', 'listTimezones', []],
-        ['timezone', 'listCountries', ['en']],
-        ['manipulate', 'addYears', ['2024-02-29T12:00:00Z', 1]],
-        ['manipulate', 'addMonths', ['2026-01-31T12:00:00Z', 1]],
-        ['manipulate', 'addWeeks', ['2026-12-03T12:00:00Z', 2]],
-        ['manipulate', 'addDays', ['2026-12-03T12:00:00Z', 10]],
-        ['manipulate', 'addHours', ['2026-12-03T12:00:00Z', 6]],
-        ['manipulate', 'addMinutes', ['2026-12-03T12:00:00Z', 45]],
-        ['manipulate', 'addSeconds', ['2026-12-03T12:00:00Z', 90]],
-        ['manipulate', 'addMs', ['2026-12-03T12:00:00Z', 500]],
-        ['manipulate', 'addTime', ['2026-12-03T12:00:00Z', { days: 3, hours: 4 }]],
-        ['manipulate', 'subYears', ['2026-12-03T12:00:00Z', 2]],
-        ['manipulate', 'subMonths', ['2026-12-03T12:00:00Z', 3]],
-        ['manipulate', 'subWeeks', ['2026-12-03T12:00:00Z', 1]],
-        ['manipulate', 'subDays', ['2026-12-03T12:00:00Z', 7]],
-        ['manipulate', 'subHours', ['2026-12-03T12:00:00Z', 6]],
-        ['manipulate', 'subMinutes', ['2026-12-03T12:00:00Z', 30]],
-        ['manipulate', 'subSeconds', ['2026-12-03T12:00:00Z', 45]],
-        ['manipulate', 'subMs', ['2026-12-03T12:00:00Z', 250]],
-        ['manipulate', 'subTime', ['2026-12-03T12:00:00Z', { days: 3, hours: 4 }]],
-        ['manipulate', 'startOf', ['2026-12-03T16:45:12Z', 'month']],
-        ['manipulate', 'endOf', ['2026-12-03T16:45:12Z', 'month']],
-        ['manipulate', 'startOfToday', []],
-        ['manipulate', 'endOfToday', []],
-        ['manipulate', 'startOfWeek', []],
-        ['manipulate', 'endOfWeek', []],
-        ['manipulate', 'startOfMonth', []],
-        ['manipulate', 'endOfMonth', []],
-        ['manipulate', 'startOfYear', []],
-        ['manipulate', 'endOfYear', []],
-        ['manipulate', 'setParts', ['2026-12-03T16:45:12Z', { year: 2028, month: 2, day: 29 }]],
-        ['manipulate', 'clampDate', ['2025-01-01T00:00:00Z', '2026-01-01T00:00:00Z', '2026-12-31T00:00:00Z']],
-        ['manipulate', 'lowerBound', ['2025-01-01T00:00:00Z', '2026-06-01T00:00:00Z']],
-        ['manipulate', 'upperBound', ['2027-01-01T00:00:00Z', '2026-06-01T00:00:00Z']],
-        ['compare', 'isBefore', ['2026-01-01T00:00:00Z', '2026-06-01T00:00:00Z']],
-        ['compare', 'isAfter', ['2026-06-01T00:00:00Z', '2026-01-01T00:00:00Z']],
-        ['compare', 'isSame', ['2026-06-01T01:00:00', '2026-06-01T22:00:00', 'day']],
-        ['compare', 'isSameOrBefore', ['2026-06-01', '2026-06-01', 'day']],
-        ['compare', 'isSameOrAfter', ['2026-06-02', '2026-06-01', 'day']],
-        ['compare', 'isSameDay', ['2026-06-01T01:00:00', '2026-06-01T22:00:00']],
-        ['compare', 'isSameMonth', ['2026-06-01', '2026-06-28']],
-        ['compare', 'isSameYear', ['2026-01-01', '2026-12-31']],
-        ['compare', 'isBetween', ['2026-06-15', '2026-06-01', '2026-06-30', '[]']],
-        ['compare', 'compareDates', ['2026-01-01', '2026-06-01']],
-        ['compare', 'sortDates', [['2026-12-03', '2026-01-01', '2026-07-04'], 'asc']],
-        ['compare', 'closestDate', ['2026-06-15', ['2026-01-01', '2026-06-18', '2026-12-31']]],
-        ['compare', 'isPast', ['2020-01-01']],
-        ['compare', 'isFuture', ['2030-01-01']],
-        ['compare', 'isToday', [new Date().toISOString()]],
-        ['compare', 'isYesterday', [F.yesterday().toISOString()]],
-        ['compare', 'isTomorrow', [F.tomorrow().toISOString()]],
-        ['compare', 'isThisWeek', [new Date().toISOString()]],
-        ['compare', 'isThisMonth', [new Date().toISOString()]],
-        ['compare', 'isThisYear', [new Date().toISOString()]],
-        ['compare', 'isWeekend', ['2026-12-05T12:00:00']],
-        ['compare', 'isWeekday', ['2026-12-04T12:00:00']],
-        ['compare', 'isLeapYear', [2024]],
-        ['compare', 'daysInYear', [2024]],
-        ['compare', 'daysInMonth', [2024, 2]],
-        ['compare', 'dayOfYear', ['2024-12-31T12:00:00']],
-        ['compare', 'weekOfYear', ['2026-12-03T12:00:00']],
-        ['compare', 'quarterOfYear', ['2026-12-03T12:00:00']],
-        ['compare', 'minDate', ['2026-05-01', '2026-01-15', '2026-09-01']],
-        ['compare', 'maxDate', ['2026-05-01', '2026-01-15', '2026-09-01']],
-        ['range', 'diffMs', ['2026-12-04T00:00:00Z', '2026-12-03T00:00:00Z']],
-        ['range', 'diffIn', ['2026-12-25T00:00:00Z', '2026-12-03T00:00:00Z', 'day']],
-        ['range', 'diffYears', ['2028-01-01', '2026-01-01']],
-        ['range', 'diffMonths', ['2026-07-01', '2026-01-01']],
-        ['range', 'diffWeeks', ['2026-01-15', '2026-01-01']],
-        ['range', 'diffDays', ['2026-12-25', '2026-12-03']],
-        ['range', 'diffHours', ['2026-12-04T00:00:00Z', '2026-12-03T12:00:00Z']],
-        ['range', 'diffMinutes', ['2026-12-03T12:45:00Z', '2026-12-03T12:00:00Z']],
-        ['range', 'diffSeconds', ['2026-12-03T12:01:30Z', '2026-12-03T12:00:00Z']],
-        ['range', 'elapsedMs', ['2026-12-03T00:00:00Z', '2026-12-03T00:00:05Z']],
-        ['range', 'age', ['1998-05-14', '2026-12-03']],
-        ['range', 'diffBusinessDays', ['2026-12-01', '2026-12-15']],
-        ['range', 'addBusinessDays', ['2026-12-04', 5]],
-        ['range', 'nextWeekday', ['2026-12-03', 1]],
-        ['range', 'eachDayOfInterval', ['2026-12-01', '2026-12-05']],
-        ['range', 'eachMonthOfInterval', ['2026-01-01', '2026-04-01']],
-        ['range', 'intervalsOverlap', [{ start: '2026-01-01', end: '2026-01-10' }, { start: '2026-01-08', end: '2026-01-15' }]],
-        ['range', 'mergeIntervals', [[{ start: '2026-01-01', end: '2026-01-05' }, { start: '2026-01-04', end: '2026-01-10' }]]]
-      ];
-
-      var selectedPreset = PRESETS[15];
-      var fnListEl = document.getElementById('fn-list');
-      var fnSearch = document.getElementById('fn-search');
-      var fnNameEl = document.getElementById('fn-selected-name');
-      var fnCatEl = document.getElementById('fn-selected-cat');
-      var fnArgsEl = document.getElementById('fn-args');
-      var fnOutEl = document.getElementById('fn-output');
-      var fnTimeEl = document.getElementById('fn-exec-time');
-
-      function renderFnList() {
-        var q = fnSearch.value.trim().toLowerCase();
-        fnListEl.innerHTML = '';
-        PRESETS.filter(function (p) {
-          return !q || p[1].toLowerCase().indexOf(q) >= 0 || p[0].toLowerCase().indexOf(q) >= 0;
-        }).forEach(function (p) {
-          var btn = document.createElement('button');
-          btn.className = 'fn-item' + (p[1] === selectedPreset[1] ? ' active' : '');
-          btn.innerHTML = '<span>' + p[1] + '</span><span class="fn-cat">' + p[0] + '</span>';
-          btn.addEventListener('click', function () {
-            selectedPreset = p;
-            selectCurrentPreset();
-          });
-          fnListEl.appendChild(btn);
-        });
-      }
-
-      function serializeResult(val) {
-        if (val instanceof Date) {
-          return 'Date(' + (isNaN(val.getTime()) ? 'Invalid' : val.toISOString()) + ') | Local: ' + F.format(val, 'YYYY-MM-DD HH:mm:ss');
-        }
-        if (Array.isArray(val)) {
-          var preview = val.length > 15 ? val.slice(0, 15) : val;
-          var txt = JSON.stringify(preview.map(function (v) { return v instanceof Date ? v.toISOString() : v; }), null, 2);
-          return val.length > 15 ? txt + '\n... (' + val.length + ' total items)' : txt;
-        }
-        if (val && typeof val === 'object') {
-          return JSON.stringify(val, null, 2);
-        }
-        return String(val);
-      }
-
-      function executeSelected() {
-        var fnName = selectedPreset[1];
-        if (fnName === 'liveClock' || fnName === 'liveRelativeTime' || fnName === 'liveTimezoneList') {
-          fnTimeEl.textContent = '0.01 ms';
-          fnOutEl.textContent = 'Live ticker active in Hero HUD, World Clocks, Directory & Sandbox. Returns a stop() cleanup function.';
-          return;
-        }
-        try {
-          var args = JSON.parse(fnArgsEl.value || '[]');
-          if (!Array.isArray(args)) throw new Error('Arguments must be a JSON array');
-          var t0 = performance.now();
-          var res = F[fnName].apply(null, args);
-          var dt = performance.now() - t0;
-          fnTimeEl.textContent = dt.toFixed(3) + ' ms';
-          fnOutEl.textContent = serializeResult(res);
-        } catch (err) {
-          fnOutEl.textContent = 'ERROR: ' + err.message;
-        }
-      }
-
-      function selectCurrentPreset() {
-        fnNameEl.textContent = selectedPreset[1];
-        fnCatEl.textContent = selectedPreset[0];
-        fnArgsEl.value = JSON.stringify(selectedPreset[2]);
-        renderFnList();
-        executeSelected();
-      }
-
-      fnSearch.addEventListener('input', renderFnList);
-      document.getElementById('fn-run-btn').addEventListener('click', executeSelected);
-      fnArgsEl.addEventListener('keydown', function (e) {
-        if (e.ctrlKey && e.key === 'Enter') executeSelected();
-      });
-      document.getElementById('copy-import-btn').addEventListener('click', function () {
-        var text = "import { " + selectedPreset[1] + " } from 'fast-date-kit/" + selectedPreset[0] + "';";
-        if (navigator.clipboard) navigator.clipboard.writeText(text);
-        fnTimeEl.textContent = 'Copied import!';
-      });
-      document.getElementById('copy-output-btn').addEventListener('click', function () {
-        if (navigator.clipboard) navigator.clipboard.writeText(fnOutEl.textContent);
-        fnTimeEl.textContent = 'Copied output!';
-      });
-      selectCurrentPreset();
-
-      // Live Ticker Sandbox & Built-in Browser Test Suite
-      var sandboxOut = document.getElementById('sandbox-output');
-      var sandboxBtn = document.getElementById('sandbox-toggle-btn');
-      var stopSandbox = null;
-      function startSandbox() {
-        stopSandbox = F.liveClock(function (fmt, dt) {
-          var cd = F.countdown(nextYearTarget, dt);
-          sandboxOut.textContent =
-            'LIVE_CLOCK[UTC]: ' + fmt + '\n' +
-            'RELATIVE_OPENED: ' + F.relativeTime(openedAt, dt, 'en-US') + '\n' +
-            'NEW_YEAR_TMINUS: ' + cd.formatted;
-        }, { timeZone: 'UTC', pattern: 'YYYY-MM-DD HH:mm:ss [UTC]', intervalMs: 1000 });
-      }
-      startSandbox();
-      sandboxBtn.addEventListener('click', function () {
-        if (stopSandbox) {
-          stopSandbox();
-          stopSandbox = null;
-          sandboxBtn.textContent = 'RESUME LIVE SANDBOX';
-        } else {
-          startSandbox();
-          sandboxBtn.textContent = 'PAUSE LIVE SANDBOX';
-        }
-      });
-
+      // =======================================================================
+      // 5. BUILT-IN BROWSER SELF-TEST SUITE
+      // =======================================================================
       function runBrowserTests() {
         var cases = [
           ['fromISO + toISO', function () { return F.toISO(F.fromISO('2026-07-04T15:05:09.042Z')) === '2026-07-04T15:05:09.042Z'; }],
           ['fromISO rejects rollover', function () { return !F.isValidDate(F.fromISO('2026-02-30')); }],
-          ['formatUTC & shortcuts', function () { return F.formatDate('2026-07-04T15:05:09Z', 'UTC') === '2026-07-04' && F.formatTime('2026-07-04T15:05:09Z', 'UTC') === '15:05:09'; }],
+          ['formatDate & formatTime', function () { return F.formatDate('2026-07-04T15:05:09Z', 'UTC') === '2026-07-04' && F.formatTime('2026-07-04T15:05:09Z', 'UTC') === '15:05:09'; }],
           ['getTimezones + Country Code', function () { return F.getTimezones().length > 300 && F.getTimezoneCountry('America/New_York').countryCode === 'US'; }],
           ['Asia/Kolkata -> IN', function () { var c = F.getTimezoneCountry('Asia/Kolkata'); return c && c.countryCode === 'IN'; }],
           ['isDST North & South', function () { return F.isDST('2026-07-15T12:00:00Z', 'America/New_York') && F.isDST('2026-01-15T12:00:00Z', 'Australia/Sydney'); }],
@@ -1364,7 +1820,7 @@
           grid.appendChild(row);
         });
         document.getElementById('test-summary').textContent =
-          passed + '/' + cases.length + ' passed in ' + (performance.now() - t0).toFixed(2) + ' ms';
+          passed + '/' + cases.length + ' passed (' + (performance.now() - t0).toFixed(2) + ' ms)';
       }
       document.getElementById('run-tests-btn').addEventListener('click', runBrowserTests);
       runBrowserTests();
