@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="crt-green" data-scanlines="on">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastDateKit — Zero-Dependency TypeScript Date, UTC, Timezone, Country Code &amp; Live Formatting Console</title>
+  <meta name="description" content="FastDateKit (fast-date-kit) is a zero-dependency, 11.1 KB gzipped, TypeScript-first immutable Date, Time, UTC, IANA Timezone, Country Code, and Live-Formatting utility library built on native Intl APIs.">
+  <meta name="keywords" content="fast-date-kit, typescript date library, zero dependency date, utc timezone converter, iana timezone list, timezone country code, live clock, relative time, countdown, business days, date shortcuts, immutable date">
+  <meta name="author" content="heXCXms">
+  <link rel="canonical" href="https://fast-date-kit-docs.web.app/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FastDateKit — Retro CRT Date, Timezone &amp; Country Code Developer Console">
+  <meta property="og:description" content="Zero-dependency, 11.1 KB gzipped, TypeScript-first Date, UTC, 400+ IANA Timezones with Country Codes, Shortcuts &amp; Live Formatting.">
+  <meta property="og:url" content="https://fast-date-kit-docs.web.app/">
+  <meta property="og:site_name" content="FastDateKit">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FastDateKit — TypeScript Date, UTC &amp; IANA Timezone Console">
+  <meta name="twitter:description" content="124 immutable Date, Time, UTC, IANA Timezone, Country Code, Diff &amp; Live Formatting utilities in ~11.1 KB gzip.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "fast-date-kit",
+    "alternateName": "FastDateKit",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform (Node.js, Browser, Edge)",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://fast-date-kit-docs.web.app/",
+    "codeRepository": "https://github.com/heXCXms/fast-date-kit",
+    "author": {
+      "@type": "Person",
+      "name": "heXCXms",
+      "url": "https://github.com/heXCXms"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #07110a;
+      --panel: #0b1b10;
+      --panel-alt: #0f2416;
+      --fg: #5cff8d;
+      --fg-dim: #2fb85b;
+      --accent: #b8ffcb;
+      --warn: #ffe66d;
+      --err: #ff6b6b;
+      --border: #2fb85b;
+      --shadow: #020804;
+      --btn-bg: #12331d;
+      --btn-fg: #b8ffcb;
+      --scanline-alpha: 0.14;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+    }
+
+    html[data-theme="amber-1984"] {
+      --bg: #120c04;
+      --panel: #1d1306;
+      --panel-alt: #271a08;
+      --fg: #ffb000;
+      --fg-dim: #c77d00;
+      --accent: #ffd97d;
+      --warn: #fff3b0;
+      --err: #ff5c5c;
+      --border: #cc8400;
+      --shadow: #080401;
+      --btn-bg: #352309;
+      --btn-fg: #ffe39b;
+      --scanline-alpha: 0.15;
+    }
+
+    html[data-theme="pixel-beige-95"] {
+      --bg: #d4d0c8;
+      --panel: #ece9d8;
+      --panel-alt: #ffffff;
+      --fg: #111111;
+      --fg-dim: #4a4a4a;
+      --accent: #000080;
+      --warn: #804000;
+      --err: #b00020;
+      --border: #222222;
+      --shadow: #808080;
+      --btn-bg: #dcd8ce;
+      --btn-fg: #000000;
+      --scanline-alpha: 0.04;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 18px;
+    }
+
+    html[data-scanlines="on"] body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, var(--scanline-alpha)) 3px,
+        rgba(0, 0, 0, var(--scanline-alpha)) 4px
+      );
+      z-index: 9999;
+    }
+
+    .shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .px-box {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0 var(--shadow);
+      padding: 14px 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .brand small { display: block; color: var(--fg-dim); font-size: 12px; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .px-btn, select, input, textarea {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--btn-fg);
+      background: var(--btn-bg);
+      border: 2px solid var(--border);
+      padding: 6px 10px;
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
+
+    .px-btn {
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .px-btn:hover { transform: translate(-1px, -1px); }
+    .px-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow); }
+    .bmac-btn {
+      background: #ffdd00 !important;
+      color: #111111 !important;
+      border-color: #111111 !important;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+    .stat-card .lbl { font-size: 11px; color: var(--fg-dim); text-transform: uppercase; }
+    .stat-card .val { font-size: 15px; font-weight: 700; color: var(--accent); }
+
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .clocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .clock-tile {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 10px;
+    }
+    .clock-zone { font-size: 11px; color: var(--fg-dim); text-transform: uppercase; }
+    .clock-time { font-size: 18px; font-weight: 700; color: var(--accent); margin: 2px 0; }
+    .clock-date { font-size: 12px; color: var(--fg); }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .form-row input[type="text"],
+    .form-row select {
+      flex: 1 1 180px;
+      background: var(--panel-alt);
+      color: var(--fg);
+    }
+
+    .output-screen {
+      background: var(--panel-alt);
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 44px;
+      color: var(--accent);
+    }
+
+    .tz-table-wrap {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+    }
+    table.tz-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .tz-table th, .tz-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .tz-table th {
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+      color: var(--accent);
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+    .tz-table tr:hover td { background: var(--btn-bg); }
+
+    .explorer-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .explorer-layout { grid-template-columns: 1fr; }
+    }
+
+    .fn-list {
+      max-height: 430px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      padding: 6px;
+      display: grid;
+      gap: 4px;
+    }
+    .fn-item {
+      text-align: left;
+      width: 100%;
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid transparent;
+      padding: 5px 8px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fn-item:hover, .fn-item.active {
+      border-color: var(--border);
+      background: var(--btn-bg);
+      color: var(--accent);
+    }
+    .fn-cat { font-size: 10px; color: var(--fg-dim); text-transform: uppercase; }
+
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      background: var(--panel-alt);
+      color: var(--fg);
+    }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .test-row {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      padding: 6px 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pass { color: var(--fg); font-weight: 700; }
+    .fail { color: var(--err); font-weight: 700; }
+    .tokens-help { font-size: 11px; color: var(--fg-dim); margin-top: 6px; }
+
+    footer {
+      text-align: center;
+      color: var(--fg-dim);
+      font-size: 12px;
+      padding: 8px 0 18px;
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="px-box">
+      <div class="topbar">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="1" width="12" height="14" fill="none" stroke="currentColor" stroke-width="1"/>
+            <rect x="7" y="4" width="2" height="5" fill="currentColor"/>
+            <rect x="7" y="8" width="4" height="2" fill="currentColor"/>
+          </svg>
+          <div>
+            <h1>FastDateKit // CRT Console v<span id="ver-badge">1.0.0</span></h1>
+            <small>0-Dependency TypeScript Date, UTC, All IANA Timezones + Country Codes &amp; Shortcuts</small>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="px-btn" data-set-theme="crt-green">CRT GREEN</button>
+          <button class="px-btn" data-set-theme="amber-1984">AMBER 1984</button>
+          <button class="px-btn" data-set-theme="pixel-beige-95">BEIGE 95</button>
+          <button class="px-btn" id="scanline-toggle">SCANLINES: ON</button>
+          <a class="px-btn" href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">GITHUB</a>
+          <a class="px-btn bmac-btn" href="https://www.buymeacoffee.com/msuthar" target="_blank" rel="noopener noreferrer">BUY ME A COFFEE</a>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="lbl">Dependencies</div><div class="val">0 Runtime / 0 Dev</div></div>
+        <div class="stat-card"><div class="lbl">API Coverage</div><div class="val">124 Utilities + VERSION</div></div>
+        <div class="stat-card"><div class="lbl">IANA Zones / Countries</div><div class="val" id="tz-count-stat">--</div></div>
+        <div class="stat-card"><div class="lbl">Local Timezone</div><div class="val" id="local-tz">Detecting...</div></div>
+        <div class="stat-card"><div class="lbl">Next Year Countdown</div><div class="val" id="live-countdown">--d --h --m --s</div></div>
+      </div>
+    </header>
+
+    <section class="px-box">
+      <h2>[01] Live UTC &amp; Multi-Region World Clock (liveClock + getTimezoneCountry)</h2>
+      <div class="clocks-grid" id="world-clocks"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="px-box">
+        <h2>[02] Custom Format Pattern Builder</h2>
+        <div class="form-row">
+          <input type="text" id="fmt-pattern" value="dddd, MMM DD YYYY HH:mm:ss.SSS [UTC]Z" aria-label="Format pattern">
+        </div>
+        <div class="form-row">
+          <select id="fmt-zone" aria-label="Format timezone">
+            <option value="">Local Timezone</option>
+            <option value="UTC">UTC</option>
+            <option value="America/New_York">America/New_York (US)</option>
+            <option value="Europe/London">Europe/London (GB)</option>
+            <option value="Asia/Kolkata">Asia/Kolkata (IN)</option>
+            <option value="Asia/Tokyo">Asia/Tokyo (JP)</option>
+            <option value="Australia/Sydney">Australia/Sydney (AU)</option>
+          </select>
+          <select id="fmt-locale" aria-label="Format locale">
+            <option value="en-US">en-US</option>
+            <option value="en-GB">en-GB</option>
+            <option value="fr-FR">fr-FR</option>
+            <option value="de-DE">de-DE</option>
+            <option value="es-ES">es-ES</option>
+            <option value="ja-JP">ja-JP</option>
+            <option value="hi-IN">hi-IN</option>
+          </select>
+        </div>
+        <div class="output-screen" id="fmt-output"></div>
+        <div class="tokens-help">
+          Tokens: YYYY YY MMMM MMM MM M DD D dddd ddd dd HH H hh h mm m ss s SSS A a Z ZZ [literal]
+        </div>
+      </section>
+
+      <section class="px-box">
+        <h2>[03] IANA Timezone &amp; DST Converter</h2>
+        <div class="form-row">
+          <input type="text" id="tz-input" value="2026-07-15T14:30:00Z" aria-label="ISO date input">
+        </div>
+        <div class="form-row">
+          <select id="tz-from" aria-label="Source timezone">
+            <option value="UTC">From: UTC</option>
+            <option value="America/New_York">From: America/New_York (US)</option>
+            <option value="Europe/London">From: Europe/London (GB)</option>
+            <option value="Asia/Kolkata">From: Asia/Kolkata (IN)</option>
+            <option value="Asia/Tokyo">From: Asia/Tokyo (JP)</option>
+          </select>
+          <select id="tz-to" aria-label="Target timezone">
+            <option value="Asia/Tokyo">To: Asia/Tokyo (JP)</option>
+            <option value="America/New_York">To: America/New_York (US)</option>
+            <option value="Europe/London">To: Europe/London (GB)</option>
+            <option value="Asia/Kolkata">To: Asia/Kolkata (IN)</option>
+            <option value="Australia/Sydney">To: Australia/Sydney (AU)</option>
+            <option value="UTC">To: UTC</option>
+          </select>
+          <button class="px-btn" id="tz-convert-btn">CONVERT</button>
+        </div>
+        <div class="output-screen" id="tz-output"></div>
+      </section>
+    </div>
+
+    <section class="px-box">
+      <h2>[04] Live All-Timezone List &amp; Country Code Directory (listTimezones + listCountries)</h2>
+      <div class="form-row">
+        <input type="text" id="tz-filter" placeholder="Search IANA zone, country code (IN, US, GB), country name, or offset (+05:30)..." aria-label="Filter all timezones">
+        <select id="country-filter" aria-label="Filter by country code">
+          <option value="">All Countries</option>
+        </select>
+        <span id="tz-match-count" class="fn-cat"></span>
+      </div>
+      <div class="tz-table-wrap">
+        <table class="tz-table">
+          <thead>
+            <tr>
+              <th>CC</th>
+              <th>Country</th>
+              <th>IANA Timezone</th>
+              <th>Offset</th>
+              <th>DST</th>
+              <th>Live Time</th>
+            </tr>
+          </thead>
+          <tbody id="tz-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="px-box">
+      <h2>[05] Searchable Function Explorer (124 Utilities &amp; Shortcuts, Ctrl+Enter)</h2>
+      <div class="explorer-layout">
+        <div>
+          <div class="form-row">
+            <input type="text" id="fn-search" placeholder="Filter 124 functions..." aria-label="Filter functions">
+          </div>
+          <div class="fn-list" id="fn-list"></div>
+        </div>
+        <div>
+          <div class="form-row">
+            <strong id="fn-selected-name" style="color:var(--accent)">formatUTC</strong>
+            <span id="fn-selected-cat" class="fn-cat">format</span>
+            <span id="fn-exec-time" class="fn-cat"></span>
+          </div>
+          <label for="fn-args" class="fn-cat">Arguments (JSON Array)</label>
+          <textarea id="fn-args"></textarea>
+          <div class="form-row" style="margin-top:8px;">
+            <button class="px-btn" id="fn-run-btn">RUN (CTRL+ENTER)</button>
+            <button class="px-btn" id="copy-import-btn">COPY TS IMPORT</button>
+            <button class="px-btn" id="copy-output-btn">COPY OUTPUT</button>
+          </div>
+          <div class="output-screen" id="fn-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="px-box">
+      <h2>[06] Live Ticker Sandbox &amp; Browser Self-Test Suite</h2>
+      <div class="form-row">
+        <button class="px-btn" id="sandbox-toggle-btn">PAUSE LIVE SANDBOX</button>
+        <button class="px-btn" id="run-tests-btn">RUN BROWSER TEST SUITE</button>
+        <span id="test-summary" class="fn-cat"></span>
+      </div>
+      <div class="output-screen" id="sandbox-output">Starting live ticker...</div>
+      <div class="test-grid" id="test-results"></div>
+    </section>
+
+    <footer>
+      MIT Licensed &copy; 2026 <a href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">heXCXms</a>
+      &middot; CDN: <code>https://fast-date-kit-docs.web.app/cdn/fast-date-kit.min.js</code>
+    </footer>
+  </main>
+
+  <script src="../docs/fast-date-kit.browser.js"></script>
+  <script>
+    (function () {
+      var F = window.FastDateKit;
+      if (!F) return;
+
+      document.getElementById('ver-badge').textContent = F.VERSION;
+      document.getElementById('local-tz').textContent = F.getLocalTimezone();
+
+      var allZoneNames = F.getTimezones();
+      var allCountries = F.listCountries('en');
+      document.getElementById('tz-count-stat').textContent = allZoneNames.length + ' / ' + allCountries.length;
+
+      // Theme & scanlines
+      var htmlEl = document.documentElement;
+      document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          htmlEl.setAttribute('data-theme', btn.getAttribute('data-set-theme'));
+        });
+      });
+      var scanBtn = document.getElementById('scanline-toggle');
+      scanBtn.addEventListener('click', function () {
+        var next = htmlEl.getAttribute('data-scanlines') === 'on' ? 'off' : 'on';
+        htmlEl.setAttribute('data-scanlines', next);
+        scanBtn.textContent = 'SCANLINES: ' + next.toUpperCase();
+      });
+
+      // [01] Live World Clocks
+      var zones = [
+        { label: 'UTC (Universal)', tz: 'UTC' },
+        { label: 'Local (' + F.getLocalTimezone() + ')', tz: '' },
+        { label: 'US // New York', tz: 'America/New_York' },
+        { label: 'GB // London', tz: 'Europe/London' },
+        { label: 'IN // Kolkata', tz: 'Asia/Kolkata' },
+        { label: 'JP // Tokyo', tz: 'Asia/Tokyo' }
+      ];
+      var clocksEl = document.getElementById('world-clocks');
+      zones.forEach(function (z) {
+        var tile = document.createElement('div');
+        tile.className = 'clock-tile';
+        tile.innerHTML =
+          '<div class="clock-zone">' + z.label + '</div>' +
+          '<div class="clock-time">--:--:--</div>' +
+          '<div class="clock-date">----</div>';
+        clocksEl.appendChild(tile);
+        var timeNode = tile.querySelector('.clock-time');
+        var dateNode = tile.querySelector('.clock-date');
+        F.liveClock(function (txt, nowDate) {
+          timeNode.textContent = txt;
+          dateNode.textContent = z.tz
+            ? F.formatInZone(nowDate, z.tz, 'ddd, MMM DD YYYY [UTC]Z', 'en-US')
+            : F.format(nowDate, 'ddd, MMM DD YYYY [UTC]Z', 'en-US');
+        }, { timeZone: z.tz || undefined, pattern: 'HH:mm:ss', intervalMs: 1000 });
+      });
+
+      var openedAt = F.now();
+      var nextYearTarget = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
+      F.liveClock(function (_, cur) {
+        document.getElementById('live-countdown').textContent = F.countdown(nextYearTarget, cur).formatted;
+      }, { pattern: 'HH:mm:ss', intervalMs: 1000 });
+
+      // [02] Custom Format Pattern Builder
+      var fmtPattern = document.getElementById('fmt-pattern');
+      var fmtZone = document.getElementById('fmt-zone');
+      var fmtLocale = document.getElementById('fmt-locale');
+      var fmtOut = document.getElementById('fmt-output');
+      function updateFormatPreview() {
+        try {
+          var d = F.now();
+          var z = fmtZone.value;
+          var loc = fmtLocale.value;
+          fmtOut.textContent = z
+            ? F.formatInZone(d, z, fmtPattern.value, loc)
+            : F.format(d, fmtPattern.value, loc);
+        } catch (err) {
+          fmtOut.textContent = 'ERR: ' + err.message;
+        }
+      }
+      fmtPattern.addEventListener('input', updateFormatPreview);
+      fmtZone.addEventListener('change', updateFormatPreview);
+      fmtLocale.addEventListener('change', updateFormatPreview);
+      setInterval(updateFormatPreview, 500);
+      updateFormatPreview();
+
+      // [03] Timezone Converter
+      var tzInput = document.getElementById('tz-input');
+      var tzFrom = document.getElementById('tz-from');
+      var tzTo = document.getElementById('tz-to');
+      var tzOut = document.getElementById('tz-output');
+      function runTzConvert() {
+        try {
+          var parsed = F.parseDate(tzInput.value);
+          if (!F.isValidDate(parsed)) {
+            tzOut.textContent = 'Invalid input date.';
+            return;
+          }
+          var fromZ = tzFrom.value;
+          var toZ = tzTo.value;
+          var utcInstant = fromZ === 'UTC' ? parsed : F.toUTC(parsed, fromZ);
+          var dst = F.isDST(utcInstant, toZ);
+          var off = F.getOffsetString(utcInstant, toZ);
+          var cc = toZ === 'UTC' ? null : F.getTimezoneCountry(toZ, 'en');
+          var formatted = F.formatInZone(utcInstant, toZ, 'YYYY-MM-DD HH:mm:ss dddd [UTC]Z', 'en-US');
+          tzOut.textContent =
+            'Target (' + toZ + (cc ? ' | ' + cc.countryCode + ' - ' + cc.countryName : '') + '): ' + formatted + '\n' +
+            'UTC Instant: ' + F.toISO(utcInstant) + '\n' +
+            'Offset: ' + off + ' | DST Active: ' + dst;
+        } catch (err) {
+          tzOut.textContent = 'ERR: ' + err.message;
+        }
+      }
+      document.getElementById('tz-convert-btn').addEventListener('click', runTzConvert);
+      runTzConvert();
+
+      // [04] Live All-Timezone List & Country Code Directory
+      var countrySelect = document.getElementById('country-filter');
+      allCountries.forEach(function (c) {
+        var opt = document.createElement('option');
+        opt.value = c.countryCode;
+        opt.textContent = c.countryCode + ' — ' + c.countryName + ' (' + c.timeZones.length + ')';
+        countrySelect.appendChild(opt);
+      });
+
+      var tzFilterInput = document.getElementById('tz-filter');
+      var tzTableBody = document.getElementById('tz-table-body');
+      var tzMatchCount = document.getElementById('tz-match-count');
+      var baseZonesInfo = F.listTimezones(F.now(), 'en-US');
+
+      function renderTimezoneTable() {
+        var q = tzFilterInput.value.trim().toLowerCase();
+        var ccFilter = countrySelect.value;
+        var filtered = baseZonesInfo.filter(function (row) {
+          if (ccFilter && row.countryCode !== ccFilter) return false;
+          if (!q) return true;
+          return (
+            row.timeZone.toLowerCase().indexOf(q) >= 0 ||
+            (row.countryCode && row.countryCode.toLowerCase().indexOf(q) >= 0) ||
+            (row.countryName && row.countryName.toLowerCase().indexOf(q) >= 0) ||
+            row.offsetString.toLowerCase().indexOf(q) >= 0
+          );
+        });
+        tzMatchCount.textContent = filtered.length + ' / ' + baseZonesInfo.length + ' zones';
+        var slice = filtered.slice(0, 80);
+        tzTableBody.innerHTML = '';
+        var nowInstant = F.now();
+        slice.forEach(function (row) {
+          var tr = document.createElement('tr');
+          var liveStr = row.timeZone === 'UTC'
+            ? F.formatUTC(nowInstant, 'YYYY-MM-DD HH:mm:ss')
+            : F.formatInZone(nowInstant, row.timeZone, 'YYYY-MM-DD HH:mm:ss');
+          tr.innerHTML =
+            '<td>' + (row.countryCode || '--') + '</td>' +
+            '<td>' + (row.countryName || 'Universal') + '</td>' +
+            '<td>' + row.timeZone + '</td>' +
+            '<td>' + row.offsetString + '</td>' +
+            '<td>' + (row.isDST ? 'DST' : 'STD') + '</td>' +
+            '<td>' + liveStr + '</td>';
+          tzTableBody.appendChild(tr);
+        });
+      }
+      tzFilterInput.addEventListener('input', renderTimezoneTable);
+      countrySelect.addEventListener('change', renderTimezoneTable);
+      setInterval(renderTimezoneTable, 1000);
+      renderTimezoneTable();
+
+      // [05] Searchable Function Explorer (all 124 functions)
+      var PRESETS = [
+        ['parse', 'now', []],
+        ['parse', 'utcNow', []],
+        ['parse', 'parseDate', ['2026-12-03T16:00:00Z']],
+        ['parse', 'fromUnix', [1796313600]],
+        ['parse', 'fromUnixMs', [1796313600000]],
+        ['parse', 'toUnix', ['2026-12-03T16:00:00Z']],
+        ['parse', 'toUnixMs', ['2026-12-03T16:00:00Z']],
+        ['parse', 'fromISO', ['2026-07-15T12:30:00Z']],
+        ['parse', 'toISO', ['2026-07-15T12:30:00Z']],
+        ['parse', 'cloneDate', ['2026-12-03T10:00:00Z']],
+        ['parse', 'isValidDate', ['2026-02-28']],
+        ['parse', 'today', []],
+        ['parse', 'tomorrow', []],
+        ['parse', 'yesterday', []],
+        ['format', 'format', ['2026-12-03T16:30:00Z', 'dddd, MMM DD YYYY HH:mm', 'en-US']],
+        ['format', 'formatUTC', ['2026-12-03T16:30:00Z', 'YYYY-MM-DD HH:mm:ss [UTC]Z', 'en-US']],
+        ['format', 'formatInZone', ['2026-07-15T12:00:00Z', 'America/New_York', 'YYYY-MM-DD hh:mm A Z', 'en-US']],
+        ['format', 'formatIntl', ['2026-12-03T16:30:00Z', { dateStyle: 'full', timeZone: 'UTC' }, 'en-US']],
+        ['format', 'formatDate', ['2026-12-03T16:30:00Z', 'UTC']],
+        ['format', 'formatTime', ['2026-12-03T16:30:00Z', 'UTC']],
+        ['format', 'formatDateTime', ['2026-12-03T16:30:00Z', 'UTC']],
+        ['format', 'formatShort', ['2026-12-03T16:30:00Z', 'en-US']],
+        ['format', 'formatLong', ['2026-12-03T16:30:00Z', 'en-US']],
+        ['format', 'relativeTime', ['2026-12-03T15:55:00Z', '2026-12-03T16:00:00Z', 'en-US']],
+        ['format', 'humanizeDuration', [90061000, { largest: 3 }]],
+        ['format', 'countdown', ['2027-01-01T00:00:00Z', '2026-12-03T16:00:00Z']],
+        ['format', 'liveRelativeTime', ['LIVE_DEMO']],
+        ['format', 'liveClock', ['LIVE_DEMO']],
+        ['format', 'liveTimezoneList', ['LIVE_DEMO']],
+        ['timezone', 'toUTC', ['2026-07-15T08:00:00', 'America/New_York']],
+        ['timezone', 'fromUTC', ['2026-07-15T12:00:00Z', 'America/New_York']],
+        ['timezone', 'convertZone', ['2026-07-15T12:00:00Z', 'UTC', 'Asia/Tokyo']],
+        ['timezone', 'getOffsetMinutes', ['2026-07-15T12:00:00Z', 'Asia/Kolkata']],
+        ['timezone', 'getOffsetString', ['2026-07-15T12:00:00Z', 'Asia/Kolkata']],
+        ['timezone', 'getLocalTimezone', []],
+        ['timezone', 'isDST', ['2026-07-15T12:00:00Z', 'America/New_York']],
+        ['timezone', 'startOfDayUTC', ['2026-12-03T16:30:00Z']],
+        ['timezone', 'endOfDayUTC', ['2026-12-03T16:30:00Z']],
+        ['timezone', 'getTimezones', []],
+        ['timezone', 'getCountryTimezones', ['US']],
+        ['timezone', 'getTimezoneCountry', ['Asia/Kolkata', 'en']],
+        ['timezone', 'getTimezoneInfo', ['Asia/Kolkata']],
+        ['timezone', 'listTimezones', []],
+        ['timezone', 'listCountries', ['en']],
+        ['manipulate', 'addYears', ['2024-02-29T12:00:00Z', 1]],
+        ['manipulate', 'addMonths', ['2026-01-31T12:00:00Z', 1]],
+        ['manipulate', 'addWeeks', ['2026-12-03T12:00:00Z', 2]],
+        ['manipulate', 'addDays', ['2026-12-03T12:00:00Z', 10]],
+        ['manipulate', 'addHours', ['2026-12-03T12:00:00Z', 6]],
+        ['manipulate', 'addMinutes', ['2026-12-03T12:00:00Z', 45]],
+        ['manipulate', 'addSeconds', ['2026-12-03T12:00:00Z', 90]],
+        ['manipulate', 'addMs', ['2026-12-03T12:00:00Z', 500]],
+        ['manipulate', 'addTime', ['2026-12-03T12:00:00Z', { days: 3, hours: 4 }]],
+        ['manipulate', 'subYears', ['2026-12-03T12:00:00Z', 2]],
+        ['manipulate', 'subMonths', ['2026-12-03T12:00:00Z', 3]],
+        ['manipulate', 'subWeeks', ['2026-12-03T12:00:00Z', 1]],
+        ['manipulate', 'subDays', ['2026-12-03T12:00:00Z', 7]],
+        ['manipulate', 'subHours', ['2026-12-03T12:00:00Z', 6]],
+        ['manipulate', 'subMinutes', ['2026-12-03T12:00:00Z', 30]],
+        ['manipulate', 'subSeconds', ['2026-12-03T12:00:00Z', 45]],
+        ['manipulate', 'subMs', ['2026-12-03T12:00:00Z', 250]],
+        ['manipulate', 'subTime', ['2026-12-03T12:00:00Z', { days: 3, hours: 4 }]],
+        ['manipulate', 'startOf', ['2026-12-03T16:45:12Z', 'month']],
+        ['manipulate', 'endOf', ['2026-12-03T16:45:12Z', 'month']],
+        ['manipulate', 'startOfToday', []],
+        ['manipulate', 'endOfToday', []],
+        ['manipulate', 'startOfWeek', []],
+        ['manipulate', 'endOfWeek', []],
+        ['manipulate', 'startOfMonth', []],
+        ['manipulate', 'endOfMonth', []],
+        ['manipulate', 'startOfYear', []],
+        ['manipulate', 'endOfYear', []],
+        ['manipulate', 'setParts', ['2026-12-03T16:45:12Z', { year: 2028, month: 2, day: 29 }]],
+        ['manipulate', 'clampDate', ['2025-01-01T00:00:00Z', '2026-01-01T00:00:00Z', '2026-12-31T00:00:00Z']],
+        ['manipulate', 'lowerBound', ['2025-01-01T00:00:00Z', '2026-06-01T00:00:00Z']],
+        ['manipulate', 'upperBound', ['2027-01-01T00:00:00Z', '2026-06-01T00:00:00Z']],
+        ['compare', 'isBefore', ['2026-01-01T00:00:00Z', '2026-06-01T00:00:00Z']],
+        ['compare', 'isAfter', ['2026-06-01T00:00:00Z', '2026-01-01T00:00:00Z']],
+        ['compare', 'isSame', ['2026-06-01T01:00:00', '2026-06-01T22:00:00', 'day']],
+        ['compare', 'isSameOrBefore', ['2026-06-01', '2026-06-01', 'day']],
+        ['compare', 'isSameOrAfter', ['2026-06-02', '2026-06-01', 'day']],
+        ['compare', 'isSameDay', ['2026-06-01T01:00:00', '2026-06-01T22:00:00']],
+        ['compare', 'isSameMonth', ['2026-06-01', '2026-06-28']],
+        ['compare', 'isSameYear', ['2026-01-01', '2026-12-31']],
+        ['compare', 'isBetween', ['2026-06-15', '2026-06-01', '2026-06-30', '[]']],
+        ['compare', 'compareDates', ['2026-01-01', '2026-06-01']],
+        ['compare', 'sortDates', [['2026-12-03', '2026-01-01', '2026-07-04'], 'asc']],
+        ['compare', 'closestDate', ['2026-06-15', ['2026-01-01', '2026-06-18', '2026-12-31']]],
+        ['compare', 'isPast', ['2020-01-01']],
+        ['compare', 'isFuture', ['2030-01-01']],
+        ['compare', 'isToday', [new Date().toISOString()]],
+        ['compare', 'isYesterday', [F.yesterday().toISOString()]],
+        ['compare', 'isTomorrow', [F.tomorrow().toISOString()]],
+        ['compare', 'isThisWeek', [new Date().toISOString()]],
+        ['compare', 'isThisMonth', [new Date().toISOString()]],
+        ['compare', 'isThisYear', [new Date().toISOString()]],
+        ['compare', 'isWeekend', ['2026-12-05T12:00:00']],
+        ['compare', 'isWeekday', ['2026-12-04T12:00:00']],
+        ['compare', 'isLeapYear', [2024]],
+        ['compare', 'daysInYear', [2024]],
+        ['compare', 'daysInMonth', [2024, 2]],
+        ['compare', 'dayOfYear', ['2024-12-31T12:00:00']],
+        ['compare', 'weekOfYear', ['2026-12-03T12:00:00']],
+        ['compare', 'quarterOfYear', ['2026-12-03T12:00:00']],
+        ['compare', 'minDate', ['2026-05-01', '2026-01-15', '2026-09-01']],
+        ['compare', 'maxDate', ['2026-05-01', '2026-01-15', '2026-09-01']],
+        ['range', 'diffMs', ['2026-12-04T00:00:00Z', '2026-12-03T00:00:00Z']],
+        ['range', 'diffIn', ['2026-12-25T00:00:00Z', '2026-12-03T00:00:00Z', 'day']],
+        ['range', 'diffYears', ['2028-01-01', '2026-01-01']],
+        ['range', 'diffMonths', ['2026-07-01', '2026-01-01']],
+        ['range', 'diffWeeks', ['2026-01-15', '2026-01-01']],
+        ['range', 'diffDays', ['2026-12-25', '2026-12-03']],
+        ['range', 'diffHours', ['2026-12-04T00:00:00Z', '2026-12-03T12:00:00Z']],
+        ['range', 'diffMinutes', ['2026-12-03T12:45:00Z', '2026-12-03T12:00:00Z']],
+        ['range', 'diffSeconds', ['2026-12-03T12:01:30Z', '2026-12-03T12:00:00Z']],
+        ['range', 'elapsedMs', ['2026-12-03T00:00:00Z', '2026-12-03T00:00:05Z']],
+        ['range', 'age', ['1998-05-14', '2026-12-03']],
+        ['range', 'diffBusinessDays', ['2026-12-01', '2026-12-15']],
+        ['range', 'addBusinessDays', ['2026-12-04', 5]],
+        ['range', 'nextWeekday', ['2026-12-03', 1]],
+        ['range', 'eachDayOfInterval', ['2026-12-01', '2026-12-05']],
+        ['range', 'eachMonthOfInterval', ['2026-01-01', '2026-04-01']],
+        ['range', 'intervalsOverlap', [{ start: '2026-01-01', end: '2026-01-10' }, { start: '2026-01-08', end: '2026-01-15' }]],
+        ['range', 'mergeIntervals', [[{ start: '2026-01-01', end: '2026-01-05' }, { start: '2026-01-04', end: '2026-01-10' }]]]
+      ];
+
+      var selectedPreset = PRESETS[15];
+      var fnListEl = document.getElementById('fn-list');
+      var fnSearch = document.getElementById('fn-search');
+      var fnNameEl = document.getElementById('fn-selected-name');
+      var fnCatEl = document.getElementById('fn-selected-cat');
+      var fnArgsEl = document.getElementById('fn-args');
+      var fnOutEl = document.getElementById('fn-output');
+      var fnTimeEl = document.getElementById('fn-exec-time');
+
+      function renderFnList() {
+        var q = fnSearch.value.trim().toLowerCase();
+        fnListEl.innerHTML = '';
+        PRESETS.filter(function (p) {
+          return !q || p[1].toLowerCase().indexOf(q) >= 0 || p[0].toLowerCase().indexOf(q) >= 0;
+        }).forEach(function (p) {
+          var btn = document.createElement('button');
+          btn.className = 'fn-item' + (p[1] === selectedPreset[1] ? ' active' : '');
+          btn.innerHTML = '<span>' + p[1] + '</span><span class="fn-cat">' + p[0] + '</span>';
+          btn.addEventListener('click', function () {
+            selectedPreset = p;
+            selectCurrentPreset();
+          });
+          fnListEl.appendChild(btn);
+        });
+      }
+
+      function serializeResult(val) {
+        if (val instanceof Date) {
+          return 'Date(' + (isNaN(val.getTime()) ? 'Invalid' : val.toISOString()) + ') | Local: ' + F.format(val, 'YYYY-MM-DD HH:mm:ss');
+        }
+        if (Array.isArray(val)) {
+          var preview = val.length > 15 ? val.slice(0, 15) : val;
+          var txt = JSON.stringify(preview.map(function (v) { return v instanceof Date ? v.toISOString() : v; }), null, 2);
+          return val.length > 15 ? txt + '\n... (' + val.length + ' total items)' : txt;
+        }
+        if (val && typeof val === 'object') {
+          return JSON.stringify(val, null, 2);
+        }
+        return String(val);
+      }
+
+      function executeSelected() {
+        var fnName = selectedPreset[1];
+        if (fnName === 'liveClock' || fnName === 'liveRelativeTime' || fnName === 'liveTimezoneList') {
+          fnTimeEl.textContent = '0.01 ms';
+          fnOutEl.textContent = 'Live ticker active in Panels [01], [04], and [06]. Returns a stop() cleanup function.';
+          return;
+        }
+        try {
+          var args = JSON.parse(fnArgsEl.value || '[]');
+          if (!Array.isArray(args)) throw new Error('Arguments must be a JSON array');
+          var t0 = performance.now();
+          var res = F[fnName].apply(null, args);
+          var dt = performance.now() - t0;
+          fnTimeEl.textContent = dt.toFixed(3) + ' ms';
+          fnOutEl.textContent = serializeResult(res);
+        } catch (err) {
+          fnOutEl.textContent = 'ERROR: ' + err.message;
+        }
+      }
+
+      function selectCurrentPreset() {
+        fnNameEl.textContent = selectedPreset[1];
+        fnCatEl.textContent = selectedPreset[0];
+        fnArgsEl.value = JSON.stringify(selectedPreset[2]);
+        renderFnList();
+        executeSelected();
+      }
+
+      fnSearch.addEventListener('input', renderFnList);
+      document.getElementById('fn-run-btn').addEventListener('click', executeSelected);
+      fnArgsEl.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.key === 'Enter') executeSelected();
+      });
+      document.getElementById('copy-import-btn').addEventListener('click', function () {
+        var text = "import { " + selectedPreset[1] + " } from 'fast-date-kit/" + selectedPreset[0] + "';";
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+        fnTimeEl.textContent = 'Copied import!';
+      });
+      document.getElementById('copy-output-btn').addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(fnOutEl.textContent);
+        fnTimeEl.textContent = 'Copied output!';
+      });
+      selectCurrentPreset();
+
+      // [06] Live Ticker Sandbox & Built-in Browser Test Suite
+      var sandboxOut = document.getElementById('sandbox-output');
+      var sandboxBtn = document.getElementById('sandbox-toggle-btn');
+      var stopSandbox = null;
+      function startSandbox() {
+        stopSandbox = F.liveClock(function (fmt, dt) {
+          var cd = F.countdown(nextYearTarget, dt);
+          sandboxOut.textContent =
+            'LIVE_CLOCK[UTC]: ' + fmt + '\n' +
+            'RELATIVE_OPENED: ' + F.relativeTime(openedAt, dt, 'en-US') + '\n' +
+            'NEW_YEAR_TMINUS: ' + cd.formatted;
+        }, { timeZone: 'UTC', pattern: 'YYYY-MM-DD HH:mm:ss [UTC]', intervalMs: 1000 });
+      }
+      startSandbox();
+      sandboxBtn.addEventListener('click', function () {
+        if (stopSandbox) {
+          stopSandbox();
+          stopSandbox = null;
+          sandboxBtn.textContent = 'RESUME LIVE SANDBOX';
+        } else {
+          startSandbox();
+          sandboxBtn.textContent = 'PAUSE LIVE SANDBOX';
+        }
+      });
+
+      function runBrowserTests() {
+        var cases = [
+          ['fromISO + toISO', function () { return F.toISO(F.fromISO('2026-07-04T15:05:09.042Z')) === '2026-07-04T15:05:09.042Z'; }],
+          ['fromISO rejects rollover', function () { return !F.isValidDate(F.fromISO('2026-02-30')); }],
+          ['formatUTC & shortcuts', function () { return F.formatDate('2026-07-04T15:05:09Z', 'UTC') === '2026-07-04' && F.formatTime('2026-07-04T15:05:09Z', 'UTC') === '15:05:09'; }],
+          ['getTimezones + Country Code', function () { return F.getTimezones().length > 300 && F.getTimezoneCountry('America/New_York').countryCode === 'US'; }],
+          ['Asia/Kolkata -> IN', function () { var c = F.getTimezoneCountry('Asia/Kolkata'); return c && c.countryCode === 'IN'; }],
+          ['isDST North & South', function () { return F.isDST('2026-07-15T12:00:00Z', 'America/New_York') && F.isDST('2026-01-15T12:00:00Z', 'Australia/Sydney'); }],
+          ['subDays & lowerBound', function () { return F.diffDays(new Date(2026, 5, 15), F.subDays(new Date(2026, 5, 15), 5)) === 5 && F.lowerBound(new Date(2026, 0, 1), new Date(2026, 5, 1)).getMonth() === 5; }],
+          ['sortDates & isSameOrBefore', function () { return F.isSameOrBefore(new Date(2026, 0, 1), new Date(2026, 0, 2)) && F.sortDates(['2026-12-03', '2026-01-01'])[0].getMonth() === 0; }],
+          ['diffBusinessDays O(1)', function () { return F.diffBusinessDays(new Date(2026, 11, 7), new Date(2026, 11, 14)) === 5; }],
+          ['age calendar exact', function () { var a = F.age(new Date(2000, 1, 29), new Date(2026, 2, 2)); return a.years === 26 && a.months === 0 && a.days === 1; }]
+        ];
+        var grid = document.getElementById('test-results');
+        grid.innerHTML = '';
+        var passed = 0;
+        var t0 = performance.now();
+        cases.forEach(function (c) {
+          var ok = false;
+          try { ok = Boolean(c[1]()); } catch (_) { ok = false; }
+          if (ok) passed++;
+          var row = document.createElement('div');
+          row.className = 'test-row';
+          row.innerHTML = '<span>' + c[0] + '</span><span class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? '[PASS]' : '[FAIL]') + '</span>';
+          grid.appendChild(row);
+        });
+        document.getElementById('test-summary').textContent =
+          passed + '/' + cases.length + ' passed in ' + (performance.now() - t0).toFixed(2) + ' ms';
+      }
+      document.getElementById('run-tests-btn').addEventListener('click', runBrowserTests);
+      runBrowserTests();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,537 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+
+import fdkDefault, {
+  VERSION,
+  now,
+  utcNow,
+  parseDate,
+  fromUnix,
+  fromUnixMs,
+  toUnix,
+  toUnixMs,
+  fromISO,
+  toISO,
+  cloneDate,
+  isValidDate,
+  today,
+  tomorrow,
+  yesterday,
+  format,
+  formatUTC,
+  formatInZone,
+  formatIntl,
+  relativeTime,
+  humanizeDuration,
+  countdown,
+  liveRelativeTime,
+  liveClock,
+  formatDate,
+  formatTime,
+  formatDateTime,
+  formatShort,
+  formatLong,
+  liveTimezoneList,
+  toUTC,
+  fromUTC,
+  convertZone,
+  getOffsetMinutes,
+  getOffsetString,
+  getLocalTimezone,
+  isDST,
+  startOfDayUTC,
+  endOfDayUTC,
+  getTimezones,
+  getCountryTimezones,
+  getTimezoneCountry,
+  getTimezoneInfo,
+  listTimezones,
+  listCountries,
+  addYears,
+  addMonths,
+  addWeeks,
+  addDays,
+  addHours,
+  addMinutes,
+  addSeconds,
+  addMs,
+  subTime,
+  startOf,
+  endOf,
+  setParts,
+  clampDate,
+  subYears,
+  subMonths,
+  subWeeks,
+  subDays,
+  subHours,
+  subMinutes,
+  subSeconds,
+  subMs,
+  addTime,
+  lowerBound,
+  upperBound,
+  startOfToday,
+  endOfToday,
+  startOfWeek,
+  endOfWeek,
+  startOfMonth,
+  endOfMonth,
+  startOfYear,
+  endOfYear,
+  isBefore,
+  isAfter,
+  isSame,
+  isSameDay,
+  isSameMonth,
+  isSameYear,
+  isBetween,
+  isToday,
+  isYesterday,
+  isTomorrow,
+  isWeekend,
+  isWeekday,
+  isLeapYear,
+  daysInMonth,
+  dayOfYear,
+  weekOfYear,
+  quarterOfYear,
+  minDate,
+  maxDate,
+  isSameOrBefore,
+  isSameOrAfter,
+  compareDates,
+  sortDates,
+  closestDate,
+  isPast,
+  isFuture,
+  isThisWeek,
+  isThisMonth,
+  isThisYear,
+  daysInYear,
+  diffMs,
+  diffIn,
+  age,
+  diffBusinessDays,
+  addBusinessDays,
+  nextWeekday,
+  eachDayOfInterval,
+  eachMonthOfInterval,
+  intervalsOverlap,
+  mergeIntervals,
+  diffYears,
+  diffMonths,
+  diffWeeks,
+  diffDays,
+  diffHours,
+  diffMinutes,
+  diffSeconds,
+  elapsedMs,
+} from '../dist/index.js';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const require = createRequire(import.meta.url);
+
+test('parse & creation utilities + strict ISO + Temporal interop', () => {
+  assert.equal(typeof VERSION, 'string');
+  assert.ok(now() instanceof Date);
+  assert.ok(utcNow() instanceof Date);
+
+  const base = fromISO('2026-06-15T10:20:30.456Z');
+  assert.equal(toISO(base), '2026-06-15T10:20:30.456Z');
+  assert.equal(toUnix(base), Math.floor(base.getTime() / 1000));
+  assert.equal(toUnixMs(base), base.getTime());
+  assert.equal(fromUnix(toUnix(base)).getTime(), Math.floor(base.getTime() / 1000) * 1000);
+  assert.equal(fromUnixMs(base.getTime()).getTime(), base.getTime());
+
+  const cloned = cloneDate(base);
+  assert.notEqual(cloned, base);
+  assert.equal(cloned.getTime(), base.getTime());
+
+  assert.equal(isValidDate(base), true);
+  assert.equal(isValidDate('2026-02-28'), true);
+  assert.equal(isValidDate(''), false);
+  assert.equal(isValidDate(null), false);
+  assert.equal(isValidDate(undefined), false);
+  assert.equal(isValidDate(new Date('bad')), false);
+  assert.equal(isValidDate(fromISO('2026-02-30')), false); // rollover rejected
+  assert.equal(isValidDate(fromISO('not-iso')), false);
+  assert.equal(isValidDate(parseDate('2024-02-29T00:00:00Z')), true);
+
+  // Temporal-like & native Temporal interop
+  const temporalLike = { epochMilliseconds: 1781518830456 };
+  assert.equal(parseDate(temporalLike).getTime(), 1781518830456);
+  if (typeof Temporal !== 'undefined') {
+    const inst = Temporal.Instant.from('2026-12-03T12:00:00Z');
+    assert.equal(toISO(parseDate(inst)), '2026-12-03T12:00:00.000Z');
+    const pd = Temporal.PlainDate.from('2026-05-01');
+    const parsedPd = parseDate(pd);
+    assert.equal(parsedPd.getFullYear(), 2026);
+    assert.equal(parsedPd.getMonth(), 4);
+    assert.equal(parsedPd.getDate(), 1);
+  }
+
+  const td = today();
+  const tm = tomorrow();
+  const ys = yesterday();
+  assert.equal(isToday(td), true);
+  assert.equal(isTomorrow(tm), true);
+  assert.equal(isYesterday(ys), true);
+});
+
+test('custom token formatting, UTC, Intl, relativeTime, humanizeDuration, countdown', () => {
+  const d = fromISO('2026-07-04T15:05:09.042Z');
+  assert.equal(
+    formatUTC(d, 'YYYY-YY-MM-M-DD-D HH:H:mm:m:ss:s.SSS hh:h A/a [UTC]Z ZZ', 'en-US'),
+    '2026-26-07-7-04-4 15:15:05:5:09:9.042 03:3 PM/pm UTC+00:00 +0000'
+  );
+  assert.equal(formatUTC(d, 'MMMM MMM dddd ddd dd', 'en-US'), 'July Jul Saturday Sat Sa');
+  assert.equal(formatUTC(new Date('bad'), 'YYYY'), 'Invalid Date');
+
+  // Local format check using local components
+  const local = new Date(2026, 0, 5, 9, 4, 3, 7);
+  assert.equal(format(local, 'YYYY-MM-DD HH:mm:ss.SSS A [ok]'), '2026-01-05 09:04:03.007 AM ok');
+
+  // Zone formatting
+  assert.equal(
+    formatInZone(d, 'America/New_York', 'YYYY-MM-DD HH:mm Z ZZ', 'en-US'),
+    '2026-07-04 11:05 -04:00 -0400'
+  );
+  assert.equal(
+    formatInZone(d, 'Asia/Tokyo', 'YYYY-MM-DD HH:mm Z', 'en-US'),
+    '2026-07-05 00:05 +09:00'
+  );
+  assert.ok(formatInZone(d, 'UTC', { year: 'numeric', month: 'short' }, 'en-US').includes('2026'));
+  assert.ok(formatIntl(d, { timeZone: 'UTC', year: 'numeric' }, 'en-US').includes('2026'));
+
+  // Relative time
+  const base = fromISO('2026-06-15T12:00:00Z');
+  assert.equal(relativeTime(fromISO('2026-06-15T11:57:00Z'), base, 'en-US'), '3 minutes ago');
+  assert.equal(relativeTime(fromISO('2026-06-16T12:00:00Z'), base, 'en-US'), 'tomorrow');
+  assert.equal(relativeTime(fromISO('2026-06-15T12:00:00Z'), base, 'en-US'), 'now');
+
+  // Humanize duration
+  assert.equal(humanizeDuration(90061000), '1 day, 1 hour, 1 minute, 1 second');
+  assert.equal(humanizeDuration(90061000, { largest: 2, short: true }), '1d 1h');
+  assert.equal(humanizeDuration(0), '0 seconds');
+
+  // Countdown
+  const cdFuture = countdown(fromISO('2026-06-17T15:04:05Z'), base);
+  assert.equal(cdFuture.days, 2);
+  assert.equal(cdFuture.hours, 3);
+  assert.equal(cdFuture.minutes, 4);
+  assert.equal(cdFuture.seconds, 5);
+  assert.equal(cdFuture.isPast, false);
+  assert.equal(cdFuture.formatted, '02d 03h 04m 05s');
+
+  const cdPast = countdown(fromISO('2026-06-15T11:59:50Z'), base);
+  assert.equal(cdPast.isPast, true);
+  assert.equal(cdPast.seconds, 10);
+});
+
+test('liveRelativeTime & liveClock emit updates and stop cleanly', async () => {
+  const relUpdates = [];
+  const stopRel = liveRelativeTime(
+    Date.now() - 5000,
+    (txt) => relUpdates.push(txt),
+    { intervalMs: 25, locale: 'en-US' }
+  );
+  assert.equal(relUpdates.length, 1);
+
+  const clockTicks = [];
+  const stopClock = liveClock(
+    (txt) => clockTicks.push(txt),
+    { timeZone: 'UTC', pattern: 'YYYY-MM-DD HH:mm:ss [UTC]', intervalMs: 25 }
+  );
+  assert.equal(clockTicks.length, 1);
+  assert.ok(clockTicks[0].endsWith('UTC'));
+
+  await new Promise((r) => setTimeout(r, 90));
+  stopRel();
+  stopClock();
+  const relCountAfterStop = relUpdates.length;
+  const clockCountAfterStop = clockTicks.length;
+  assert.ok(relCountAfterStop >= 2);
+  assert.ok(clockCountAfterStop >= 2);
+
+  await new Promise((r) => setTimeout(r, 70));
+  assert.equal(relUpdates.length, relCountAfterStop);
+  assert.equal(clockTicks.length, clockCountAfterStop);
+});
+
+test('UTC & IANA timezone conversions, offsets, DST, and UTC day boundaries', () => {
+  const jul = fromISO('2026-07-15T12:00:00Z');
+  const jan = fromISO('2026-01-15T12:00:00Z');
+
+  assert.equal(getOffsetMinutes(jul, 'Asia/Kolkata'), 330);
+  assert.equal(getOffsetString(jul, 'Asia/Kolkata'), '+05:30');
+  assert.equal(getOffsetString(jul, 'Asia/Kolkata', true), '+0530');
+  assert.equal(getOffsetMinutes(jul, 'America/New_York'), -240);
+  assert.equal(getOffsetMinutes(jan, 'America/New_York'), -300);
+  assert.equal(typeof getLocalTimezone(), 'string');
+
+  assert.equal(isDST(jul, 'America/New_York'), true);
+  assert.equal(isDST(jan, 'America/New_York'), false);
+  assert.equal(isDST(jul, 'Asia/Kolkata'), false);
+  assert.equal(isDST(jul, 'Australia/Sydney'), false);
+  assert.equal(isDST(jan, 'Australia/Sydney'), true);
+
+  // Round-trip UTC <-> IANA wall clock (including across DST transition)
+  const nyProjected = fromUTC(jul, 'America/New_York');
+  assert.equal(nyProjected.getHours(), 8);
+  assert.equal(toUTC(nyProjected, 'America/New_York').getTime(), jul.getTime());
+
+  const springForward = fromISO('2026-03-08T08:30:00Z'); // 04:30 EDT in NY
+  const nySpring = fromUTC(springForward, 'America/New_York');
+  assert.equal(nySpring.getHours(), 4);
+  assert.equal(toUTC(nySpring, 'America/New_York').getTime(), springForward.getTime());
+
+  const tokyoWall = convertZone(jul, 'UTC', 'Asia/Tokyo');
+  assert.equal(tokyoWall.getHours(), 21);
+  const backToUtc = convertZone(tokyoWall, 'Asia/Tokyo', 'UTC');
+  assert.equal(backToUtc.getTime(), jul.getTime());
+
+  assert.equal(toISO(startOfDayUTC(jul)), '2026-07-15T00:00:00.000Z');
+  assert.equal(toISO(endOfDayUTC(jul)), '2026-07-15T23:59:59.999Z');
+});
+
+test('immutable manipulation, clamping, and prototype-pollution safety', () => {
+  const orig = new Date(2024, 1, 29, 14, 30, 15, 500); // 2024-02-29 leap day
+  const origMs = orig.getTime();
+
+  const plus1Year = addYears(orig, 1);
+  assert.equal(plus1Year.getFullYear(), 2025);
+  assert.equal(plus1Year.getMonth(), 1);
+  assert.equal(plus1Year.getDate(), 28);
+  assert.equal(orig.getTime(), origMs); // immutable
+
+  const jan31 = new Date(2026, 0, 31, 10, 0, 0, 0);
+  const feb = addMonths(jan31, 1);
+  assert.equal(feb.getMonth(), 1);
+  assert.equal(feb.getDate(), 28);
+
+  assert.equal(addWeeks(jan31, 1).getDate(), 7);
+  assert.equal(addDays(jan31, 3).getDate(), 3);
+  assert.equal(addHours(jan31, 2).getHours(), 12);
+  assert.equal(addMinutes(jan31, 45).getMinutes(), 45);
+  assert.equal(addSeconds(jan31, 30).getSeconds(), 30);
+  assert.equal(addMs(jan31, 250).getMilliseconds(), 250);
+
+  const subbed = subTime(new Date(2026, 5, 15, 12, 30, 0), { days: 5, hours: 2, minutes: 30 });
+  assert.equal(subbed.getDate(), 10);
+  assert.equal(subbed.getHours(), 10);
+  assert.equal(subbed.getMinutes(), 0);
+
+  const qStart = startOf(new Date(2026, 4, 20, 15, 22), 'quarter');
+  assert.equal(qStart.getMonth(), 3);
+  assert.equal(qStart.getDate(), 1);
+  assert.equal(qStart.getHours(), 0);
+
+  const mEnd = endOf(new Date(2024, 1, 10), 'month');
+  assert.equal(mEnd.getDate(), 29);
+  assert.equal(mEnd.getHours(), 23);
+  assert.equal(mEnd.getMilliseconds(), 999);
+
+  // Prototype-pollution payload in setParts
+  const evil = JSON.parse('{"__proto__":{"polluted":"yes"},"year":2028,"month":2,"day":29}');
+  const updated = setParts(orig, evil);
+  assert.equal(updated.getFullYear(), 2028);
+  assert.equal(updated.getMonth(), 1);
+  assert.equal(updated.getDate(), 29);
+  assert.equal(({}).polluted, undefined);
+
+  const min = new Date(2026, 0, 1);
+  const max = new Date(2026, 11, 31);
+  assert.equal(clampDate(new Date(2025, 5, 1), min, max).getTime(), min.getTime());
+  assert.equal(clampDate(new Date(2027, 5, 1), min, max).getTime(), max.getTime());
+});
+
+test('comparison, calendar queries, diffs, age, business days & intervals', () => {
+  const a = new Date(2026, 2, 10, 9, 0);
+  const b = new Date(2026, 2, 10, 18, 0);
+  const c = new Date(2026, 2, 15, 12, 0);
+
+  assert.equal(isBefore(a, b), true);
+  assert.equal(isBefore(a, b, 'day'), false);
+  assert.equal(isAfter(c, b, 'day'), true);
+  assert.equal(isSame(a, b, 'day'), true);
+  assert.equal(isSameDay(a, b), true);
+  assert.equal(isSameMonth(a, c), true);
+  assert.equal(isSameYear(a, c), true);
+  assert.equal(isBetween(b, a, c), true);
+  assert.equal(isBetween(a, a, c, '()'), false);
+
+  assert.equal(isWeekend(new Date(2026, 11, 5)), true); // Saturday
+  assert.equal(isWeekday(new Date(2026, 11, 4)), true); // Friday
+  assert.equal(isLeapYear(2024), true);
+  assert.equal(isLeapYear(2000), true);
+  assert.equal(isLeapYear(1900), false);
+  assert.equal(isLeapYear(new Date(2024, 5, 1)), true);
+  assert.equal(daysInMonth(2024, 2), 29);
+  assert.equal(daysInMonth(new Date(2026, 1, 1)), 28);
+  assert.equal(dayOfYear(new Date(2024, 11, 31)), 366);
+  assert.equal(weekOfYear(new Date(2026, 0, 1)), 1);
+  assert.equal(quarterOfYear(new Date(2026, 9, 1)), 4);
+  assert.equal(minDate(c, a, b).getTime(), a.getTime());
+  assert.equal(maxDate(c, a, b).getTime(), c.getTime());
+
+  assert.equal(diffMs(b, a), 9 * 3600000);
+  assert.equal(diffIn(c, a, 'day'), 5);
+  assert.deepEqual(age(new Date(2000, 1, 29), new Date(2026, 2, 1)), {
+    years: 26,
+    months: 0,
+    days: 0,
+  });
+  assert.deepEqual(age(new Date(2000, 1, 29), new Date(2026, 2, 2)), {
+    years: 26,
+    months: 0,
+    days: 1,
+  });
+
+  // Business days: Mon 2026-12-07 -> Mon 2026-12-14 is 5 business days
+  const mon1 = new Date(2026, 11, 7, 10, 0);
+  const mon2 = new Date(2026, 11, 14, 10, 0);
+  assert.equal(diffBusinessDays(mon1, mon2), 5);
+  assert.equal(diffBusinessDays(mon2, mon1), -5);
+  assert.equal(isSameDay(addBusinessDays(mon1, 5), mon2), true);
+  assert.equal(isSameDay(addBusinessDays(new Date(2026, 11, 5), 1), mon1), true); // Sat + 1 biz day -> Mon
+  assert.equal(isSameDay(nextWeekday(mon1, 1), mon2), true);
+
+  assert.equal(eachDayOfInterval(new Date(2026, 0, 1), new Date(2026, 0, 5)).length, 5);
+  assert.equal(eachMonthOfInterval(new Date(2026, 0, 15), new Date(2026, 3, 2)).length, 4);
+
+  const iv1 = { start: new Date(2026, 0, 1), end: new Date(2026, 0, 5) };
+  const iv2 = { start: new Date(2026, 0, 5), end: new Date(2026, 0, 10) };
+  assert.equal(intervalsOverlap(iv1, iv2, false), false);
+  assert.equal(intervalsOverlap(iv1, iv2, true), true);
+  const merged = mergeIntervals([iv2, iv1, { start: new Date(2026, 0, 12), end: new Date(2026, 0, 14) }]);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].end.getDate(), 10);
+});
+
+test('ESM subpaths, default export, CJS bundle, and Browser IIFE bundle work', async () => {
+  assert.equal(fdkDefault.VERSION, VERSION);
+  assert.equal(typeof fdkDefault.formatInZone, 'function');
+
+  for (const sub of ['parse', 'format', 'timezone', 'manipulate', 'compare', 'range']) {
+    const subMod = await import(`../dist/${sub}.js`);
+    assert.ok(Object.keys(subMod).length > 0);
+  }
+
+  const cjs = require('../dist/fast-date-kit.cjs');
+  assert.equal(cjs.VERSION, VERSION);
+  assert.equal(cjs.isLeapYear(2024), true);
+
+  const browserCode = fs.readFileSync(path.join(ROOT, 'dist', 'fast-date-kit.browser.js'), 'utf8');
+  const ctx = { globalThis: {}, Intl, Date, Math, Set, Map, JSON, Object, Number, String, Array, RangeError, setTimeout, clearTimeout, setInterval, clearInterval };
+  ctx.window = ctx.globalThis;
+  ctx.globalThis = ctx;
+  vm.runInNewContext(browserCode, ctx);
+  assert.equal(ctx.FastDateKit.VERSION, VERSION);
+  assert.equal(ctx.fdk.formatUTC(ctx.fdk.fromISO('2026-12-03T00:00:00Z'), 'YYYY-MM-DD'), '2026-12-03');
+});
+
+test('all timezone list, country codes, liveTimezoneList, and shortcut helpers', async () => {
+  const zones = getTimezones();
+  assert.ok(zones.length > 300);
+  assert.ok(zones.includes('UTC'));
+  assert.ok(zones.includes('America/New_York'));
+
+  const inZones = getCountryTimezones('IN');
+  assert.ok(inZones.length >= 1);
+  const usZones = getCountryTimezones('us');
+  assert.ok(usZones.includes('America/New_York'));
+
+  assert.deepEqual(getTimezoneCountry('Asia/Kolkata', 'en'), {
+    countryCode: 'IN',
+    countryName: 'India',
+  });
+  assert.deepEqual(getTimezoneCountry('America/New_York', 'en'), {
+    countryCode: 'US',
+    countryName: 'United States',
+  });
+
+  const countries = listCountries('en');
+  assert.ok(countries.length > 200);
+  assert.ok(countries.some((c) => c.countryCode === 'IN' && c.countryName === 'India'));
+
+  const info = getTimezoneInfo('Asia/Kolkata', fromISO('2026-07-15T12:00:00Z'), 'en-US');
+  assert.equal(info.countryCode, 'IN');
+  assert.equal(info.offsetMinutes, 330);
+  assert.equal(info.offsetString, '+05:30');
+  assert.equal(info.formatted, '2026-07-15 17:30:00');
+
+  const allInfo = listTimezones(fromISO('2026-07-15T12:00:00Z'), 'en-US');
+  assert.equal(allInfo.length, zones.length);
+
+  const liveBatches = [];
+  const stopTzList = liveTimezoneList(
+    (rows) => liveBatches.push(rows),
+    { timeZones: ['UTC', 'Asia/Kolkata', 'America/New_York'], intervalMs: 25 }
+  );
+  assert.equal(liveBatches.length, 1);
+  assert.equal(liveBatches[0].length, 3);
+  await new Promise((r) => setTimeout(r, 65));
+  stopTzList();
+  assert.ok(liveBatches.length >= 2);
+
+  // Format shortcuts
+  const sample = fromISO('2026-07-04T15:05:09Z');
+  assert.equal(formatDate(sample, 'UTC'), '2026-07-04');
+  assert.equal(formatTime(sample, 'UTC'), '15:05:09');
+  assert.equal(formatDateTime(sample, 'UTC'), '2026-07-04 15:05:09');
+  assert.ok(formatShort(sample, 'en-US').length > 0);
+  assert.ok(formatLong(sample, 'en-US').includes('2026'));
+
+  // Manipulate & bound shortcuts
+  const d0 = new Date(2026, 5, 15, 12, 30, 0, 0);
+  assert.equal(subYears(d0, 1).getFullYear(), 2025);
+  assert.equal(subMonths(d0, 2).getMonth(), 3);
+  assert.equal(subWeeks(d0, 1).getDate(), 8);
+  assert.equal(subDays(d0, 5).getDate(), 10);
+  assert.equal(subHours(d0, 2).getHours(), 10);
+  assert.equal(subMinutes(d0, 15).getMinutes(), 15);
+  assert.equal(subSeconds(d0, 10).getSeconds(), 50);
+  assert.equal(subMs(d0, 500).getMilliseconds(), 500);
+  assert.equal(addTime(d0, { days: 2, hours: 3 }).getDate(), 17);
+  assert.equal(lowerBound(new Date(2026, 0, 1), new Date(2026, 5, 1)).getMonth(), 5);
+  assert.equal(upperBound(new Date(2026, 11, 1), new Date(2026, 5, 1)).getMonth(), 5);
+  assert.equal(startOfToday().getHours(), 0);
+  assert.equal(endOfToday().getHours(), 23);
+  assert.equal(startOfWeek(d0).getDay(), 0);
+  assert.equal(endOfWeek(d0).getDay(), 6);
+  assert.equal(startOfMonth(d0).getDate(), 1);
+  assert.equal(endOfMonth(d0).getDate(), 30);
+  assert.equal(startOfYear(d0).getMonth(), 0);
+  assert.equal(endOfYear(d0).getMonth(), 11);
+
+  // Compare & diff shortcuts
+  const d1 = new Date(2026, 5, 10);
+  const d2 = new Date(2026, 5, 20);
+  assert.equal(isSameOrBefore(d1, d1, 'day'), true);
+  assert.equal(isSameOrAfter(d2, d1, 'day'), true);
+  assert.equal(compareDates(d1, d2), -1);
+  assert.equal(sortDates([d2, d1], 'asc')[0].getDate(), 10);
+  assert.equal(sortDates([d1, d2], 'desc')[0].getDate(), 20);
+  assert.equal(closestDate(new Date(2026, 5, 18), [d1, d2])?.getDate(), 20);
+  assert.equal(isPast(subDays(new Date(), 2)), true);
+  assert.equal(isFuture(addDays(new Date(), 2)), true);
+  assert.equal(isThisWeek(new Date()), true);
+  assert.equal(isThisMonth(new Date()), true);
+  assert.equal(isThisYear(new Date()), true);
+  assert.equal(daysInYear(2024), 366);
+  assert.equal(daysInYear(2026), 365);
+
+  assert.equal(diffYears(new Date(2028, 0, 1), new Date(2026, 0, 1)), 2);
+  assert.equal(diffMonths(new Date(2026, 6, 1), new Date(2026, 0, 1)), 6);
+  assert.equal(diffWeeks(new Date(2026, 0, 15), new Date(2026, 0, 1)), 2);
+  assert.equal(diffDays(d2, d1), 10);
+  assert.equal(diffHours(addHours(d1, 5), d1), 5);
+  assert.equal(diffMinutes(addMinutes(d1, 45), d1), 45);
+  assert.equal(diffSeconds(addSeconds(d1, 30), d1), 30);
+  assert.equal(elapsedMs(d1, d2), d2.getTime() - d1.getTime());
+});

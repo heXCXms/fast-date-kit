@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fast-date-kit-docs.web.app/sitemap.xml

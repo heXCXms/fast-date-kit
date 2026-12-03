@@ -1,0 +1,106 @@
+{
+  "name": "fast-date-kit",
+  "version": "1.0.0",
+  "description": "FastDateKit — Zero-dependency, ultra-lightweight, TypeScript-first immutable Date, Time, UTC, IANA Timezone, and Live-Formatting utility library built on native Intl APIs.",
+  "keywords": [
+    "fast-date-kit",
+    "date",
+    "time",
+    "datetime",
+    "utc",
+    "timezone",
+    "iana",
+    "intl",
+    "temporal",
+    "formatting",
+    "relative-time",
+    "live-clock",
+    "countdown",
+    "business-days",
+    "immutable",
+    "typescript",
+    "zero-dependency",
+    "lightweight",
+    "tree-shaking",
+    "esm"
+  ],
+  "homepage": "https://fast-date-kit-docs.web.app/",
+  "bugs": {
+    "url": "https://github.com/heXCXms/fast-date-kit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heXCXms/fast-date-kit.git"
+  },
+  "author": {
+    "name": "heXCXms",
+    "url": "https://github.com/heXCXms"
+  },
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://www.buymeacoffee.com/msuthar"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/fast-date-kit.cjs",
+  "module": "./dist/index.js",
+  "browser": "./dist/fast-date-kit.browser.js",
+  "unpkg": "./dist/fast-date-kit.browser.js",
+  "jsdelivr": "./dist/fast-date-kit.browser.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/fast-date-kit.cjs"
+    },
+    "./parse": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/parse.js"
+    },
+    "./format": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/format.js"
+    },
+    "./timezone": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/timezone.js"
+    },
+    "./manipulate": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/manipulate.js"
+    },
+    "./compare": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/compare.js"
+    },
+    "./range": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/range.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node --no-warnings scripts/build.mjs",
+    "typecheck": "node --no-warnings scripts/typecheck.mjs",
+    "test": "node --no-warnings scripts/build.mjs && node --no-warnings scripts/typecheck.mjs && node --test test/*.test.mjs",
+    "bench": "node --no-warnings scripts/build.mjs --quiet && node test/benchmark.mjs",
+    "size": "node --no-warnings scripts/build.mjs --report",
+    "example": "node scripts/serve.mjs",
+    "deploy:hosting": "npx.cmd -y firebase-tools@latest deploy --only hosting",
+    "prepublishOnly": "npm run test"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
