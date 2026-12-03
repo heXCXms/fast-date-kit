@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="crt-green" data-scanlines="on">
+<html lang="en" data-theme="pixar-liquid" data-scanlines="on">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FastDateKit — Zero-Dependency TypeScript Date, UTC, Timezone, Country Code &amp; Live Formatting Console</title>
+  <title>FastDateKit — Liquid Glass &amp; Retro Pixar 3D Date, Timezone &amp; Live Formatting Console</title>
   <meta name="description" content="FastDateKit (fast-date-kit) is a zero-dependency, 11.1 KB gzipped, TypeScript-first immutable Date, Time, UTC, IANA Timezone, Country Code, and Live-Formatting utility library built on native Intl APIs.">
   <meta name="keywords" content="fast-date-kit, typescript date library, zero dependency date, utc timezone converter, iana timezone list, timezone country code, live clock, relative time, countdown, business days, date shortcuts, immutable date">
   <meta name="author" content="heXCXms">
   <link rel="canonical" href="https://fast-date-kit-docs.web.app/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="FastDateKit — Retro CRT Date, Timezone &amp; Country Code Developer Console">
+  <meta property="og:title" content="FastDateKit — Date, UTC, Timezone &amp; Live Formatting Console">
   <meta property="og:description" content="Zero-dependency, 11.1 KB gzipped, TypeScript-first Date, UTC, 400+ IANA Timezones with Country Codes, Shortcuts &amp; Live Formatting.">
   <meta property="og:url" content="https://fast-date-kit-docs.web.app/">
   <meta property="og:site_name" content="FastDateKit">
@@ -46,183 +46,481 @@
 
   <style>
     :root {
-      --bg: #07110a;
-      --panel: #0b1b10;
-      --panel-alt: #0f2416;
-      --fg: #5cff8d;
-      --fg-dim: #2fb85b;
-      --accent: #b8ffcb;
-      --warn: #ffe66d;
-      --err: #ff6b6b;
-      --border: #2fb85b;
-      --shadow: #020804;
-      --btn-bg: #12331d;
-      --btn-fg: #b8ffcb;
-      --scanline-alpha: 0.14;
+      --font-display: ui-rounded, "Nunito", "Quicksand", "Trebuchet MS", system-ui, -apple-system, sans-serif;
       --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+      --surface-dark: #0c091a;
+      --surface-card: #131026;
+      --surface-input: #191533;
+      --surface-border: rgba(167, 139, 250, 0.28);
+      --text-main: #f3f0ff;
+      --text-dim: #b4abd8;
+      --accent: #ff8e72;
+      --accent-2: #a78bfa;
+      --ok: #4ade80;
+      --err: #fb7185;
+    }
+
+    html[data-theme="crt-green"] {
+      --surface-card: #0b1b10;
+      --surface-input: #102516;
+      --surface-border: rgba(92, 255, 141, 0.32);
+      --text-main: #d8ffe2;
+      --text-dim: #5fd684;
+      --accent: #5cff8d;
+      --accent-2: #b8ffcb;
     }
 
     html[data-theme="amber-1984"] {
-      --bg: #120c04;
-      --panel: #1d1306;
-      --panel-alt: #271a08;
-      --fg: #ffb000;
-      --fg-dim: #c77d00;
-      --accent: #ffd97d;
-      --warn: #fff3b0;
-      --err: #ff5c5c;
-      --border: #cc8400;
-      --shadow: #080401;
-      --btn-bg: #352309;
-      --btn-fg: #ffe39b;
-      --scanline-alpha: 0.15;
-    }
-
-    html[data-theme="pixel-beige-95"] {
-      --bg: #d4d0c8;
-      --panel: #ece9d8;
-      --panel-alt: #ffffff;
-      --fg: #111111;
-      --fg-dim: #4a4a4a;
-      --accent: #000080;
-      --warn: #804000;
-      --err: #b00020;
-      --border: #222222;
-      --shadow: #808080;
-      --btn-bg: #dcd8ce;
-      --btn-fg: #000000;
-      --scanline-alpha: 0.04;
+      --surface-card: #1d1306;
+      --surface-input: #281b09;
+      --surface-border: rgba(255, 176, 0, 0.34);
+      --text-main: #ffe6ab;
+      --text-dim: #d4931d;
+      --accent: #ffb000;
+      --accent-2: #ffd97d;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: var(--font-mono);
+      background: var(--surface-dark);
+      color: var(--text-main);
+      font-family: var(--font-display);
       font-size: 14px;
-      line-height: 1.5;
-      padding: 18px;
+      line-height: 1.55;
     }
 
-    html[data-scanlines="on"] body::after {
-      content: "";
-      position: fixed;
+    /* =========================================================================
+       HERO STAGE: CONTROLLED GRADIENT MESH + PIXEL STARFIELD + 10% NEON GRID
+       + 5% CRT SCANLINES + EXACTLY 4 LIQUID GLASS LAYERS (3 Z-LEVELS)
+       ========================================================================= */
+    .liquid-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 36px 20px 44px;
+      background:
+        radial-gradient(circle at 14% 20%, rgba(79, 70, 229, 0.92) 0%, transparent 52%),
+        radial-gradient(circle at 52% 45%, rgba(124, 58, 237, 0.88) 0%, transparent 58%),
+        radial-gradient(circle at 88% 78%, rgba(251, 113, 133, 0.92) 0%, transparent 54%),
+        linear-gradient(135deg, #16123f 0%, #4c1d95 52%, #e86f5c 100%);
+    }
+
+    /* Subtle pixel-art starfield */
+    .pixel-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 8% 18%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
+        radial-gradient(2px 2px at 19% 72%, rgba(255, 232, 179, 0.7) 50%, transparent 51%),
+        radial-gradient(3px 3px at 31% 28%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+        radial-gradient(2px 2px at 44% 84%, rgba(196, 181, 253, 0.75) 50%, transparent 51%),
+        radial-gradient(2px 2px at 58% 16%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+        radial-gradient(3px 3px at 72% 64%, rgba(254, 215, 170, 0.8) 50%, transparent 51%),
+        radial-gradient(2px 2px at 84% 24%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+        radial-gradient(2px 2px at 93% 52%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
+        radial-gradient(2px 2px at 26% 52%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+        radial-gradient(2px 2px at 66% 36%, rgba(255, 255, 255, 0.6) 50%, transparent 51%);
+      opacity: 0.75;
+    }
+
+    /* Faint neon grid lines at 10% opacity */
+    .neon-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+    }
+
+    /* CRT scanline overlay at 5% opacity across the full hero section */
+    html[data-scanlines="on"] .crt-scanlines {
+      position: absolute;
       inset: 0;
       pointer-events: none;
       background: repeating-linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0) 0px,
         rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, var(--scanline-alpha)) 3px,
-        rgba(0, 0, 0, var(--scanline-alpha)) 4px
+        rgba(0, 0, 0, 0.05) 3px,
+        rgba(0, 0, 0, 0.05) 4px
       );
-      z-index: 9999;
+      z-index: 20;
     }
 
-    .shell {
-      max-width: 1260px;
+    .hero-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1200px;
       margin: 0 auto;
-      display: grid;
-      gap: 16px;
     }
 
-    .px-box {
-      background: var(--panel);
-      border: 2px solid var(--border);
-      box-shadow: 4px 4px 0 var(--shadow);
-      padding: 14px 16px;
+    /* Micro-labels: monospace, uppercase, 11px, rgba(255,255,255,0.6) */
+    .micro-label {
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.6);
+      margin: 0;
     }
 
-    .topbar {
+    .headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    /* Shared liquid glass specular top edge + hover lift (ONLY transform & opacity animated, NEVER blur) */
+    .glass-panel {
+      position: relative;
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+      opacity: 0.72;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .glass-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: 0 22px 48px rgba(7, 4, 24, 0.42);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .glass-panel:hover {
+      transform: translateY(-4px);
+    }
+
+    .glass-panel:hover::before,
+    .glass-panel:hover::after {
+      opacity: 1;
+    }
+
+    /* Z-Level 1: Deep Frost */
+    .glass-deep {
+      backdrop-filter: blur(32px) saturate(1.4);
+      -webkit-backdrop-filter: blur(32px) saturate(1.4);
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 46px rgba(10, 6, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      padding: 28px;
+    }
+
+    .deep-header {
       display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.1;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Z-Level 2: Mid Frost (3D Pixar Character Stage) */
+    .glass-mid {
+      backdrop-filter: blur(18px) saturate(1.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.6);
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: space-between;
+      min-height: 310px;
+    }
+
+    /* Specular edge highlight where character's warm light hits glass */
+    .character-edge-glow {
+      position: absolute;
+      bottom: 0;
+      left: 18%;
+      right: 18%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 210, 178, 0.9), transparent);
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .pixar-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+    }
+
+    .pixar-char {
+      width: 205px;
+      height: 205px;
+      animation: floatChar 3.8s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .glass-floor-shadow {
+      width: 126px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(16, 8, 36, 0.52) 0%, rgba(16, 8, 36, 0) 72%);
+      margin-top: -8px;
+      animation: shadowPulse 3.8s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatChar {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(1.2deg); }
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(0.86); opacity: 0.52; }
+    }
+
+    /* Z-Level 3: Front Frost (max 2 sibling front-frost cards -> 4 glass layers total!) */
+    .front-stack {
+      display: grid;
+      gap: 18px;
+      align-content: space-between;
+    }
+
+    .glass-front {
+      backdrop-filter: blur(10px) saturate(1.8);
+      -webkit-backdrop-filter: blur(10px) saturate(1.8);
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 28px rgba(10, 6, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand h1 {
-      margin: 0;
-      font-size: 20px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
+    /* ONE pixel-font label in the front-frost card */
+    .pixel-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: #fff3b0;
+      background: rgba(16, 10, 42, 0.65);
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+      animation: blinkSoft 1.8s steps(2, start) infinite;
     }
-    .brand small { display: block; color: var(--fg-dim); font-size: 12px; }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    @keyframes blinkSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.68; }
+    }
 
-    .px-btn, select, input, textarea {
+    /* Beveled outset border on ONE element ONLY (this retro CTA button) */
+    .retro-bevel-btn {
+      align-self: flex-start;
       font-family: var(--font-mono);
       font-size: 13px;
-      color: var(--btn-fg);
-      background: var(--btn-bg);
-      border: 2px solid var(--border);
-      padding: 6px 10px;
-      box-shadow: 2px 2px 0 var(--shadow);
-    }
-
-    .px-btn {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #16102f;
+      background: linear-gradient(180deg, #ffe29a 0%, #ff9f7f 100%);
+      border: 3px outset #fff1c9;
+      padding: 10px 18px;
       cursor: pointer;
       text-decoration: none;
+      display: inline-block;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .retro-bevel-btn:hover { transform: translateY(-2px); opacity: 0.96; }
+    .retro-bevel-btn:active { transform: translateY(1px); }
+
+    .front-clock-readout {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 1.1;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================================
+       SOLID DARK BODY WORKBENCH (ALL BODY TEXT & INTERACTIVE TOOLS ON SOLID DARK)
+       ========================================================================= */
+    .workbench {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 20px 44px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .solid-card {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .toolbar-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .flat-btn, select, input, textarea {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-main);
+      background: var(--surface-input);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 7px 11px;
+    }
+
+    .flat-btn {
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-weight: 700;
     }
-    .px-btn:hover { transform: translate(-1px, -1px); }
-    .px-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow); }
+    .flat-btn:hover { border-color: var(--accent); color: #ffffff; }
+
     .bmac-btn {
-      background: #ffdd00 !important;
-      color: #111111 !important;
-      border-color: #111111 !important;
+      background: #ffdd00;
+      color: #111111;
+      border-color: #ffdd00;
+    }
+    .bmac-btn:hover { color: #000000; opacity: 0.92; }
+
+    .lead-copy {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 14px;
+      max-width: 68ch;
     }
 
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 14px;
     }
-    .stat-card {
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
+    .stat-tile {
+      background: var(--surface-input);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
-    .stat-card .lbl { font-size: 11px; color: var(--fg-dim); text-transform: uppercase; }
-    .stat-card .val { font-size: 15px; font-weight: 700; color: var(--accent); }
-
-    h2 {
-      margin: 0 0 10px 0;
-      font-size: 15px;
+    .stat-tile .lbl {
+      font-family: var(--font-mono);
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+    .stat-tile .val {
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    h2.sec-title {
+      margin: 0 0 12px 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 17px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 8px;
+    }
+    h2.sec-title span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
       color: var(--accent);
-      border-bottom: 1px dashed var(--border);
-      padding-bottom: 6px;
+      letter-spacing: 0.1em;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
     }
 
     .clocks-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
     }
     .clock-tile {
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      padding: 10px;
+      background: var(--surface-input);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
-    .clock-zone { font-size: 11px; color: var(--fg-dim); text-transform: uppercase; }
-    .clock-time { font-size: 18px; font-weight: 700; color: var(--accent); margin: 2px 0; }
-    .clock-date { font-size: 12px; color: var(--fg); }
+    .clock-zone { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+    .clock-time { font-family: var(--font-mono); font-size: 19px; font-weight: 800; color: #ffffff; margin: 3px 0; }
+    .clock-date { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
 
     .form-row {
       display: flex;
@@ -232,62 +530,57 @@
       align-items: center;
     }
     .form-row input[type="text"],
-    .form-row select {
-      flex: 1 1 180px;
-      background: var(--panel-alt);
-      color: var(--fg);
-    }
+    .form-row select { flex: 1 1 180px; }
 
     .output-screen {
-      background: var(--panel-alt);
-      border: 2px solid var(--border);
-      padding: 10px 12px;
+      background: #080614;
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: var(--font-mono);
+      font-size: 13px;
       white-space: pre-wrap;
       word-break: break-word;
       min-height: 44px;
-      color: var(--accent);
+      color: var(--accent-2);
     }
 
     .tz-table-wrap {
       max-height: 310px;
       overflow-y: auto;
-      border: 1px solid var(--border);
-      background: var(--panel-alt);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      background: #080614;
     }
-    table.tz-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
+    table.tz-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
     .tz-table th, .tz-table td {
       text-align: left;
-      padding: 6px 8px;
-      border-bottom: 1px dashed var(--border);
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .tz-table th {
       position: sticky;
       top: 0;
-      background: var(--panel);
-      color: var(--accent);
-      text-transform: uppercase;
+      background: var(--surface-input);
+      color: #ffffff;
       font-size: 11px;
+      text-transform: uppercase;
     }
-    .tz-table tr:hover td { background: var(--btn-bg); }
+    .tz-table tr:hover td { background: rgba(167, 139, 250, 0.1); }
 
     .explorer-layout {
       display: grid;
-      grid-template-columns: 300px 1fr;
+      grid-template-columns: 290px 1fr;
       gap: 14px;
     }
-    @media (max-width: 860px) {
-      .explorer-layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 860px) { .explorer-layout { grid-template-columns: 1fr; } }
 
     .fn-list {
-      max-height: 430px;
+      max-height: 410px;
       overflow-y: auto;
-      border: 1px solid var(--border);
-      background: var(--panel-alt);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      background: #080614;
       padding: 6px;
       display: grid;
       gap: 4px;
@@ -296,9 +589,10 @@
       text-align: left;
       width: 100%;
       background: transparent;
-      color: var(--fg);
+      color: var(--text-main);
       border: 1px solid transparent;
-      padding: 5px 8px;
+      border-radius: 6px;
+      padding: 6px 8px;
       cursor: pointer;
       font-family: var(--font-mono);
       font-size: 12px;
@@ -307,89 +601,208 @@
       gap: 6px;
     }
     .fn-item:hover, .fn-item.active {
-      border-color: var(--border);
-      background: var(--btn-bg);
-      color: var(--accent);
+      border-color: var(--accent-2);
+      background: var(--surface-input);
+      color: #ffffff;
     }
-    .fn-cat { font-size: 10px; color: var(--fg-dim); text-transform: uppercase; }
+    .fn-cat { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); text-transform: uppercase; }
 
-    textarea {
-      width: 100%;
-      min-height: 82px;
-      resize: vertical;
-      background: var(--panel-alt);
-      color: var(--fg);
-    }
+    textarea { width: 100%; min-height: 80px; resize: vertical; }
 
     .test-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 6px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
     }
     .test-row {
-      border: 1px solid var(--border);
-      background: var(--panel-alt);
-      padding: 6px 8px;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      background: var(--surface-input);
+      padding: 7px 10px;
+      font-family: var(--font-mono);
       font-size: 12px;
       display: flex;
       justify-content: space-between;
       gap: 8px;
     }
-    .pass { color: var(--fg); font-weight: 700; }
-    .fail { color: var(--err); font-weight: 700; }
-    .tokens-help { font-size: 11px; color: var(--fg-dim); margin-top: 6px; }
+    .pass { color: var(--ok); font-weight: 800; }
+    .fail { color: var(--err); font-weight: 800; }
+
+    .tokens-help { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 8px; }
 
     footer {
       text-align: center;
-      color: var(--fg-dim);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
       font-size: 12px;
-      padding: 8px 0 18px;
+      padding: 10px 0 18px;
     }
-    footer a { color: var(--accent); }
+    footer a { color: #ffffff; }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="px-box">
-      <div class="topbar">
-        <div class="brand">
-          <svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="2" y="1" width="12" height="14" fill="none" stroke="currentColor" stroke-width="1"/>
-            <rect x="7" y="4" width="2" height="5" fill="currentColor"/>
-            <rect x="7" y="8" width="4" height="2" fill="currentColor"/>
-          </svg>
+
+  <!-- HERO: LIQUID GLASSMORPHISM (MAX 4 GLASS LAYERS) OVER GRADIENT MESH + PIXEL STARS + 10% NEON GRID + 5% CRT SCANLINES -->
+  <section class="liquid-hero" aria-label="FastDateKit Liquid Glass Hero">
+    <div class="pixel-stars" aria-hidden="true"></div>
+    <div class="neon-grid" aria-hidden="true"></div>
+    <div class="crt-scanlines" aria-hidden="true"></div>
+
+    <div class="hero-wrap">
+      <!-- Glass Layer 1: Deep Frost -->
+      <div class="glass-panel glass-deep">
+        <div class="deep-header">
           <div>
-            <h1>FastDateKit // CRT Console v<span id="ver-badge">1.0.0</span></h1>
-            <small>0-Dependency TypeScript Date, UTC, All IANA Timezones + Country Codes &amp; Shortcuts</small>
+            <p class="micro-label">FAST-DATE-KIT // V<span id="ver-badge">1.0.0</span> // INTL ENGINE</p>
+            <h1 class="headline hero-title">FastDateKit</h1>
+          </div>
+          <div>
+            <p class="micro-label">0 DEPS &middot; 11.15 KB GZIP &middot; 124 UTILITIES</p>
           </div>
         </div>
-        <div class="controls">
-          <button class="px-btn" data-set-theme="crt-green">CRT GREEN</button>
-          <button class="px-btn" data-set-theme="amber-1984">AMBER 1984</button>
-          <button class="px-btn" data-set-theme="pixel-beige-95">BEIGE 95</button>
-          <button class="px-btn" id="scanline-toggle">SCANLINES: ON</button>
-          <a class="px-btn" href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">GITHUB</a>
-          <a class="px-btn bmac-btn" href="https://www.buymeacoffee.com/msuthar" target="_blank" rel="noopener noreferrer">BUY ME A COFFEE</a>
+
+        <div class="hero-grid">
+          <!-- Glass Layer 2: Mid Frost (Pixar 3D Character Floating Stage) -->
+          <div class="glass-panel glass-mid">
+            <p class="micro-label" style="align-self:flex-start;">CHRONO-01 // TOON GI MASCOT</p>
+            <div class="pixar-stage">
+              <svg class="pixar-char" viewBox="0 0 220 220" role="img" aria-label="Retro Pixar 3D Chrono Bot mascot">
+                <defs>
+                  <!-- Soft Global Illumination & Warm Coral Bounce Gradients -->
+                  <radialGradient id="bodyGrad" cx="38%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#fff4ea"/>
+                    <stop offset="48%" stop-color="#c4b5fd"/>
+                    <stop offset="85%" stop-color="#6d4aff"/>
+                    <stop offset="100%" stop-color="#43289b"/>
+                  </radialGradient>
+                  <radialGradient id="bellGrad" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#fff6d6"/>
+                    <stop offset="55%" stop-color="#ff9b7a"/>
+                    <stop offset="100%" stop-color="#d94862"/>
+                  </radialGradient>
+                  <radialGradient id="faceGrad" cx="45%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#2e2459"/>
+                    <stop offset="75%" stop-color="#140e2e"/>
+                    <stop offset="100%" stop-color="#0b071c"/>
+                  </radialGradient>
+                  <linearGradient id="rimCoral" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ff8c75" stop-opacity="0.75"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Top Antenna / Winding Crown -->
+                <rect x="103" y="18" width="14" height="18" rx="6" fill="url(#bellGrad)"/>
+                <circle cx="110" cy="14" r="9" fill="url(#bellGrad)"/>
+                <ellipse cx="107" cy="11" rx="3.5" ry="2" fill="#ffffff" opacity="0.75"/>
+
+                <!-- Left & Right Retro Alarm Bell Ears -->
+                <g transform="rotate(-24 54 60)">
+                  <rect x="34" y="42" width="40" height="24" rx="12" fill="url(#bellGrad)"/>
+                  <ellipse cx="49" cy="48" rx="10" ry="3.5" fill="#ffffff" opacity="0.5"/>
+                </g>
+                <g transform="rotate(24 166 60)">
+                  <rect x="146" y="42" width="40" height="24" rx="12" fill="url(#bellGrad)"/>
+                  <ellipse cx="161" cy="48" rx="10" ry="3.5" fill="#ffffff" opacity="0.5"/>
+                </g>
+
+                <!-- Chubby Rounded Pixar Bot Torso/Head -->
+                <rect x="44" y="48" width="132" height="126" rx="54" fill="url(#bodyGrad)"/>
+                <!-- Warm coral subsurface bounce light along bottom-right -->
+                <rect x="44" y="48" width="132" height="126" rx="54" fill="url(#rimCoral)" opacity="0.55"/>
+                <!-- Top glossy specular highlight -->
+                <ellipse cx="90" cy="64" rx="34" ry="11" fill="#ffffff" opacity="0.45"/>
+
+                <!-- Dark Glossy Visor Faceplate -->
+                <rect x="62" y="76" width="96" height="66" rx="28" fill="url(#faceGrad)"/>
+                <path d="M 76 82 Q 110 74 144 82" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/>
+
+                <!-- Expressive Pixar Eyes with Dual Catchlights -->
+                <ellipse cx="89" cy="107" rx="12" ry="15" fill="#7dd3fc"/>
+                <ellipse cx="131" cy="107" rx="12" ry="15" fill="#7dd3fc"/>
+                <circle cx="89" cy="108" r="7" fill="#1e1b4b"/>
+                <circle cx="131" cy="108" r="7" fill="#1e1b4b"/>
+                <circle cx="85" cy="101" r="4" fill="#ffffff"/>
+                <circle cx="127" cy="101" r="4" fill="#ffffff"/>
+                <circle cx="93" cy="113" r="1.8" fill="#ffffff" opacity="0.85"/>
+                <circle cx="135" cy="113" r="1.8" fill="#ffffff" opacity="0.85"/>
+
+                <!-- Cheerful Smile -->
+                <path d="M 99 124 Q 110 133 121 124" fill="none" stroke="#ffd6c4" stroke-width="3.2" stroke-linecap="round"/>
+
+                <!-- Little Floating Hands -->
+                <ellipse cx="34" cy="126" rx="12" ry="15" fill="url(#bellGrad)"/>
+                <ellipse cx="186" cy="126" rx="12" ry="15" fill="url(#bellGrad)"/>
+
+                <!-- Little Rounded Feet -->
+                <ellipse cx="84" cy="182" rx="17" ry="10" fill="url(#bellGrad)"/>
+                <ellipse cx="136" cy="182" rx="17" ry="10" fill="url(#bellGrad)"/>
+              </svg>
+              <div class="glass-floor-shadow" aria-hidden="true"></div>
+            </div>
+            <p class="micro-label" id="hero-tz-micro">LOCAL ZONE // DETECTING</p>
+            <div class="character-edge-glow" aria-hidden="true"></div>
+          </div>
+
+          <!-- Front Stack: Glass Layers 3 & 4 (Front Frost) -->
+          <div class="front-stack">
+            <!-- Glass Layer 3: Front Frost (Retro Pixel Label + Beveled Button) -->
+            <div class="glass-panel glass-front">
+              <span class="pixel-tag">PRESS START</span>
+              <h2 class="headline" style="font-size:22px;">Zero-Dep Date Engine</h2>
+              <p class="micro-label">418+ IANA ZONES &middot; COUNTRY CODES &middot; TEMPORAL</p>
+              <a class="retro-bevel-btn" href="#workbench">OPEN CONSOLE &darr;</a>
+            </div>
+
+            <!-- Glass Layer 4: Front Frost (Live UTC & Countdown HUD) -->
+            <div class="glass-panel glass-front">
+              <p class="micro-label">LIVE UTC TELEMETRY // T-MINUS <span id="hero-countdown">--d --h --m --s</span></p>
+              <div class="front-clock-readout" id="hero-utc-clock">--:--:-- UTC</div>
+              <p class="micro-label" id="hero-utc-date">----</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLID DARK SURFACE WORKBENCH (ALL BODY TEXT & INTERACTIVE TOOLS LIVE HERE) -->
+  <main class="workbench" id="workbench">
+    <section class="solid-card">
+      <div class="toolbar-bar">
+        <p class="lead-copy">
+          <strong>FastDateKit</strong> provides 124 immutable TypeScript-first date, time, UTC, IANA timezone,
+          ISO country-code, diff, lower/upper-bound, and live-formatting utilities powered by native
+          <code>Intl</code> APIs with zero runtime dependencies.
+        </p>
+        <div class="toolbar-actions">
+          <button class="flat-btn" data-set-theme="pixar-liquid">PIXAR DARK</button>
+          <button class="flat-btn" data-set-theme="crt-green">CRT GREEN</button>
+          <button class="flat-btn" data-set-theme="amber-1984">AMBER 1984</button>
+          <button class="flat-btn" id="scanline-toggle">SCANLINES: ON</button>
+          <a class="flat-btn" href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">GITHUB</a>
+          <a class="flat-btn" href="https://www.npmjs.com/package/fast-date-kit" target="_blank" rel="noopener noreferrer">NPM</a>
+          <a class="flat-btn bmac-btn" href="https://www.buymeacoffee.com/msuthar" target="_blank" rel="noopener noreferrer">BUY ME A COFFEE</a>
         </div>
       </div>
       <div class="stats-row">
-        <div class="stat-card"><div class="lbl">Dependencies</div><div class="val">0 Runtime / 0 Dev</div></div>
-        <div class="stat-card"><div class="lbl">API Coverage</div><div class="val">124 Utilities + VERSION</div></div>
-        <div class="stat-card"><div class="lbl">IANA Zones / Countries</div><div class="val" id="tz-count-stat">--</div></div>
-        <div class="stat-card"><div class="lbl">Local Timezone</div><div class="val" id="local-tz">Detecting...</div></div>
-        <div class="stat-card"><div class="lbl">Next Year Countdown</div><div class="val" id="live-countdown">--d --h --m --s</div></div>
+        <div class="stat-tile"><div class="lbl">Dependencies</div><div class="val">0 Runtime / 0 Dev</div></div>
+        <div class="stat-tile"><div class="lbl">API Exports</div><div class="val">124 Utilities + VERSION</div></div>
+        <div class="stat-tile"><div class="lbl">Bundle Size</div><div class="val">11.15 KB gzip</div></div>
+        <div class="stat-tile"><div class="lbl">IANA Zones / Countries</div><div class="val" id="tz-count-stat">--</div></div>
+        <div class="stat-tile"><div class="lbl">Local Timezone</div><div class="val" id="local-tz">Detecting...</div></div>
       </div>
-    </header>
+    </section>
 
-    <section class="px-box">
-      <h2>[01] Live UTC &amp; Multi-Region World Clock (liveClock + getTimezoneCountry)</h2>
+    <section class="solid-card">
+      <h2 class="sec-title">Live UTC &amp; Multi-Region World Clock <span>liveClock</span></h2>
       <div class="clocks-grid" id="world-clocks"></div>
     </section>
 
     <div class="grid-2">
-      <section class="px-box">
-        <h2>[02] Custom Format Pattern Builder</h2>
+      <section class="solid-card">
+        <h2 class="sec-title">Custom Format Pattern Builder <span>format / formatInZone</span></h2>
         <div class="form-row">
           <input type="text" id="fmt-pattern" value="dddd, MMM DD YYYY HH:mm:ss.SSS [UTC]Z" aria-label="Format pattern">
         </div>
@@ -419,8 +832,8 @@
         </div>
       </section>
 
-      <section class="px-box">
-        <h2>[03] IANA Timezone &amp; DST Converter</h2>
+      <section class="solid-card">
+        <h2 class="sec-title">IANA Timezone &amp; DST Converter <span>convertZone / isDST</span></h2>
         <div class="form-row">
           <input type="text" id="tz-input" value="2026-07-15T14:30:00Z" aria-label="ISO date input">
         </div>
@@ -440,14 +853,14 @@
             <option value="Australia/Sydney">To: Australia/Sydney (AU)</option>
             <option value="UTC">To: UTC</option>
           </select>
-          <button class="px-btn" id="tz-convert-btn">CONVERT</button>
+          <button class="flat-btn" id="tz-convert-btn">CONVERT</button>
         </div>
         <div class="output-screen" id="tz-output"></div>
       </section>
     </div>
 
-    <section class="px-box">
-      <h2>[04] Live All-Timezone List &amp; Country Code Directory (listTimezones + listCountries)</h2>
+    <section class="solid-card">
+      <h2 class="sec-title">Live All-Timezone List &amp; Country Code Directory <span>listTimezones / listCountries</span></h2>
       <div class="form-row">
         <input type="text" id="tz-filter" placeholder="Search IANA zone, country code (IN, US, GB), country name, or offset (+05:30)..." aria-label="Filter all timezones">
         <select id="country-filter" aria-label="Filter by country code">
@@ -472,8 +885,8 @@
       </div>
     </section>
 
-    <section class="px-box">
-      <h2>[05] Searchable Function Explorer (124 Utilities &amp; Shortcuts, Ctrl+Enter)</h2>
+    <section class="solid-card">
+      <h2 class="sec-title">Searchable Function Explorer (124 Utilities &amp; Shortcuts) <span>Ctrl+Enter</span></h2>
       <div class="explorer-layout">
         <div>
           <div class="form-row">
@@ -483,27 +896,27 @@
         </div>
         <div>
           <div class="form-row">
-            <strong id="fn-selected-name" style="color:var(--accent)">formatUTC</strong>
+            <strong id="fn-selected-name" style="color:#ffffff">formatUTC</strong>
             <span id="fn-selected-cat" class="fn-cat">format</span>
             <span id="fn-exec-time" class="fn-cat"></span>
           </div>
           <label for="fn-args" class="fn-cat">Arguments (JSON Array)</label>
           <textarea id="fn-args"></textarea>
           <div class="form-row" style="margin-top:8px;">
-            <button class="px-btn" id="fn-run-btn">RUN (CTRL+ENTER)</button>
-            <button class="px-btn" id="copy-import-btn">COPY TS IMPORT</button>
-            <button class="px-btn" id="copy-output-btn">COPY OUTPUT</button>
+            <button class="flat-btn" id="fn-run-btn">RUN (CTRL+ENTER)</button>
+            <button class="flat-btn" id="copy-import-btn">COPY TS IMPORT</button>
+            <button class="flat-btn" id="copy-output-btn">COPY OUTPUT</button>
           </div>
           <div class="output-screen" id="fn-output"></div>
         </div>
       </div>
     </section>
 
-    <section class="px-box">
-      <h2>[06] Live Ticker Sandbox &amp; Browser Self-Test Suite</h2>
+    <section class="solid-card">
+      <h2 class="sec-title">Live Ticker Sandbox &amp; Browser Self-Test Suite <span>liveRelativeTime</span></h2>
       <div class="form-row">
-        <button class="px-btn" id="sandbox-toggle-btn">PAUSE LIVE SANDBOX</button>
-        <button class="px-btn" id="run-tests-btn">RUN BROWSER TEST SUITE</button>
+        <button class="flat-btn" id="sandbox-toggle-btn">PAUSE LIVE SANDBOX</button>
+        <button class="flat-btn" id="run-tests-btn">RUN BROWSER TEST SUITE</button>
         <span id="test-summary" class="fn-cat"></span>
       </div>
       <div class="output-screen" id="sandbox-output">Starting live ticker...</div>
@@ -523,7 +936,9 @@
       if (!F) return;
 
       document.getElementById('ver-badge').textContent = F.VERSION;
-      document.getElementById('local-tz').textContent = F.getLocalTimezone();
+      var localTz = F.getLocalTimezone();
+      document.getElementById('local-tz').textContent = localTz;
+      document.getElementById('hero-tz-micro').textContent = 'LOCAL ZONE // ' + localTz.toUpperCase();
 
       var allZoneNames = F.getTimezones();
       var allCountries = F.listCountries('en');
@@ -543,10 +958,19 @@
         scanBtn.textContent = 'SCANLINES: ' + next.toUpperCase();
       });
 
-      // [01] Live World Clocks
+      // Hero Front-Frost UTC Telemetry + Countdown
+      var openedAt = F.now();
+      var nextYearTarget = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
+      F.liveClock(function (txt, cur) {
+        document.getElementById('hero-utc-clock').textContent = txt;
+        document.getElementById('hero-utc-date').textContent = F.formatUTC(cur, 'dddd, MMMM DD YYYY [UTC]Z', 'en-US').toUpperCase();
+        document.getElementById('hero-countdown').textContent = F.countdown(nextYearTarget, cur).formatted;
+      }, { timeZone: 'UTC', pattern: 'HH:mm:ss [UTC]', intervalMs: 1000 });
+
+      // Live World Clocks
       var zones = [
         { label: 'UTC (Universal)', tz: 'UTC' },
-        { label: 'Local (' + F.getLocalTimezone() + ')', tz: '' },
+        { label: 'Local (' + localTz + ')', tz: '' },
         { label: 'US // New York', tz: 'America/New_York' },
         { label: 'GB // London', tz: 'Europe/London' },
         { label: 'IN // Kolkata', tz: 'Asia/Kolkata' },
@@ -571,13 +995,7 @@
         }, { timeZone: z.tz || undefined, pattern: 'HH:mm:ss', intervalMs: 1000 });
       });
 
-      var openedAt = F.now();
-      var nextYearTarget = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
-      F.liveClock(function (_, cur) {
-        document.getElementById('live-countdown').textContent = F.countdown(nextYearTarget, cur).formatted;
-      }, { pattern: 'HH:mm:ss', intervalMs: 1000 });
-
-      // [02] Custom Format Pattern Builder
+      // Custom Format Pattern Builder
       var fmtPattern = document.getElementById('fmt-pattern');
       var fmtZone = document.getElementById('fmt-zone');
       var fmtLocale = document.getElementById('fmt-locale');
@@ -600,7 +1018,7 @@
       setInterval(updateFormatPreview, 500);
       updateFormatPreview();
 
-      // [03] Timezone Converter
+      // Timezone Converter
       var tzInput = document.getElementById('tz-input');
       var tzFrom = document.getElementById('tz-from');
       var tzTo = document.getElementById('tz-to');
@@ -630,7 +1048,7 @@
       document.getElementById('tz-convert-btn').addEventListener('click', runTzConvert);
       runTzConvert();
 
-      // [04] Live All-Timezone List & Country Code Directory
+      // Live All-Timezone List & Country Code Directory
       var countrySelect = document.getElementById('country-filter');
       allCountries.forEach(function (c) {
         var opt = document.createElement('option');
@@ -681,7 +1099,7 @@
       setInterval(renderTimezoneTable, 1000);
       renderTimezoneTable();
 
-      // [05] Searchable Function Explorer (all 124 functions)
+      // Searchable Function Explorer (all 124 functions)
       var PRESETS = [
         ['parse', 'now', []],
         ['parse', 'utcNow', []],
@@ -854,7 +1272,7 @@
         var fnName = selectedPreset[1];
         if (fnName === 'liveClock' || fnName === 'liveRelativeTime' || fnName === 'liveTimezoneList') {
           fnTimeEl.textContent = '0.01 ms';
-          fnOutEl.textContent = 'Live ticker active in Panels [01], [04], and [06]. Returns a stop() cleanup function.';
+          fnOutEl.textContent = 'Live ticker active in Hero HUD, World Clocks, Directory & Sandbox. Returns a stop() cleanup function.';
           return;
         }
         try {
@@ -894,7 +1312,7 @@
       });
       selectCurrentPreset();
 
-      // [06] Live Ticker Sandbox & Built-in Browser Test Suite
+      // Live Ticker Sandbox & Built-in Browser Test Suite
       var sandboxOut = document.getElementById('sandbox-output');
       var sandboxBtn = document.getElementById('sandbox-toggle-btn');
       var stopSandbox = null;
