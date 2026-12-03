@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-scanlines="on">
+<html lang="en" data-theme="midnight-indigo" data-scanlines="on">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,44 +46,125 @@
 
   <style>
     :root {
-      --font-display: ui-rounded, "Nunito", "Quicksand", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      --font-display: ui-rounded, "Nunito", "Quicksand", "Trebuchet MS", system-ui, sans-serif;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
-      --bg-dark: #0a0816;
-      --card-bg: #120f24;
-      --card-elev: #181430;
+
+      /* Theme 1: Midnight Indigo (Default) */
+      --bg: #0b0917;
+      --card: #131024;
+      --elev: #1b1734;
       --code-bg: #080612;
-      --border: rgba(167, 139, 250, 0.22);
-      --border-strong: rgba(167, 139, 250, 0.44);
-      --text: #f4f1ff;
+      --border: #362d63;
+      --border-strong: #6d58c4;
+      --shadow: #04030b;
+      --text: #f3f0ff;
       --text-dim: #a9a1cf;
-      --coral: #ff8e72;
-      --violet: #a78bfa;
-      --sky: #7dd3fc;
+      --accent: #ff8e72;
+      --accent-2: #a78bfa;
+      --accent-fg: #140f29;
       --ok: #4ade80;
       --err: #fb7185;
+      --hero-bg: linear-gradient(135deg, #17133b 0%, #2b1d5e 55%, #3d2148 100%);
+      --scan-alpha: 0.05;
+    }
+
+    html[data-theme="crt-green"] {
+      --bg: #060f09;
+      --card: #0a1a0f;
+      --elev: #102918;
+      --code-bg: #040a06;
+      --border: #1f5c33;
+      --border-strong: #37b862;
+      --shadow: #020503;
+      --text: #dcffe6;
+      --text-dim: #67cf88;
+      --accent: #5cff8d;
+      --accent-2: #b8ffcb;
+      --accent-fg: #041208;
+      --ok: #5cff8d;
+      --err: #ff6b6b;
+      --hero-bg: linear-gradient(135deg, #07170d 0%, #0d2b18 60%, #103820 100%);
+      --scan-alpha: 0.08;
+    }
+
+    html[data-theme="amber-1984"] {
+      --bg: #100a03;
+      --card: #1a1105;
+      --elev: #281a08;
+      --code-bg: #090602;
+      --border: #6b4509;
+      --border-strong: #d98e14;
+      --shadow: #050301;
+      --text: #ffebc2;
+      --text-dim: #cc8b24;
+      --accent: #ffb000;
+      --accent-2: #ffd97d;
+      --accent-fg: #1c1102;
+      --ok: #ffd166;
+      --err: #ff6b6b;
+      --hero-bg: linear-gradient(135deg, #1a1004 0%, #2d1b06 60%, #3d2409 100%);
+      --scan-alpha: 0.08;
+    }
+
+    html[data-theme="pixel-beige-95"] {
+      --bg: #d4d0c8;
+      --card: #ece9d8;
+      --elev: #dcd8ce;
+      --code-bg: #ffffff;
+      --border: #808080;
+      --border-strong: #111111;
+      --shadow: #6e6b64;
+      --text: #111111;
+      --text-dim: #464646;
+      --accent: #000080;
+      --accent-2: #0047ab;
+      --accent-fg: #ffffff;
+      --ok: #006b2b;
+      --err: #b00020;
+      --hero-bg: linear-gradient(135deg, #e2dfd5 0%, #d4d0c8 100%);
+      --scan-alpha: 0.03;
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
 
     body {
       margin: 0;
-      background: var(--bg-dark);
+      background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.55;
+      overflow-x: hidden;
     }
 
-    /* Sticky Solid Dark Navigation Bar */
+    /* Optional subtle CRT scanlines */
+    html[data-scanlines="on"] body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, var(--scan-alpha)) 3px,
+        rgba(0, 0, 0, var(--scan-alpha)) 4px
+      );
+      z-index: 999;
+    }
+
+    /* =========================================================================
+       TOP BAR + SQUARE RADIO THEME PICKER
+       ========================================================================= */
     .top-nav {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: #0a0816;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 20px;
+      background: var(--card);
+      border-bottom: 2px solid var(--border-strong);
+      padding: 10px 16px;
     }
     .nav-inner {
       max-width: 1200px;
@@ -92,28 +173,33 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-    .nav-brand {
+    .nav-left {
       display: flex;
       align-items: center;
       gap: 10px;
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       text-decoration: none;
-      color: #ffffff;
+      color: var(--text);
       font-family: var(--font-display);
       font-weight: 800;
       font-size: 17px;
-      letter-spacing: -0.01em;
     }
     .nav-badge {
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--coral);
-      background: rgba(255, 142, 114, 0.12);
-      border: 1px solid rgba(255, 142, 114, 0.35);
-      border-radius: 999px;
-      padding: 2px 8px;
+      font-weight: 700;
+      color: var(--accent-fg);
+      background: var(--accent);
+      padding: 2px 7px;
+      border: 1px solid var(--border-strong);
     }
+
     .nav-links {
       display: flex;
       flex-wrap: wrap;
@@ -121,336 +207,270 @@
       gap: 6px;
     }
     .nav-links a, .nav-btn {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-dim);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
       text-decoration: none;
       padding: 6px 10px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid transparent;
+      background: var(--elev);
+      border: 1px solid var(--border);
       cursor: pointer;
-      font-family: var(--font-sans);
-      transition: color 0.16s ease, background-color 0.16s ease;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
     }
     .nav-links a:hover, .nav-btn:hover {
-      color: #ffffff;
-      background: var(--card-elev);
+      border-color: var(--accent);
     }
     .bmac-pill {
       background: #ffdd00 !important;
       color: #111111 !important;
-      font-weight: 700 !important;
-      border-radius: 8px;
-      padding: 6px 12px !important;
-      text-decoration: none;
-      font-size: 12px;
+      border: 2px solid #111111 !important;
+      font-weight: 800 !important;
+    }
+
+    /* Square Radio Theme Picker */
+    .theme-bar {
+      max-width: 1200px;
+      margin: 8px auto 0;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .radio-legend {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+    .sq-radio {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      gap: 7px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--elev);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      min-height: 32px;
+      user-select: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .bmac-pill:hover { transform: translateY(-1px); opacity: 0.94; }
+    .sq-radio:hover { border-color: var(--accent); }
+    .sq-radio input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+      border: 2px solid var(--border-strong);
+      background: var(--code-bg);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sq-radio input[type="radio"]::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .sq-radio input[type="radio"]:checked {
+      border-color: var(--accent);
+    }
+    .sq-radio input[type="radio"]:checked::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .sq-radio.is-checked {
+      border-color: var(--accent);
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
 
     /* =========================================================================
-       HERO STAGE: CONTROLLED GRADIENT MESH + PIXEL STARFIELD + 10% NEON GRID
-       + 5% CRT SCANLINES + STRICTLY 4 LIQUID GLASS LAYERS (3 Z-LEVELS)
+       SOLID RETRO HERO (ZERO GLASSMORPHISM, CRISP SQUARE PANELS)
        ========================================================================= */
-    .liquid-hero {
-      position: relative;
-      overflow: hidden;
-      padding: 36px 20px 44px;
-      background:
-        radial-gradient(circle at 14% 20%, rgba(79, 70, 229, 0.92) 0%, transparent 52%),
-        radial-gradient(circle at 52% 45%, rgba(124, 58, 237, 0.88) 0%, transparent 58%),
-        radial-gradient(circle at 88% 78%, rgba(251, 113, 133, 0.92) 0%, transparent 54%),
-        linear-gradient(135deg, #16123f 0%, #4c1d95 52%, #e86f5c 100%);
+    .hero-section {
+      background: var(--hero-bg);
+      border-bottom: 2px solid var(--border-strong);
+      padding: 24px 16px 28px;
     }
-
-    .pixel-stars {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(2px 2px at 8% 18%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
-        radial-gradient(2px 2px at 19% 72%, rgba(255, 232, 179, 0.7) 50%, transparent 51%),
-        radial-gradient(3px 3px at 31% 28%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-        radial-gradient(2px 2px at 44% 84%, rgba(196, 181, 253, 0.75) 50%, transparent 51%),
-        radial-gradient(2px 2px at 58% 16%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
-        radial-gradient(3px 3px at 72% 64%, rgba(254, 215, 170, 0.8) 50%, transparent 51%),
-        radial-gradient(2px 2px at 84% 24%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-        radial-gradient(2px 2px at 93% 52%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
-        radial-gradient(2px 2px at 26% 52%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
-        radial-gradient(2px 2px at 66% 36%, rgba(255, 255, 255, 0.6) 50%, transparent 51%);
-      opacity: 0.75;
-    }
-
-    .neon-grid {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.10) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.10) 1px, transparent 1px);
-      background-size: 40px 40px;
-      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
-    }
-
-    html[data-scanlines="on"] .crt-scanlines {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.05) 3px,
-        rgba(0, 0, 0, 0.05) 4px
-      );
-      z-index: 20;
-    }
-
     .hero-wrap {
-      position: relative;
-      z-index: 5;
       max-width: 1200px;
       margin: 0 auto;
     }
-
-    .micro-label {
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      color: rgba(255, 255, 255, 0.6);
-      margin: 0;
+    .hero-frame {
+      background: var(--card);
+      border: 2px solid var(--border-strong);
+      box-shadow: 6px 6px 0 var(--shadow);
+      padding: 20px;
     }
-
-    .headline {
-      font-family: var(--font-display);
-      font-weight: 800;
-      color: #ffffff;
-      margin: 0;
-      letter-spacing: -0.015em;
-    }
-
-    /* Liquid glass: animate ONLY transform & opacity, NEVER blur */
-    .glass-panel {
-      position: relative;
-      will-change: transform;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .glass-panel::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 16px;
-      right: 16px;
-      height: 2px;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
-      opacity: 0.72;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-    }
-
-    .glass-panel::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      box-shadow: 0 22px 48px rgba(7, 4, 24, 0.42);
-      opacity: 0;
-      transition: opacity 0.28s ease;
-    }
-
-    .glass-panel:hover { transform: translateY(-4px); }
-    .glass-panel:hover::before,
-    .glass-panel:hover::after { opacity: 1; }
-
-    /* Z-Level 1: Deep Frost */
-    .glass-deep {
-      backdrop-filter: blur(32px) saturate(1.4);
-      -webkit-backdrop-filter: blur(32px) saturate(1.4);
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 18px 46px rgba(10, 6, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      padding: 26px;
-    }
-
-    .deep-header {
+    .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 14px;
-      margin-bottom: 22px;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
     }
-    .hero-title { font-size: clamp(28px, 4vw, 40px); line-height: 1.08; }
-
+    .micro-label {
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin: 0 0 4px 0;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.1;
+      margin: 0;
+      color: var(--text);
+    }
     .hero-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 18px;
       align-items: stretch;
     }
-    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
-
-    /* Z-Level 2: Mid Frost */
-    .glass-mid {
-      backdrop-filter: blur(18px) saturate(1.6);
-      -webkit-backdrop-filter: blur(18px) saturate(1.6);
-      background: rgba(255, 255, 255, 0.10);
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      padding: 20px;
+    .hero-panel {
+      background: var(--elev);
+      border: 2px solid var(--border);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
-      min-height: 295px;
+      gap: 12px;
+      min-width: 0;
     }
-
-    .character-edge-glow {
-      position: absolute;
-      bottom: 0;
-      left: 18%;
-      right: 18%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(255, 210, 178, 0.92), transparent);
-      opacity: 0.78;
-      pointer-events: none;
-    }
-
-    .pixar-stage {
-      position: relative;
-      display: flex;
-      flex-direction: column;
+    .mascot-box {
       align-items: center;
-      justify-content: center;
-      flex: 1;
-      width: 100%;
+      text-align: center;
     }
     .pixar-char {
-      width: 196px;
-      height: 196px;
-      animation: floatChar 3.8s ease-in-out infinite;
-      will-change: transform;
+      width: 168px;
+      height: 168px;
+      animation: floatChar 3.6s ease-in-out infinite;
     }
-    .glass-floor-shadow {
-      width: 122px;
-      height: 18px;
+    .floor-shadow {
+      width: 108px;
+      height: 14px;
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(16, 8, 36, 0.52) 0%, rgba(16, 8, 36, 0) 72%);
-      margin-top: -6px;
-      animation: shadowPulse 3.8s ease-in-out infinite;
-      will-change: transform, opacity;
+      background: rgba(0, 0, 0, 0.35);
+      margin: -6px auto 0;
+      animation: shadowPulse 3.6s ease-in-out infinite;
     }
-
     @keyframes floatChar {
-      0%, 100% { transform: translateY(0px) rotate(-1deg); }
-      50% { transform: translateY(-9px) rotate(1.2deg); }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
     }
     @keyframes shadowPulse {
       0%, 100% { transform: scale(1); opacity: 0.85; }
-      50% { transform: scale(0.86); opacity: 0.52; }
+      50% { transform: scale(0.86); opacity: 0.5; }
     }
 
-    /* Z-Level 3: Front Frost (2 sibling cards = 4 glass layers total) */
-    .front-stack { display: grid; gap: 16px; align-content: space-between; }
-
-    .glass-front {
-      backdrop-filter: blur(10px) saturate(1.8);
-      -webkit-backdrop-filter: blur(10px) saturate(1.8);
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 10px 28px rgba(10, 6, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
+    .hero-right {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
     }
-
     .pixel-tag {
       display: inline-block;
       align-self: flex-start;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.2em;
-      color: #fff3b0;
-      background: rgba(16, 10, 42, 0.65);
-      padding: 4px 10px;
-      border-radius: 4px;
-      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+      letter-spacing: 0.16em;
+      color: var(--accent-fg);
+      background: var(--accent);
+      padding: 4px 9px;
     }
-
-    /* Beveled outset border on ONE element ONLY */
     .retro-bevel-btn {
       align-self: flex-start;
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #16102f;
-      background: linear-gradient(180deg, #ffe29a 0%, #ff9f7f 100%);
-      border: 3px outset #fff1c9;
-      padding: 9px 18px;
-      cursor: pointer;
+      color: var(--accent-fg);
+      background: var(--accent);
+      border: 3px outset var(--accent-2);
+      padding: 9px 16px;
       text-decoration: none;
       display: inline-block;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
     }
-    .retro-bevel-btn:hover { transform: translateY(-2px); opacity: 0.96; }
+    .retro-bevel-btn:hover { opacity: 0.92; }
 
-    .front-clock-readout {
-      font-family: var(--font-display);
+    .utc-readout {
+      font-family: var(--font-mono);
       font-weight: 800;
-      font-size: clamp(24px, 3vw, 32px);
-      line-height: 1.1;
-      color: #ffffff;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.15;
+      color: var(--text);
     }
 
     /* =========================================================================
-       SOLID DARK CONTENT & INTERACTIVE DOCS (ZERO GLASS, ZERO BODY ON GLASS)
+       SOLID MAIN WORKBENCH (RESPONSIVE MOBILE-FIRST)
        ========================================================================= */
     .main-content {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 28px 20px 56px;
+      padding: 22px 16px 48px;
       display: grid;
-      gap: 24px;
+      gap: 20px;
     }
-
     .solid-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0 var(--shadow);
+      padding: 18px;
+      min-width: 0;
     }
-
     .section-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
     .section-head h2 {
       margin: 0;
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: 20px;
-      color: #ffffff;
+      font-size: 19px;
+      color: var(--text);
     }
     .section-head p {
       margin: 4px 0 0 0;
@@ -462,93 +482,92 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--coral);
+      color: var(--accent);
     }
 
-    /* Install & CDN Quick Bar */
+    /* Install bar */
     .install-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
     }
     .install-box {
       background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
     .install-box code {
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--sky);
+      color: var(--accent-2);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      min-width: 0;
     }
 
     .btn-flat {
-      font-family: var(--font-sans);
+      font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
-      background: var(--card-elev);
+      background: var(--elev);
       border: 1px solid var(--border-strong);
-      border-radius: 8px;
       padding: 6px 12px;
+      min-height: 34px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
-    .btn-flat:hover { background: #231d44; border-color: var(--violet); transform: translateY(-1px); }
+    .btn-flat:hover { border-color: var(--accent); }
     .btn-flat.primary {
-      background: linear-gradient(135deg, #6d4aff, #db617b);
-      border-color: transparent;
-      color: #ffffff;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
     }
     .btn-flat.active {
-      background: #2b2355;
-      border-color: var(--coral);
-      color: #ffffff;
+      background: var(--accent-2);
+      color: var(--accent-fg);
+      border-color: var(--accent-2);
     }
 
-    /* Recipes Section */
+    /* Recipes */
     .tab-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
     .recipe-split {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
+      gap: 14px;
       align-items: stretch;
     }
-    @media (max-width: 860px) { .recipe-split { grid-template-columns: 1fr; } }
-
     .code-panel {
       background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
     }
     pre.code-block {
       margin: 0;
       font-family: var(--font-mono);
       font-size: 12.5px;
-      line-height: 1.55;
-      color: #e4dcff;
+      line-height: 1.5;
+      color: var(--text);
       white-space: pre-wrap;
       word-break: break-word;
+      overflow-x: auto;
     }
     .code-actions {
       display: flex;
@@ -557,23 +576,23 @@
       align-items: center;
       gap: 8px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      border-top: 1px dashed var(--border);
     }
-
     .output-box {
       background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       font-family: var(--font-mono);
       font-size: 12.5px;
       color: var(--ok);
       white-space: pre-wrap;
       word-break: break-word;
-      min-height: 90px;
+      min-height: 84px;
+      min-width: 0;
+      overflow-x: auto;
     }
 
-    /* Interactive Function Explorer */
+    /* Function Explorer */
     .cat-pills {
       display: flex;
       flex-wrap: wrap;
@@ -582,31 +601,28 @@
     }
     .explorer-grid {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 16px;
+      grid-template-columns: 270px 1fr;
+      gap: 14px;
     }
-    @media (max-width: 900px) { .explorer-grid { grid-template-columns: 1fr; } }
-
     .input-ctrl, select, textarea {
       font-family: var(--font-mono);
       font-size: 12.5px;
       color: var(--text);
       background: var(--code-bg);
       border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 8px 11px;
+      padding: 8px 10px;
+      min-height: 36px;
+      width: 100%;
     }
     .input-ctrl:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--coral);
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
     }
-
     .fn-list {
-      max-height: 500px;
+      max-height: 460px;
       overflow-y: auto;
       background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 6px;
       display: grid;
       gap: 4px;
@@ -618,8 +634,8 @@
       background: transparent;
       color: var(--text-dim);
       border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 7px 10px;
+      padding: 7px 9px;
+      min-height: 34px;
       cursor: pointer;
       font-family: var(--font-mono);
       font-size: 12px;
@@ -628,39 +644,26 @@
       align-items: center;
       gap: 8px;
     }
-    .fn-item:hover { background: var(--card-elev); color: #ffffff; }
+    .fn-item:hover { background: var(--elev); color: var(--text); }
     .fn-item.active {
-      background: #241d4a;
-      border-color: var(--violet);
-      color: #ffffff;
+      background: var(--elev);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
     }
-    .fn-badge {
-      font-size: 10px;
-      color: var(--coral);
-      text-transform: uppercase;
-    }
-
-    .fn-detail {
-      display: grid;
-      gap: 12px;
-      align-content: start;
-    }
+    .fn-badge { font-size: 10px; color: var(--accent); text-transform: uppercase; }
+    .fn-detail { display: grid; gap: 12px; align-content: start; min-width: 0; }
     .sig-box {
       background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 10px 12px;
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--sky);
+      color: var(--accent-2);
       overflow-x: auto;
     }
-    .fn-desc {
-      margin: 0;
-      color: var(--text);
-      font-size: 14px;
-    }
-    textarea.args-box { width: 100%; min-height: 70px; resize: vertical; }
+    .fn-desc { margin: 0; color: var(--text); font-size: 14px; }
+    textarea.args-box { min-height: 68px; resize: vertical; }
 
     .form-row {
       display: flex;
@@ -669,61 +672,70 @@
       align-items: center;
       margin-bottom: 10px;
     }
-    .form-row .input-ctrl, .form-row select { flex: 1 1 180px; }
+    .form-row > * { flex: 1 1 180px; min-width: 0; }
+    .form-row > button { flex: 0 0 auto; width: auto; }
 
     /* World Clocks & Tools */
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
     .clocks-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
     }
     .clock-tile {
       background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      padding: 10px 12px;
+      min-width: 0;
     }
     .clock-zone { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
-    .clock-time { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: #ffffff; margin: 3px 0; }
-    .clock-date { font-family: var(--font-mono); font-size: 11px; color: var(--coral); }
+    .clock-time { font-family: var(--font-mono); font-size: 19px; font-weight: 800; color: var(--text); margin: 3px 0; }
+    .clock-date { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
 
+    /* Directory Table */
     .tz-table-wrap {
       max-height: 320px;
-      overflow-y: auto;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
-      border-radius: 10px;
       background: var(--code-bg);
     }
-    table.tz-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
+    table.tz-table {
+      width: 100%;
+      min-width: 580px;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
     .tz-table th, .tz-table td {
       text-align: left;
       padding: 8px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
     .tz-table th {
       position: sticky;
       top: 0;
-      background: var(--card-elev);
-      color: #ffffff;
+      background: var(--elev);
+      color: var(--text);
       font-size: 11px;
       text-transform: uppercase;
     }
-    .tz-table tr:hover td { background: rgba(167, 139, 250, 0.12); cursor: pointer; }
+    .tz-table tr:hover td { background: var(--elev); cursor: pointer; }
 
+    /* Self-test grid */
     .test-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .test-row {
       border: 1px solid var(--border);
-      border-radius: 8px;
       background: var(--code-bg);
       padding: 8px 10px;
       font-family: var(--font-mono);
@@ -738,50 +750,105 @@
     footer {
       text-align: center;
       color: var(--text-dim);
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
-    footer a { color: #ffffff; text-decoration: none; }
+    footer a { color: var(--text); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+
+    /* =========================================================================
+       MOBILE-FRIENDLY RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .recipe-split,
+      .explorer-grid,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .fn-list { max-height: 240px; }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav { padding: 10px 12px; position: static; }
+      .nav-links { gap: 5px; }
+      .nav-links a, .nav-btn { font-size: 11.5px; padding: 5px 8px; }
+      .theme-bar { gap: 8px; }
+      .radio-group { gap: 6px; }
+      .sq-radio { font-size: 11px; padding: 4px 8px; }
+      .hero-section { padding: 14px 12px 18px; }
+      .hero-frame { padding: 14px; box-shadow: 4px 4px 0 var(--shadow); }
+      .pixar-char { width: 136px; height: 136px; }
+      .main-content { padding: 14px 12px 36px; gap: 14px; }
+      .solid-card { padding: 14px; box-shadow: 3px 3px 0 var(--shadow); }
+      .section-head h2 { font-size: 17px; }
+      .clocks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .clock-time { font-size: 16px; }
+      .form-row > button { width: 100%; }
+    }
+
+    @media (max-width: 390px) {
+      .clocks-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- TOP NAVIGATION -->
+  <!-- TOP NAVIGATION + SQUARE RADIO THEME PICKER -->
   <header class="top-nav">
     <div class="nav-inner">
-      <a class="nav-brand" href="#">
-        <span>FastDateKit</span>
-        <span class="nav-badge" id="nav-ver">v1.0.0</span>
-      </a>
+      <div class="nav-left">
+        <a class="nav-brand" href="#">
+          <span>FastDateKit</span>
+          <span class="nav-badge" id="nav-ver">v1.0.0</span>
+        </a>
+      </div>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#quickstart">Quick Start</a>
         <a href="#explorer">124 Functions</a>
-        <a href="#tools">Format &amp; Timezones</a>
+        <a href="#tools">Format &amp; TZ</a>
         <a href="#directory">All Timezones</a>
         <a href="#tests">Self-Test</a>
-        <button class="nav-btn" id="scanline-toggle">Scanlines: On</button>
         <a href="https://github.com/heXCXms/fast-date-kit" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://www.npmjs.com/package/fast-date-kit" target="_blank" rel="noopener noreferrer">npm</a>
         <a class="bmac-pill" href="https://www.buymeacoffee.com/msuthar" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
       </nav>
     </div>
+
+    <div class="theme-bar">
+      <fieldset class="radio-group" aria-label="Theme preset">
+        <span class="radio-legend">Theme:</span>
+        <label class="sq-radio is-checked">
+          <input type="radio" name="theme" value="midnight-indigo" checked>
+          <span>Midnight Indigo</span>
+        </label>
+        <label class="sq-radio">
+          <input type="radio" name="theme" value="crt-green">
+          <span>CRT Green</span>
+        </label>
+        <label class="sq-radio">
+          <input type="radio" name="theme" value="amber-1984">
+          <span>Amber 1984</span>
+        </label>
+        <label class="sq-radio">
+          <input type="radio" name="theme" value="pixel-beige-95">
+          <span>Pixel Beige 95</span>
+        </label>
+      </fieldset>
+      <button class="nav-btn" id="scanline-toggle" type="button">Scanlines: On</button>
+    </div>
   </header>
 
-  <!-- HERO: LIQUID GLASSMORPHISM (4 GLASS LAYERS TOTAL) + RETRO PIXAR 3D CHARACTER -->
-  <section class="liquid-hero" aria-label="FastDateKit Hero Showcase">
-    <div class="pixel-stars" aria-hidden="true"></div>
-    <div class="neon-grid" aria-hidden="true"></div>
-    <div class="crt-scanlines" aria-hidden="true"></div>
-
+  <!-- SOLID RETRO HERO (NO GLASSMORPHISM) -->
+  <section class="hero-section" aria-label="FastDateKit Hero">
     <div class="hero-wrap">
-      <!-- Glass Layer 1: Deep Frost -->
-      <div class="glass-panel glass-deep">
-        <div class="deep-header">
+      <div class="hero-frame">
+        <div class="hero-top">
           <div>
             <p class="micro-label">ZERO DEPENDENCIES &middot; NATIVE INTL &middot; 11.15 KB GZIP</p>
-            <h1 class="headline hero-title">FastDateKit</h1>
+            <h1 class="hero-title">FastDateKit</h1>
           </div>
           <div>
             <p class="micro-label" id="hero-tz-micro">TIMEZONE // DETECTING</p>
@@ -789,10 +856,9 @@
         </div>
 
         <div class="hero-grid">
-          <!-- Glass Layer 2: Mid Frost (3D Pixar-Style Floating Character) -->
-          <div class="glass-panel glass-mid">
+          <div class="hero-panel mascot-box">
             <p class="micro-label" style="align-self:flex-start;">MASCOT // TICKY-01</p>
-            <div class="pixar-stage">
+            <div>
               <svg class="pixar-char" viewBox="0 0 220 220" role="img" aria-label="Retro Pixar 3D Chrono mascot">
                 <defs>
                   <radialGradient id="bodyGrad" cx="38%" cy="30%" r="70%">
@@ -811,59 +877,51 @@
                     <stop offset="75%" stop-color="#140e2e"/>
                     <stop offset="100%" stop-color="#0b071c"/>
                   </radialGradient>
-                  <linearGradient id="rimCoral" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#ff8c75" stop-opacity="0.75"/>
-                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-                  </linearGradient>
                 </defs>
                 <rect x="103" y="18" width="14" height="18" rx="6" fill="url(#bellGrad)"/>
                 <circle cx="110" cy="14" r="9" fill="url(#bellGrad)"/>
                 <ellipse cx="107" cy="11" rx="3.5" ry="2" fill="#ffffff" opacity="0.75"/>
                 <g transform="rotate(-24 54 60)">
                   <rect x="34" y="42" width="40" height="24" rx="12" fill="url(#bellGrad)"/>
-                  <ellipse cx="49" cy="48" rx="10" ry="3.5" fill="#ffffff" opacity="0.5"/>
                 </g>
                 <g transform="rotate(24 166 60)">
                   <rect x="146" y="42" width="40" height="24" rx="12" fill="url(#bellGrad)"/>
-                  <ellipse cx="161" cy="48" rx="10" ry="3.5" fill="#ffffff" opacity="0.5"/>
                 </g>
                 <rect x="44" y="48" width="132" height="126" rx="54" fill="url(#bodyGrad)"/>
-                <rect x="44" y="48" width="132" height="126" rx="54" fill="url(#rimCoral)" opacity="0.55"/>
                 <ellipse cx="90" cy="64" rx="34" ry="11" fill="#ffffff" opacity="0.45"/>
                 <rect x="62" y="76" width="96" height="66" rx="28" fill="url(#faceGrad)"/>
-                <path d="M 76 82 Q 110 74 144 82" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/>
                 <ellipse cx="89" cy="107" rx="12" ry="15" fill="#7dd3fc"/>
                 <ellipse cx="131" cy="107" rx="12" ry="15" fill="#7dd3fc"/>
                 <circle cx="89" cy="108" r="7" fill="#1e1b4b"/>
                 <circle cx="131" cy="108" r="7" fill="#1e1b4b"/>
                 <circle cx="85" cy="101" r="4" fill="#ffffff"/>
                 <circle cx="127" cy="101" r="4" fill="#ffffff"/>
-                <circle cx="93" cy="113" r="1.8" fill="#ffffff" opacity="0.85"/>
-                <circle cx="135" cy="113" r="1.8" fill="#ffffff" opacity="0.85"/>
                 <path d="M 99 124 Q 110 133 121 124" fill="none" stroke="#ffd6c4" stroke-width="3.2" stroke-linecap="round"/>
                 <ellipse cx="34" cy="126" rx="12" ry="15" fill="url(#bellGrad)"/>
                 <ellipse cx="186" cy="126" rx="12" ry="15" fill="url(#bellGrad)"/>
                 <ellipse cx="84" cy="182" rx="17" ry="10" fill="url(#bellGrad)"/>
                 <ellipse cx="136" cy="182" rx="17" ry="10" fill="url(#bellGrad)"/>
               </svg>
-              <div class="glass-floor-shadow" aria-hidden="true"></div>
+              <div class="floor-shadow" aria-hidden="true"></div>
             </div>
             <p class="micro-label" id="hero-zones-micro">418+ IANA ZONES &middot; ISO COUNTRY CODES</p>
-            <div class="character-edge-glow" aria-hidden="true"></div>
           </div>
 
-          <!-- Glass Layers 3 & 4: Front Frost -->
-          <div class="front-stack">
-            <div class="glass-panel glass-front">
+          <div class="hero-right">
+            <div class="hero-panel">
               <span class="pixel-tag">PRESS START</span>
-              <h2 class="headline" style="font-size:22px;">124 Date &amp; Zone Utilities</h2>
-              <p class="micro-label">IMMUTABLE &middot; TREE-SHAKABLE &middot; TEMPORAL READY</p>
+              <h2 style="margin:0; font-family:var(--font-display); font-weight:800; font-size:21px;">
+                124 Date, UTC &amp; Zone Utilities
+              </h2>
+              <p style="margin:0; color:var(--text-dim); font-size:13.5px;">
+                Immutable TypeScript date toolkit with custom tokens, IANA timezone &amp; country code resolution, shortcuts, business days, and live tickers.
+              </p>
               <a class="retro-bevel-btn" href="#quickstart">Try Examples &darr;</a>
             </div>
 
-            <div class="glass-panel glass-front">
+            <div class="hero-panel">
               <p class="micro-label">UTC CLOCK &middot; NEXT YEAR <span id="hero-countdown">--d --h --m --s</span></p>
-              <div class="front-clock-readout" id="hero-utc-clock">--:--:-- UTC</div>
+              <div class="utc-readout" id="hero-utc-clock">--:--:-- UTC</div>
               <p class="micro-label" id="hero-utc-date">----</p>
             </div>
           </div>
@@ -872,15 +930,15 @@
     </div>
   </section>
 
-  <!-- SOLID DARK CONTENT & INTERACTIVE DOCUMENTATION -->
+  <!-- MAIN WORKBENCH -->
   <main class="main-content">
 
-    <!-- 1. QUICK START & LIVE CODE RECIPES -->
+    <!-- 1. QUICK START & REAL-WORLD RECIPES -->
     <section class="solid-card" id="quickstart">
       <div class="section-head">
         <div>
           <h2>Quick Start &amp; Real-World Recipes</h2>
-          <p>Install via npm or drop in the CDN script. Every function is immutable, tree-shakable, and typed.</p>
+          <p>Install via npm or load the CDN bundle. Click <strong>Run Recipe</strong> to execute each example live.</p>
         </div>
         <span class="section-tag">Zero Dependencies</span>
       </div>
@@ -888,32 +946,32 @@
       <div class="install-grid">
         <div class="install-box">
           <code>npm install fast-date-kit</code>
-          <button class="btn-flat" data-copy-text="npm install fast-date-kit">Copy</button>
+          <button class="btn-flat" data-copy-text="npm install fast-date-kit" type="button">Copy</button>
         </div>
         <div class="install-box">
           <code>https://fast-date-kit-docs.web.app/cdn/fast-date-kit.min.js</code>
-          <button class="btn-flat" data-copy-text="https://fast-date-kit-docs.web.app/cdn/fast-date-kit.min.js">Copy CDN</button>
+          <button class="btn-flat" data-copy-text="https://fast-date-kit-docs.web.app/cdn/fast-date-kit.min.js" type="button">Copy CDN</button>
         </div>
         <div class="install-box">
           <code>https://fast-date-kit-docs.web.app/cdn/fast-date-kit.esm.js</code>
-          <button class="btn-flat" data-copy-text="https://fast-date-kit-docs.web.app/cdn/fast-date-kit.esm.js">Copy ESM</button>
+          <button class="btn-flat" data-copy-text="https://fast-date-kit-docs.web.app/cdn/fast-date-kit.esm.js" type="button">Copy ESM</button>
         </div>
       </div>
 
-      <div style="margin-top:20px;">
+      <div style="margin-top:18px;">
         <div class="tab-row" id="recipe-tabs"></div>
         <div class="recipe-split">
           <div class="code-panel">
             <pre class="code-block" id="recipe-code"></pre>
             <div class="code-actions">
               <span class="section-tag" id="recipe-subtitle">ESM / TypeScript</span>
-              <div style="display:flex; gap:8px;">
-                <button class="btn-flat" id="recipe-copy-btn">Copy Code</button>
-                <button class="btn-flat primary" id="recipe-run-btn">Run Recipe</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-flat" id="recipe-copy-btn" type="button">Copy Code</button>
+                <button class="btn-flat primary" id="recipe-run-btn" type="button">Run Recipe</button>
               </div>
             </div>
           </div>
-          <div>
+          <div style="min-width:0;">
             <div class="section-tag" style="margin-bottom:6px;">Live Output</div>
             <div class="output-box" id="recipe-output">Click "Run Recipe" to see live output.</div>
           </div>
@@ -921,12 +979,12 @@
       </div>
     </section>
 
-    <!-- 2. INTERACTIVE 124-FUNCTION EXPLORER WITH SIGNATURES, DESCRIPTIONS & CODE EXAMPLES -->
+    <!-- 2. INTERACTIVE 124-FUNCTION EXPLORER -->
     <section class="solid-card" id="explorer">
       <div class="section-head">
         <div>
           <h2>Interactive API Explorer (All 124 Functions)</h2>
-          <p>Pick any function to read its signature, see a copy-ready TypeScript example, edit inputs, and run it live.</p>
+          <p>Select any function to view its signature, description, live-updating TypeScript snippet, and interactive result.</p>
         </div>
         <span class="section-tag" id="explorer-count">124 functions</span>
       </div>
@@ -934,7 +992,7 @@
       <div class="cat-pills" id="cat-pills"></div>
 
       <div class="explorer-grid">
-        <div>
+        <div style="min-width:0;">
           <div class="form-row">
             <input class="input-ctrl" type="text" id="fn-search" placeholder="Search functions (e.g. diffDays, timezone, sub)..." aria-label="Search functions">
           </div>
@@ -943,7 +1001,7 @@
 
         <div class="fn-detail">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-            <strong id="fn-title" style="font-size:18px; color:#ffffff;">formatInZone</strong>
+            <strong id="fn-title" style="font-size:18px;">formatInZone</strong>
             <span class="nav-badge" id="fn-cat-badge">format</span>
           </div>
 
@@ -951,26 +1009,26 @@
           <div class="sig-box" id="fn-sig"></div>
 
           <div>
-            <div class="section-tag" style="margin-bottom:6px;">TypeScript Usage Example (updates with your inputs)</div>
+            <div class="section-tag" style="margin-bottom:6px;">TypeScript Usage Example</div>
             <div class="code-panel">
               <pre class="code-block" id="fn-ts-example"></pre>
               <div class="code-actions">
                 <span class="section-tag" id="fn-exec-time"></span>
-                <button class="btn-flat" id="copy-ts-btn">Copy TypeScript Example</button>
+                <button class="btn-flat" id="copy-ts-btn" type="button">Copy TypeScript Example</button>
               </div>
             </div>
           </div>
 
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
               <label for="fn-args" class="section-tag">Interactive Arguments (JSON Array)</label>
-              <span style="font-size:12px; color:var(--text-dim);">Press Ctrl+Enter to run</span>
+              <span style="font-size:12px; color:var(--text-dim);">Ctrl+Enter to run</span>
             </div>
             <textarea class="args-box" id="fn-args"></textarea>
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
-              <button class="btn-flat primary" id="fn-run-btn">Run Function</button>
-              <button class="btn-flat" id="fn-reset-btn">Reset Example</button>
-              <button class="btn-flat" id="copy-output-btn">Copy Output</button>
+              <button class="btn-flat primary" id="fn-run-btn" type="button">Run Function</button>
+              <button class="btn-flat" id="fn-reset-btn" type="button">Reset Example</button>
+              <button class="btn-flat" id="copy-output-btn" type="button">Copy Output</button>
             </div>
           </div>
 
@@ -982,7 +1040,7 @@
       </div>
     </section>
 
-    <!-- 3. WORLD CLOCK + CUSTOM FORMATTER + TIMEZONE CONVERTER -->
+    <!-- 3. WORLD CLOCK + FORMATTER + DST CONVERTER -->
     <section class="solid-card" id="tools">
       <div class="section-head">
         <div>
@@ -992,11 +1050,11 @@
         <span class="section-tag">Real-Time Intl</span>
       </div>
 
-      <div class="clocks-grid" id="world-clocks" style="margin-bottom:20px;"></div>
+      <div class="clocks-grid" id="world-clocks" style="margin-bottom:18px;"></div>
 
       <div class="grid-2">
-        <div>
-          <h3 style="margin:0 0 10px 0; font-size:15px; color:#ffffff;">Custom Format Pattern Builder</h3>
+        <div style="min-width:0;">
+          <h3 style="margin:0 0 10px 0; font-size:15px;">Custom Format Pattern Builder</h3>
           <div class="form-row">
             <input class="input-ctrl" type="text" id="fmt-pattern" value="dddd, MMM DD YYYY HH:mm:ss.SSS [UTC]Z" aria-label="Format pattern">
           </div>
@@ -1026,8 +1084,8 @@
           </div>
         </div>
 
-        <div>
-          <h3 style="margin:0 0 10px 0; font-size:15px; color:#ffffff;">IANA Timezone &amp; DST Converter</h3>
+        <div style="min-width:0;">
+          <h3 style="margin:0 0 10px 0; font-size:15px;">IANA Timezone &amp; DST Converter</h3>
           <div class="form-row">
             <input class="input-ctrl" type="text" id="tz-input" value="2026-07-15T14:30:00Z" aria-label="ISO date input">
           </div>
@@ -1047,25 +1105,25 @@
               <option value="Australia/Sydney">To: Australia/Sydney (AU)</option>
               <option value="UTC">To: UTC</option>
             </select>
-            <button class="btn-flat primary" id="tz-convert-btn">Convert</button>
+            <button class="btn-flat primary" id="tz-convert-btn" type="button">Convert</button>
           </div>
           <div class="output-box" id="tz-output"></div>
         </div>
       </div>
     </section>
 
-    <!-- 4. ALL TIMEZONES & COUNTRY CODES LIVE DIRECTORY -->
+    <!-- 4. ALL TIMEZONES & COUNTRY CODES DIRECTORY -->
     <section class="solid-card" id="directory">
       <div class="section-head">
         <div>
           <h2>Live All-Timezone &amp; ISO Country Code Directory</h2>
-          <p>Resolved dynamically from <code>Intl.supportedValuesOf</code>, <code>Intl.Locale</code>, and <code>Intl.DisplayNames</code> — click any row to inspect in the Explorer.</p>
+          <p>Tap any row to inspect <code>getTimezoneInfo</code> in the API Explorer.</p>
         </div>
         <span class="section-tag" id="tz-match-count">--</span>
       </div>
 
       <div class="form-row">
-        <input class="input-ctrl" type="text" id="tz-filter" placeholder="Filter by timezone (America/New_York), country code (IN, US, GB), country name, or offset (+05:30)..." aria-label="Filter all timezones">
+        <input class="input-ctrl" type="text" id="tz-filter" placeholder="Filter by timezone, country code (IN, US, GB), country name, or offset..." aria-label="Filter all timezones">
         <select id="country-filter" aria-label="Filter by country code">
           <option value="">All Countries</option>
         </select>
@@ -1093,11 +1151,11 @@
       <div class="section-head">
         <div>
           <h2>Built-In Browser Verification Suite</h2>
-          <p>Live assertions executing directly against the browser bundle loaded on this page.</p>
+          <p>Assertions running directly against the loaded browser bundle.</p>
         </div>
-        <div style="display:flex; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <span class="section-tag" id="test-summary"></span>
-          <button class="btn-flat primary" id="run-tests-btn">Re-Run Tests</button>
+          <button class="btn-flat primary" id="run-tests-btn" type="button">Re-Run Tests</button>
         </div>
       </div>
       <div class="test-grid" id="test-results"></div>
@@ -1123,8 +1181,30 @@
       document.getElementById('hero-tz-micro').textContent = 'LOCAL ZONE // ' + localTz.toUpperCase();
       document.getElementById('hero-zones-micro').textContent = allZoneNames.length + ' IANA ZONES · ' + allCountries.length + ' COUNTRIES';
 
-      // Scanline toggle
+      // Square Radio Theme Picker (with localStorage persistence)
       var htmlEl = document.documentElement;
+      var radioInputs = document.querySelectorAll('input[name="theme"]');
+      function applyTheme(theme) {
+        htmlEl.setAttribute('data-theme', theme);
+        radioInputs.forEach(function (inp) {
+          var checked = inp.value === theme;
+          inp.checked = checked;
+          if (inp.parentElement) {
+            inp.parentElement.classList.toggle('is-checked', checked);
+          }
+        });
+        try { localStorage.setItem('fdk-theme', theme); } catch (_) {}
+      }
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem('fdk-theme'); } catch (_) {}
+      if (savedTheme) applyTheme(savedTheme);
+      radioInputs.forEach(function (inp) {
+        inp.addEventListener('change', function () {
+          if (inp.checked) applyTheme(inp.value);
+        });
+      });
+
+      // Scanline toggle
       var scanBtn = document.getElementById('scanline-toggle');
       scanBtn.addEventListener('click', function () {
         var next = htmlEl.getAttribute('data-scanlines') === 'on' ? 'off' : 'on';
@@ -1143,7 +1223,7 @@
         });
       });
 
-      // Hero Front-Frost UTC Clock + Countdown
+      // Hero UTC Clock + Countdown
       var nextYearTarget = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
       F.liveClock(function (txt, cur) {
         document.getElementById('hero-utc-clock').textContent = txt;
@@ -1151,16 +1231,14 @@
         document.getElementById('hero-countdown').textContent = F.countdown(nextYearTarget, cur).formatted;
       }, { timeZone: 'UTC', pattern: 'HH:mm:ss [UTC]', intervalMs: 1000 });
 
-      // =======================================================================
       // 1. REAL-WORLD RECIPES
-      // =======================================================================
       var RECIPES = [
         {
           id: 'quickstart',
           label: 'Format & Parse',
           subtitle: "import { fromISO, format, formatInZone, relativeTime } from 'fast-date-kit';",
           code:
-            "import { fromISO, format, formatInZone, relativeTime } from 'fast-date-kit';\n\n" +
+            "import { fromISO, formatInZone, relativeTime } from 'fast-date-kit';\n\n" +
             "const meeting = fromISO('2026-07-15T14:30:00Z');\n" +
             "const ny = formatInZone(meeting, 'America/New_York', 'dddd, MMM DD YYYY hh:mm A Z');\n" +
             "const tokyo = formatInZone(meeting, 'Asia/Tokyo', 'YYYY-MM-DD HH:mm Z');\n" +
@@ -1199,12 +1277,12 @@
           label: 'Diff, Bounds & Shortcuts',
           subtitle: "import { subDays, addDays, lowerBound, sortDates, diffDays } from 'fast-date-kit';",
           code:
-            "import { subDays, addDays, lowerBound, upperBound, sortDates, diffDays } from 'fast-date-kit';\n\n" +
-            "const todayDate = new Date('2026-12-03T12:00:00Z');\n" +
-            "const weekAgo = subDays(todayDate, 7);\n" +
-            "const nextMonth = addDays(todayDate, 30);\n" +
+            "import { subDays, addDays, lowerBound, sortDates, diffDays } from 'fast-date-kit';\n\n" +
+            "const base = new Date('2026-12-03T12:00:00Z');\n" +
+            "const weekAgo = subDays(base, 7);\n" +
+            "const nextMonth = addDays(base, 30);\n" +
             "const clamped = lowerBound('2025-01-01', '2026-06-01');\n" +
-            "const sorted = sortDates([nextMonth, todayDate, weekAgo], 'asc');\n" +
+            "const sorted = sortDates([nextMonth, base, weekAgo], 'asc');\n" +
             "const gapDays = diffDays(nextMonth, weekAgo);",
           run: function () {
             var td = new Date('2026-12-03T12:00:00Z');
@@ -1253,14 +1331,14 @@
         {
           id: 'live',
           label: 'Live Clock & Countdown',
-          subtitle: "import { liveClock, liveRelativeTime, countdown } from 'fast-date-kit/format';",
+          subtitle: "import { liveClock, countdown } from 'fast-date-kit/format';",
           code:
             "import { liveClock, countdown } from 'fast-date-kit/format';\n\n" +
             "const stop = liveClock(\n" +
             "  (formatted) => console.log('Tokyo:', formatted),\n" +
             "  { timeZone: 'Asia/Tokyo', pattern: 'YYYY-MM-DD HH:mm:ss', intervalMs: 1000 }\n" +
             ");\n" +
-            "// Call stop() on unmount to clean up timers\n" +
+            "// stop();\n" +
             "const nyCountdown = countdown('2027-01-01T00:00:00Z');",
           run: function () {
             var now = F.now();
@@ -1283,6 +1361,7 @@
         recipeTabsEl.innerHTML = '';
         RECIPES.forEach(function (r) {
           var btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'btn-flat' + (r.id === activeRecipe.id ? ' active' : '');
           btn.textContent = r.label;
           btn.addEventListener('click', function () {
@@ -1309,19 +1388,7 @@
       });
       selectRecipe();
 
-      // =======================================================================
-      // 2. COMPLETE 124-FUNCTION EXPLORER WITH SIGNATURES, DESCRIPTIONS & EXAMPLES
-      // =======================================================================
-      var SIG_DEFAULTS = {
-        parse: 'Returns an immutable Date or epoch primitive from the input.',
-        format: 'Formats a DateInput using custom tokens or native Intl APIs.',
-        timezone: 'Converts or queries IANA timezones, offsets, DST, and ISO country codes.',
-        manipulate: 'Returns a fresh Date with immutable calendar/time updates applied.',
-        compare: 'Compares, sorts, or queries calendar properties without mutating inputs.',
-        range: 'Computes diffs, calendar age, business days, and interval operations.'
-      };
-
-      // [category, name, argsPreset, signature, description]
+      // 2. COMPLETE 124-FUNCTION EXPLORER
       var API = [
         ['parse', 'now', [], 'now(): Date', 'Returns a fresh Date for the current instant.'],
         ['parse', 'utcNow', [], 'utcNow(): Date', 'Returns a fresh Date representing the current UTC instant.'],
@@ -1465,7 +1532,7 @@
       ];
 
       var activeCat = 'all';
-      var selectedFn = API[16]; // formatInZone default
+      var selectedFn = API[16];
       var catPillsEl = document.getElementById('cat-pills');
       var fnListEl = document.getElementById('fn-list');
       var fnSearchEl = document.getElementById('fn-search');
@@ -1483,6 +1550,7 @@
         catPillsEl.innerHTML = '';
         CATS.forEach(function (c) {
           var btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'btn-flat' + (activeCat === c[0] ? ' active' : '');
           btn.textContent = c[1];
           btn.addEventListener('click', function () {
@@ -1505,6 +1573,7 @@
         fnListEl.innerHTML = '';
         filtered.forEach(function (item) {
           var btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'fn-item' + (item[1] === selectedFn[1] ? ' active' : '');
           btn.innerHTML = '<span>' + item[1] + '</span><span class="fn-badge">' + item[0] + '</span>';
           btn.addEventListener('click', function () {
@@ -1526,7 +1595,7 @@
         if (name === 'liveClock') {
           return (
             "import { liveClock } from 'fast-date-kit/format';\n\n" +
-            "const stop = liveClock((formatted, nowDate) => {\n" +
+            "const stop = liveClock((formatted) => {\n" +
             "  console.log('UTC:', formatted);\n" +
             "}, { timeZone: 'UTC', pattern: 'YYYY-MM-DD HH:mm:ss', intervalMs: 1000 });\n\n" +
             "// stop();"
@@ -1585,7 +1654,7 @@
           fnTsExampleEl.textContent = buildTSExample(selectedFn, []);
           fnTimeEl.textContent = 'Live (1000ms)';
           explorerStopLive = F.liveClock(function (txt) {
-            fnOutEl.textContent = '[LIVE TICK] ' + txt + '\n(Click any other function or Run to stop)';
+            fnOutEl.textContent = '[LIVE TICK] ' + txt;
           }, { timeZone: 'UTC', pattern: 'YYYY-MM-DD HH:mm:ss [UTC]', intervalMs: 1000 });
           return;
         }
@@ -1626,7 +1695,7 @@
       function selectFunction() {
         fnTitleEl.textContent = selectedFn[1];
         fnCatBadgeEl.textContent = selectedFn[0];
-        fnDescEl.textContent = selectedFn[4] || SIG_DEFAULTS[selectedFn[0]];
+        fnDescEl.textContent = selectedFn[4];
         fnSigEl.textContent = selectedFn[3];
         fnArgsEl.value = JSON.stringify(selectedFn[2]);
         renderFnList();
@@ -1651,9 +1720,7 @@
       renderCatPills();
       selectFunction();
 
-      // =======================================================================
       // 3. WORLD CLOCKS, FORMATTER, TIMEZONE CONVERTER
-      // =======================================================================
       var worldZones = [
         { label: 'UTC', tz: 'UTC' },
         { label: 'Local (' + localTz + ')', tz: '' },
@@ -1729,9 +1796,7 @@
       document.getElementById('tz-convert-btn').addEventListener('click', runTzConvert);
       runTzConvert();
 
-      // =======================================================================
       // 4. ALL TIMEZONES & COUNTRY CODES DIRECTORY
-      // =======================================================================
       var countrySelect = document.getElementById('country-filter');
       allCountries.forEach(function (c) {
         var opt = document.createElement('option');
@@ -1790,9 +1855,7 @@
       setInterval(renderTimezoneTable, 1000);
       renderTimezoneTable();
 
-      // =======================================================================
       // 5. BUILT-IN BROWSER SELF-TEST SUITE
-      // =======================================================================
       function runBrowserTests() {
         var cases = [
           ['fromISO + toISO', function () { return F.toISO(F.fromISO('2026-07-04T15:05:09.042Z')) === '2026-07-04T15:05:09.042Z'; }],
