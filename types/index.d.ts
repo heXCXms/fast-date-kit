@@ -56,6 +56,11 @@ export interface HumanizeDurationOptions {
   includeMs?: boolean;
 }
 
+export interface FormatDurationOptions extends HumanizeDurationOptions {
+  locale?: string;
+  style?: 'long' | 'short' | 'narrow' | 'digital';
+}
+
 export interface CountdownResult {
   totalMs: number;
   days: number;
@@ -193,15 +198,53 @@ export interface CalendarCell {
   isToday: boolean;
 }
 
+export interface FastDuration {
+  readonly years: number;
+  readonly months: number;
+  readonly weeks: number;
+  readonly days: number;
+  readonly hours: number;
+  readonly minutes: number;
+  readonly seconds: number;
+  readonly ms: number;
+  totalMs(): number;
+  as(unit: TimeUnit): number;
+  humanize(options?: HumanizeDurationOptions): string;
+  toISO(): string;
+  addTo(date: DateInput): Date;
+  subtractFrom(date: DateInput): Date;
+}
+
+export interface ChainInitOptions {
+  format?: string;
+  timeZone?: string;
+  locale?: string;
+  disambiguation?: DstDisambiguation;
+}
+
+/**
+ * Immutable fluent wrapper with sticky IANA timezone (`.tz()`), `.utc()`, `.locale()`,
+ * and full DST-safe arithmetic and formatting.
+ */
 export interface FastDateChain {
   readonly value: Date;
   toDate(): Date;
   valueOf(): number;
+  toJSON(): string;
+  toString(): string;
   clone(): FastDateChain;
   isValid(): boolean;
   toISO(): string;
   toUnix(): number;
   toUnixMs(): number;
+  timeZone(): string;
+  locale(): string | undefined;
+  locale(newLocale: string): FastDateChain;
+  tz(timeZone: string, keepLocalTime?: boolean): FastDateChain;
+  utc(keepLocalTime?: boolean): FastDateChain;
+  local(): FastDateChain;
+  offsetMinutes(): number;
+  offsetString(compact?: boolean): string;
   year(): number;
   month(): number;
   date(): number;
@@ -210,6 +253,7 @@ export interface FastDateChain {
   minute(): number;
   second(): number;
   millisecond(): number;
+  get(unit: TimeUnit): number;
   format(pattern?: string, locale?: string): string;
   formatUTC(pattern?: string, locale?: string): string;
   formatInZone(
@@ -222,12 +266,13 @@ export interface FastDateChain {
   formatDateTime(timeZone?: string): string;
   formatShort(locale?: string): string;
   formatLong(locale?: string): string;
-  relativeTime(baseDate?: DateInput, locale?: string): string;
-  calendarTime(refDate?: DateInput, locale?: string, timeZone?: string): string;
+  relativeTime(baseDate?: DateInput | FastDateChain, locale?: string): string;
+  calendarTime(refDate?: DateInput | FastDateChain, locale?: string, timeZone?: string): string;
   fromNow(locale?: string): string;
   toNow(locale?: string): string;
   add(amount: number, unit: TimeUnit): FastDateChain;
   sub(amount: number, unit: TimeUnit): FastDateChain;
+  subtract(amount: number, unit: TimeUnit): FastDateChain;
   addTime(duration: DurationInput): FastDateChain;
   subTime(duration: DurationInput): FastDateChain;
   addYears(amount: number): FastDateChain;
@@ -253,153 +298,232 @@ export interface FastDateChain {
   endOf(unit: TimeUnit, weekStartsOn?: 0 | 1): FastDateChain;
   startOfInZone(unit: TimeUnit, timeZone: string, weekStartsOn?: 0 | 1): FastDateChain;
   endOfInZone(unit: TimeUnit, timeZone: string, weekStartsOn?: 0 | 1): FastDateChain;
-  set(parts: DateParts): FastDateChain;
-  clamp(min: DateInput, max: DateInput): FastDateChain;
-  lowerBound(min: DateInput): FastDateChain;
-  upperBound(max: DateInput): FastDateChain;
+  set(partsOrUnit: DateParts | TimeUnit, value?: number): FastDateChain;
+  clamp(min: DateInput | FastDateChain, max: DateInput | FastDateChain): FastDateChain;
+  lowerBound(min: DateInput | FastDateChain): FastDateChain;
+  upperBound(max: DateInput | FastDateChain): FastDateChain;
   toUTC(fromTimeZone?: string, disambiguation?: DstDisambiguation): FastDateChain;
   fromUTC(timeZone?: string): FastDateChain;
   convertZone(fromTimeZone: string, toTimeZone: string, disambiguation?: DstDisambiguation): FastDateChain;
-  isBefore(other: DateInput, unit?: TimeUnit): boolean;
-  isAfter(other: DateInput, unit?: TimeUnit): boolean;
-  isSame(other: DateInput, unit?: TimeUnit): boolean;
-  isSameOrBefore(other: DateInput, unit?: TimeUnit): boolean;
-  isSameOrAfter(other: DateInput, unit?: TimeUnit): boolean;
-  isSameDay(other: DateInput): boolean;
-  isSameMonth(other: DateInput): boolean;
-  isSameYear(other: DateInput): boolean;
-  isSameInZone(other: DateInput, unit: TimeUnit, timeZone: string): boolean;
-  isBetween(start: DateInput, end: DateInput, inclusivity?: BetweenInclusivity): boolean;
+  isBefore(other: DateInput | FastDateChain, unit?: TimeUnit): boolean;
+  isAfter(other: DateInput | FastDateChain, unit?: TimeUnit): boolean;
+  isSame(other: DateInput | FastDateChain, unit?: TimeUnit): boolean;
+  isSameOrBefore(other: DateInput | FastDateChain, unit?: TimeUnit): boolean;
+  isSameOrAfter(other: DateInput | FastDateChain, unit?: TimeUnit): boolean;
+  isSameDay(other: DateInput | FastDateChain): boolean;
+  isSameWeek(other: DateInput | FastDateChain, weekStartsOn?: 0 | 1): boolean;
+  isSameMonth(other: DateInput | FastDateChain): boolean;
+  isSameQuarter(other: DateInput | FastDateChain): boolean;
+  isSameYear(other: DateInput | FastDateChain): boolean;
+  isSameInZone(other: DateInput | FastDateChain, unit: TimeUnit, timeZone: string): boolean;
+  isBetween(
+    start: DateInput | FastDateChain,
+    end: DateInput | FastDateChain,
+    inclusivity?: BetweenInclusivity
+  ): boolean;
   isDST(timeZone?: string): boolean;
   isToday(): boolean;
   isYesterday(): boolean;
   isTomorrow(): boolean;
   isWeekend(): boolean;
   isWeekday(): boolean;
+  isFirstDayOfMonth(): boolean;
+  isLastDayOfMonth(): boolean;
   isLeapYear(): boolean;
   daysInMonth(): number;
   dayOfYear(): number;
   weekOfYear(): number;
   quarterOfYear(): number;
-  diff(other: DateInput, unit?: TimeUnit, precise?: boolean): number;
-  diffDays(other: DateInput, precise?: boolean): number;
-  diffBusinessDays(other: DateInput, options?: BusinessDayOptions): number;
-  age(refDate?: DateInput): AgeResult;
+  diff(other: DateInput | FastDateChain, unit?: TimeUnit, precise?: boolean): number;
+  diffDays(other: DateInput | FastDateChain, precise?: boolean): number;
+  diffBusinessDays(other: DateInput | FastDateChain, options?: BusinessDayOptions): number;
+  age(refDate?: DateInput | FastDateChain): AgeResult;
+}
+
+export interface FastDateChainFactory {
+  (
+    input?: DateInput | FastDateChain,
+    patternOrOptions?: string | ChainInitOptions,
+    locale?: string
+  ): FastDateChain;
+  tz(wallOrInput: DateInput | FastDateChain, timeZone: string, disambiguation?: DstDisambiguation): FastDateChain;
+  utc(input?: DateInput | FastDateChain, pattern?: string): FastDateChain;
+  unix(seconds: number): FastDateChain;
+  fromFormat(input: string, pattern: string, timeZone?: string, locale?: string): FastDateChain;
 }
 
 export declare const VERSION: string;
 
+// ============================================================================
 // parse
+// ============================================================================
+/** Returns a fresh `Date` for the current instant. */
 export declare function now(): Date;
+/** Returns a fresh `Date` for the current UTC instant. */
 export declare function utcNow(): Date;
+/** Parses a `Date`, epoch ms, string, or `Temporal` object into an immutable `Date`. */
 export declare function parseDate(input: DateInput): Date;
+/** Creates a `Date` from Unix epoch seconds. */
 export declare function fromUnix(seconds: number): Date;
+/** Creates a `Date` from Unix epoch milliseconds. */
 export declare function fromUnixMs(ms: number): Date;
+/** Converts a `DateInput` to integer Unix epoch seconds. */
 export declare function toUnix(input: DateInput): number;
+/** Converts a `DateInput` to Unix epoch milliseconds. */
 export declare function toUnixMs(input: DateInput): number;
+/** Strictly parses an ISO-8601 string and rejects calendar rollover (e.g. `2026-02-30`). */
 export declare function fromISO(iso: string): Date;
+/** Formats a `DateInput` as an ISO-8601 UTC string. */
 export declare function toISO(input: DateInput): string;
+/** Strictly parses a custom formatted string (supports localized `MMM`/`MMMM` via `locale`). */
 export declare function parseFormat(
   input: string,
   pattern: string,
   timeZone?: string,
-  disambiguation?: DstDisambiguation
+  disambiguation?: DstDisambiguation,
+  locale?: string
 ): Date;
+/** Parses an ISO-8601 duration string (`'P1Y2M3DT4H5M6.5S'`). */
 export declare function parseISODuration(isoDuration: string): ParsedISODuration;
+/** Serializes duration fields into an ISO-8601 duration string (`'P2DT3H30M'`). */
 export declare function toISODuration(duration: Partial<ParsedISODuration>): string;
+/** Returns a fresh cloned `Date` without mutating the input. */
 export declare function cloneDate(input: DateInput): Date;
+/** Checks whether a value represents a valid date. */
 export declare function isValidDate(input: unknown): boolean;
+/** Returns today at `00:00:00.000` local time. */
 export declare function today(): Date;
+/** Returns tomorrow at `00:00:00.000` local time. */
 export declare function tomorrow(): Date;
+/** Returns yesterday at `00:00:00.000` local time. */
 export declare function yesterday(): Date;
 
+// ============================================================================
 // format
+// ============================================================================
+/** Formats a date in local time using tokens (`YYYY`, `MMM`, `Do`, `Q`, `W`, `Z`, `[literal]`, etc.). */
 export declare function format(date: DateInput, pattern?: string, locale?: string): string;
+/** Formats a date in UTC using custom tokens. */
 export declare function formatUTC(date: DateInput, pattern?: string, locale?: string): string;
+/** Formats a date in any IANA timezone using custom tokens or `Intl.DateTimeFormatOptions`. */
 export declare function formatInZone(
   date: DateInput,
   timeZone: string,
   patternOrIntlOpts?: string | Intl.DateTimeFormatOptions,
   locale?: string
 ): string;
+/** Formats a date using a cached native `Intl.DateTimeFormat`. */
 export declare function formatIntl(
   date: DateInput,
   options?: Intl.DateTimeFormatOptions,
   locale?: string
 ): string;
+/** Shortcut to format a date as `'YYYY-MM-DD'`. */
 export declare function formatDate(date: DateInput, timeZone?: string): string;
+/** Shortcut to format a date as `'HH:mm:ss'`. */
 export declare function formatTime(date: DateInput, timeZone?: string): string;
+/** Shortcut to format a date as `'YYYY-MM-DD HH:mm:ss'`. */
 export declare function formatDateTime(date: DateInput, timeZone?: string): string;
+/** Shortcut for localized `Intl` short date & short time. */
 export declare function formatShort(date: DateInput, locale?: string): string;
+/** Shortcut for localized `Intl` long date & medium time. */
 export declare function formatLong(date: DateInput, locale?: string): string;
+/** Formats relative time (`'3 minutes ago'`, `'tomorrow'`) via `Intl.RelativeTimeFormat`. */
 export declare function relativeTime(date: DateInput, baseDate?: DateInput, locale?: string): string;
+/** Converts milliseconds into a human-readable duration string. */
 export declare function humanizeDuration(ms: number, options?: HumanizeDurationOptions): string;
+/** Formats milliseconds or a duration object using `Intl.DurationFormat` (when supported) or `humanizeDuration`. */
+export declare function formatDuration(input: number | DurationInput, options?: FormatDurationOptions): string;
+/** Computes `{ totalMs, days, hours, minutes, seconds, isPast, formatted }` countdown breakdown. */
 export declare function countdown(targetDate: DateInput, nowDate?: DateInput): CountdownResult;
+/** Starts a live auto-updating relative-time ticker returning `stop()`. */
 export declare function liveRelativeTime(
   date: DateInput,
   onUpdate: (formatted: string, target: Date) => void,
   options?: LiveRelativeTimeOptions
 ): () => void;
+/** Starts a live formatted clock ticker (local or IANA zone) returning `stop()`. */
 export declare function liveClock(
   onTick: (formatted: string, nowDate: Date) => void,
   options?: LiveClockOptions
 ): () => void;
+/** Streams live ticking timezone rows (with country codes, offsets, DST) returning `stop()`. */
 export declare function liveTimezoneList(
   onUpdate: (zones: TimezoneInfo[], nowDate: Date) => void,
   options?: LiveTimezoneListOptions
 ): () => void;
+/** Formats a date range natively via `Intl.DateTimeFormat.prototype.formatRange`. */
 export declare function formatRange(
   start: DateInput,
   end: DateInput,
   options?: Intl.DateTimeFormatOptions,
   locale?: string
 ): string;
+/** Formats a date in calendar style (`'Today at 2:30 PM'`, `'Tomorrow at ...'`). */
 export declare function calendarTime(
   date: DateInput,
   refDate?: DateInput,
   locale?: string,
   timeZone?: string
 ): string;
+/** Shortcut returning relative time from `date` to now. */
 export declare function fromNow(date: DateInput, locale?: string): string;
+/** Shortcut returning relative time from now to `date`. */
 export declare function toNow(date: DateInput, locale?: string): string;
 
+// ============================================================================
 // timezone
+// ============================================================================
+/** Converts a wall-clock Date in `fromTimeZone` to UTC with DST gap/fold disambiguation. */
 export declare function toUTC(
   date: DateInput,
   fromTimeZone?: string,
   disambiguation?: DstDisambiguation
 ): Date;
+/** Projects a UTC instant into a Date whose local wall-clock getters match `timeZone`. */
 export declare function fromUTC(date: DateInput, timeZone?: string): Date;
+/** Converts a Date between two IANA timezones (or `'UTC'`). */
 export declare function convertZone(
   date: DateInput,
   fromTimeZone: string,
   toTimeZone: string,
   disambiguation?: DstDisambiguation
 ): Date;
+/** Parses wall-clock string/parts directly in `timeZone` with full DST gap/fold disambiguation. */
 export declare function parseInZone(
   wallClock: string | WallClockParts,
   timeZone: string,
   disambiguation?: DstDisambiguation
 ): Date;
+/** Returns UTC offset in minutes East of UTC (e.g. `330` for `'Asia/Kolkata'`). */
 export declare function getOffsetMinutes(date: DateInput, timeZone?: string): number;
+/** Returns formatted UTC offset string (`'+05:30'` or `'+0530'`). */
 export declare function getOffsetString(date: DateInput, timeZone?: string, compact?: boolean): string;
+/** Returns the runtime's local IANA timezone identifier. */
 export declare function getLocalTimezone(): string;
+/** Detects whether Daylight Saving Time is active at `date` in `timeZone`. */
 export declare function isDST(date: DateInput, timeZone?: string): boolean;
+/** Finds exact DST transition UTC timestamps & offset deltas for `year` in `timeZone`. */
 export declare function getDSTTransitions(year: number, timeZone: string): DstTransitionsResult;
+/** Adds `amount` of `unit` directly inside `timeZone`, preserving wall-clock time across DST. */
 export declare function addInZone(date: DateInput, amount: number, unit: TimeUnit, timeZone: string): Date;
+/** Subtracts `amount` of `unit` directly inside `timeZone` across DST. */
 export declare function subInZone(date: DateInput, amount: number, unit: TimeUnit, timeZone: string): Date;
+/** Snaps `date` to start of `unit` inside `timeZone` (host-timezone independent). */
 export declare function startOfInZone(
   date: DateInput,
   unit: TimeUnit,
   timeZone: string,
   weekStartsOn?: 0 | 1
 ): Date;
+/** Snaps `date` to end of `unit` inside `timeZone` (host-timezone independent). */
 export declare function endOfInZone(
   date: DateInput,
   unit: TimeUnit,
   timeZone: string,
   weekStartsOn?: 0 | 1
 ): Date;
+/** Compares whether `a` and `b` fall in the same `unit` inside `timeZone`. */
 export declare function isSameInZone(
   a: DateInput,
   b: DateInput,
@@ -408,14 +532,22 @@ export declare function isSameInZone(
 ): boolean;
 export declare function startOfDayUTC(date: DateInput): Date;
 export declare function endOfDayUTC(date: DateInput): Date;
+/** Returns all 400+ runtime IANA timezones via `Intl.supportedValuesOf`. */
 export declare function getTimezones(): string[];
+/** Returns all IANA timezones for an ISO-3166-1 alpha-2 country code (`'US'`, `'IN'`, etc.). */
 export declare function getCountryTimezones(countryCode: string): string[];
+/** Resolves `{ countryCode, countryName }` for any IANA timezone (including aliases). */
 export declare function getTimezoneCountry(timeZone: string, locale?: string): TimezoneCountry | null;
+/** Returns full live metadata (country code, offset, DST, zone names, time) for `timeZone`. */
 export declare function getTimezoneInfo(timeZone: string, date?: DateInput, locale?: string): TimezoneInfo;
+/** Lists all supported IANA timezones with live offsets, country codes, DST, and time. */
 export declare function listTimezones(date?: DateInput, locale?: string): TimezoneInfo[];
+/** Lists all ISO-3166-1 countries sorted by name with their IANA timezones. */
 export declare function listCountries(locale?: string): CountryTimezoneInfo[];
 
+// ============================================================================
 // manipulate
+// ============================================================================
 export declare function addYears(date: DateInput, amount: number): Date;
 export declare function addMonths(date: DateInput, amount: number): Date;
 export declare function addWeeks(date: DateInput, amount: number): Date;
@@ -449,7 +581,9 @@ export declare function endOfMonth(date?: DateInput): Date;
 export declare function startOfYear(date?: DateInput): Date;
 export declare function endOfYear(date?: DateInput): Date;
 
+// ============================================================================
 // compare
+// ============================================================================
 export declare function isBefore(a: DateInput, b: DateInput, unit?: TimeUnit): boolean;
 export declare function isAfter(a: DateInput, b: DateInput, unit?: TimeUnit): boolean;
 export declare function isSame(a: DateInput, b: DateInput, unit?: TimeUnit): boolean;
@@ -485,8 +619,14 @@ export declare function isThisWeek(date: DateInput): boolean;
 export declare function isThisMonth(date: DateInput): boolean;
 export declare function isThisYear(date: DateInput): boolean;
 export declare function daysInYear(input: DateInput | number): number;
+export declare function isFirstDayOfMonth(date: DateInput): boolean;
+export declare function isLastDayOfMonth(date: DateInput): boolean;
+export declare function isSameWeek(a: DateInput, b: DateInput, weekStartsOn?: 0 | 1): boolean;
+export declare function isSameQuarter(a: DateInput, b: DateInput): boolean;
 
+// ============================================================================
 // range
+// ============================================================================
 export declare function isBusinessDay(date: DateInput, options?: BusinessDayOptions): boolean;
 export declare function diffMs(a: DateInput, b: DateInput): number;
 export declare function diffIn(a: DateInput, b: DateInput, unit: TimeUnit, precise?: boolean): number;
@@ -503,7 +643,9 @@ export declare function addBusinessDays(
 ): Date;
 export declare function nextWeekday(date: DateInput, weekday: number): Date;
 export declare function eachDayOfInterval(start: DateInput, end: DateInput): Date[];
+export declare function eachWeekOfInterval(start: DateInput, end: DateInput, weekStartsOn?: 0 | 1): Date[];
 export declare function eachMonthOfInterval(start: DateInput, end: DateInput): Date[];
+export declare function eachHourOfInterval(start: DateInput, end: DateInput): Date[];
 export declare function intervalsOverlap(
   a: DateInterval,
   b: DateInterval,
@@ -516,6 +658,12 @@ export declare function getMonthGrid(
   month1To12: number,
   weekStartsOn?: 0 | 1
 ): CalendarCell[];
+export declare function getWeekdaysInMonth(
+  year: number,
+  month1To12: number,
+  options?: BusinessDayOptions
+): Date[];
+export declare function duration(input: number | DurationInput | string, unit?: TimeUnit): FastDuration;
 export declare function diffYears(a: DateInput, b: DateInput, precise?: boolean): number;
 export declare function diffMonths(a: DateInput, b: DateInput, precise?: boolean): number;
 export declare function diffWeeks(a: DateInput, b: DateInput, precise?: boolean): number;
@@ -525,9 +673,13 @@ export declare function diffMinutes(a: DateInput, b: DateInput, precise?: boolea
 export declare function diffSeconds(a: DateInput, b: DateInput, precise?: boolean): number;
 export declare function elapsedMs(start: DateInput, end?: DateInput): number;
 
+// ============================================================================
 // chain
-export declare function chain(input?: DateInput | FastDateChain): FastDateChain;
-export declare function dk(input?: DateInput | FastDateChain): FastDateChain;
+// ============================================================================
+/** Creates a Day.js-grade sticky-timezone fluent chain (`chain(date).tz('America/New_York').addDays(1).format()`). */
+export declare const chain: FastDateChainFactory;
+/** Concise alias for `chain(...)` with `.tz()`, `.utc()`, `.unix()`, `.fromFormat()` helpers. */
+export declare const dk: FastDateChainFactory;
 
 export interface FastDateKit {
   readonly VERSION: string;
@@ -559,6 +711,7 @@ export interface FastDateKit {
   formatLong: typeof formatLong;
   relativeTime: typeof relativeTime;
   humanizeDuration: typeof humanizeDuration;
+  formatDuration: typeof formatDuration;
   countdown: typeof countdown;
   liveRelativeTime: typeof liveRelativeTime;
   liveClock: typeof liveClock;
@@ -651,6 +804,10 @@ export interface FastDateKit {
   isThisMonth: typeof isThisMonth;
   isThisYear: typeof isThisYear;
   daysInYear: typeof daysInYear;
+  isFirstDayOfMonth: typeof isFirstDayOfMonth;
+  isLastDayOfMonth: typeof isLastDayOfMonth;
+  isSameWeek: typeof isSameWeek;
+  isSameQuarter: typeof isSameQuarter;
   isBusinessDay: typeof isBusinessDay;
   diffMs: typeof diffMs;
   diffIn: typeof diffIn;
@@ -659,11 +816,15 @@ export interface FastDateKit {
   addBusinessDays: typeof addBusinessDays;
   nextWeekday: typeof nextWeekday;
   eachDayOfInterval: typeof eachDayOfInterval;
+  eachWeekOfInterval: typeof eachWeekOfInterval;
   eachMonthOfInterval: typeof eachMonthOfInterval;
+  eachHourOfInterval: typeof eachHourOfInterval;
   intervalsOverlap: typeof intervalsOverlap;
   mergeIntervals: typeof mergeIntervals;
   clampInterval: typeof clampInterval;
   getMonthGrid: typeof getMonthGrid;
+  getWeekdaysInMonth: typeof getWeekdaysInMonth;
+  duration: typeof duration;
   diffYears: typeof diffYears;
   diffMonths: typeof diffMonths;
   diffWeeks: typeof diffWeeks;

@@ -370,8 +370,8 @@ export function resolveWallClockToUTC(
   const wallUtcMs = wallUtcObj.getTime();
 
   const baseOff = getZoneOffsetMs(new Date(wallUtcMs), timeZone);
-  const offEarlier = getZoneOffsetMs(new Date(wallUtcMs - baseOff - 2 * MS_HOUR), timeZone);
-  const offLater = getZoneOffsetMs(new Date(wallUtcMs - baseOff + 2 * MS_HOUR), timeZone);
+  const offEarlier = getZoneOffsetMs(new Date(wallUtcMs - baseOff - 12 * MS_HOUR), timeZone);
+  const offLater = getZoneOffsetMs(new Date(wallUtcMs - baseOff + 12 * MS_HOUR), timeZone);
 
   const candEarlier = wallUtcMs - offEarlier;
   const candLater = wallUtcMs - offLater;

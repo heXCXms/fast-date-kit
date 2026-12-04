@@ -6,7 +6,7 @@ import * as compareMod from './compare.ts';
 import * as rangeMod from './range.ts';
 import * as chainMod from './chain.ts';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 export * from './parse.ts';
 export * from './format.ts';

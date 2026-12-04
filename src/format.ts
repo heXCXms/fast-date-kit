@@ -562,3 +562,58 @@ export function fromNow(date: DateInput, locale?: string): string {
 export function toNow(date: DateInput, locale?: string): string {
   return relativeTime(new Date(), date, locale);
 }
+
+/** Formats a millisecond count or `{ hours, minutes, ... }` duration object using `Intl.DurationFormat` (when supported) or `humanizeDuration`. */
+export function formatDuration(
+  input: number | {
+    years?: number;
+    months?: number;
+    weeks?: number;
+    days?: number;
+    hours?: number;
+    minutes?: number;
+    seconds?: number;
+    ms?: number;
+    milliseconds?: number;
+  },
+  options: HumanizeDurationOptions & { locale?: string; style?: 'long' | 'short' | 'narrow' | 'digital' } = {}
+): string {
+  if (typeof input === 'number') {
+    return humanizeDuration(input, options);
+  }
+  if (!input || typeof input !== 'object') return humanizeDuration(0, options);
+
+  const intlAny = Intl as unknown as {
+    DurationFormat?: new (loc?: string, opts?: { style?: string }) => {
+      format: (dur: Record<string, number>) => string;
+    };
+  };
+  const durObj: Record<string, number> = {};
+  if (input.years) durObj.years = input.years;
+  if (input.months) durObj.months = input.months;
+  if (input.weeks) durObj.weeks = input.weeks;
+  if (input.days) durObj.days = input.days;
+  if (input.hours) durObj.hours = input.hours;
+  if (input.minutes) durObj.minutes = input.minutes;
+  if (input.seconds) durObj.seconds = input.seconds;
+  const msVal = input.ms ?? input.milliseconds ?? 0;
+  if (msVal) durObj.milliseconds = msVal;
+
+  if (typeof intlAny.DurationFormat === 'function') {
+    try {
+      const style = options.style ?? (options.short ? 'short' : 'long');
+      return new intlAny.DurationFormat(options.locale || 'en-US', { style }).format(durObj);
+    } catch {
+      // Fallback below
+    }
+  }
+
+  const totalMs =
+    (input.days || 0) * MS_DAY +
+    (input.weeks || 0) * MS_DAY * 7 +
+    (input.hours || 0) * MS_HOUR +
+    (input.minutes || 0) * MS_MINUTE +
+    (input.seconds || 0) * MS_SECOND +
+    msVal;
+  return humanizeDuration(totalMs, options);
+}

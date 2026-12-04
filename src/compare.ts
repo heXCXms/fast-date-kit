@@ -270,3 +270,35 @@ export function isThisYear(date: DateInput): boolean {
 export function daysInYear(input: DateInput | number): number {
   return isLeapYear(input) ? 366 : 365;
 }
+
+/** Returns true if `date` falls on the 1st day of its calendar month. */
+export function isFirstDayOfMonth(date: DateInput): boolean {
+  const d = toDate(date);
+  return isValidRawDate(d) && d.getDate() === 1;
+}
+
+/** Returns true if `date` falls on the last day of its calendar month. */
+export function isLastDayOfMonth(date: DateInput): boolean {
+  const d = toDate(date);
+  return isValidRawDate(d) && d.getDate() === daysInMonthNumber(d.getFullYear(), d.getMonth() + 1);
+}
+
+/** Returns true if `a` and `b` fall within the same local calendar week. */
+export function isSameWeek(a: DateInput, b: DateInput, weekStartsOn: 0 | 1 = 0): boolean {
+  const da = toDate(a);
+  const db = toDate(b);
+  if (!isValidRawDate(da) || !isValidRawDate(db)) return false;
+  return startOf(da, 'week', weekStartsOn).getTime() === startOf(db, 'week', weekStartsOn).getTime();
+}
+
+/** Returns true if `a` and `b` fall within the same calendar quarter and year. */
+export function isSameQuarter(a: DateInput, b: DateInput): boolean {
+  const da = toDate(a);
+  const db = toDate(b);
+  return (
+    isValidRawDate(da) &&
+    isValidRawDate(db) &&
+    da.getFullYear() === db.getFullYear() &&
+    Math.floor(da.getMonth() / 3) === Math.floor(db.getMonth() / 3)
+  );
+}

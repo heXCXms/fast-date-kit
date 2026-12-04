@@ -288,8 +288,8 @@ const wallUtcObj=new Date(Date.UTC(year,month1To12-1,day,hour,minute,second,ms))
 if(year>=0&&year<100)wallUtcObj.setUTCFullYear(year);
 const wallUtcMs=wallUtcObj.getTime();
 const baseOff=getZoneOffsetMs(new Date(wallUtcMs),timeZone);
-const offEarlier=getZoneOffsetMs(new Date(wallUtcMs-baseOff-2*MS_HOUR),timeZone);
-const offLater=getZoneOffsetMs(new Date(wallUtcMs-baseOff+2*MS_HOUR),timeZone);
+const offEarlier=getZoneOffsetMs(new Date(wallUtcMs-baseOff-12*MS_HOUR),timeZone);
+const offLater=getZoneOffsetMs(new Date(wallUtcMs-baseOff+12*MS_HOUR),timeZone);
 const candEarlier=wallUtcMs-offEarlier;
 const candLater=wallUtcMs-offLater;
 const matchesWall=(utcMs)=>{
@@ -327,21 +327,27 @@ const _ISO_DUR_RE=
 /^([+-])?P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:[.,]\d+)?)S)?)?$/i;
 const _PARSE_FMT_TOKEN_RE=
 /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|SSS|A|a|ZZ|Z/g;
-let _enMonthLong=null;
-let _enMonthShort=null;
-function _getEnMonths(){
-if(!_enMonthLong||!_enMonthShort){
-_enMonthLong=[];
-_enMonthShort=[];
-const lFmt=getDtf('en-US',{month:'long',timeZone:'UTC'});
-const sFmt=getDtf('en-US',{month:'short',timeZone:'UTC'});
+const _localeMonthCache=new Map();
+function _getLocaleMonths(locale='en-US'){
+let entry=_localeMonthCache.get(locale);
+if(!entry){
+const long=[];
+const short=[];
+const lFmt=getDtf(locale,{month:'long',timeZone:'UTC'});
+const sFmt=getDtf(locale,{month:'short',timeZone:'UTC'});
 for(let m=0;m<12;m++){
 const ref=new Date(Date.UTC(2026,m,15));
-_enMonthLong.push(lFmt.format(ref).toLowerCase());
-_enMonthShort.push(sFmt.format(ref).toLowerCase());
+long.push(lFmt.format(ref).toLowerCase());
+short.push(sFmt.format(ref).toLowerCase());
 }
+entry={long,short};
+if(_localeMonthCache.size>=64){
+const first=_localeMonthCache.keys().next().value;
+if(first!==undefined)_localeMonthCache.delete(first);
 }
-return{long:_enMonthLong,short:_enMonthShort};
+_localeMonthCache.set(locale,entry);
+}
+return entry;
 }
 function _escapeRegex(str){
 return str.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -423,7 +429,8 @@ function parseFormat(
 input,
 pattern,
 timeZone,
-disambiguation='compatible'
+disambiguation='compatible',
+locale='en-US'
 ){
 if(typeof input!=='string'||typeof pattern!=='string'||!input.trim()||!pattern){
 return new Date(NaN);
@@ -445,8 +452,10 @@ tokens.push(tok);
 switch(tok){
 case'YYYY':regexStr+='(\\d{4})';break;
 case'YY':regexStr+='(\\d{2})';break;
-case'MMMM':regexStr+='([A-Za-z]+)';break;
-case'MMM':regexStr+='([A-Za-z]{3})';break;
+case'MMMM':
+case'MMM':
+regexStr+='([^\\s,\\/\\-]+)';
+break;
 case'MM':
 case'DD':
 case'HH':
@@ -502,13 +511,13 @@ year=y2>=70?1900+y2:2000+y2;
 break;
 }
 case'MMMM':{
-const idx=_getEnMonths().long.indexOf(val.toLowerCase());
+const idx=_getLocaleMonths(locale).long.indexOf(val.toLowerCase());
 if(idx<0)return new Date(NaN);
 month=idx+1;
 break;
 }
 case'MMM':{
-const idx=_getEnMonths().short.indexOf(val.toLowerCase());
+const idx=_getLocaleMonths(locale).short.indexOf(val.toLowerCase());
 if(idx<0)return new Date(NaN);
 month=idx+1;
 break;
@@ -1589,6 +1598,43 @@ return relativeTime(date,new Date(),locale);
 function toNow(date,locale){
 return relativeTime(new Date(),date,locale);
 }
+function formatDuration(
+input
+,
+options={}
+){
+if(typeof input==='number'){
+return humanizeDuration(input,options);
+}
+if(!input||typeof input!=='object')return humanizeDuration(0,options);
+const intlAny=Intl
+;
+const durObj={};
+if(input.years)durObj.years=input.years;
+if(input.months)durObj.months=input.months;
+if(input.weeks)durObj.weeks=input.weeks;
+if(input.days)durObj.days=input.days;
+if(input.hours)durObj.hours=input.hours;
+if(input.minutes)durObj.minutes=input.minutes;
+if(input.seconds)durObj.seconds=input.seconds;
+const msVal=input.ms??input.milliseconds??0;
+if(msVal)durObj.milliseconds=msVal;
+if(typeof intlAny.DurationFormat==='function'){
+try{
+const style=options.style??(options.short?'short':'long');
+return new intlAny.DurationFormat(options.locale||'en-US',{style}).format(durObj);
+}catch{
+}
+}
+const totalMs=
+(input.days||0)*MS_DAY+
+(input.weeks||0)*MS_DAY*7+
+(input.hours||0)*MS_HOUR+
+(input.minutes||0)*MS_MINUTE+
+(input.seconds||0)*MS_SECOND+
+msVal;
+return humanizeDuration(totalMs,options);
+}
 function _addMonthsClamped(date,totalMonths){
 const targetMonthIndex=date.getMonth()+totalMonths;
 const year=date.getFullYear()+Math.floor(targetMonthIndex/12);
@@ -2026,6 +2072,30 @@ return isSameYear(date,new Date());
 function daysInYear(input){
 return isLeapYear(input)?366:365;
 }
+function isFirstDayOfMonth(date){
+const d=toDate(date);
+return isValidRawDate(d)&&d.getDate()===1;
+}
+function isLastDayOfMonth(date){
+const d=toDate(date);
+return isValidRawDate(d)&&d.getDate()===daysInMonthNumber(d.getFullYear(),d.getMonth()+1);
+}
+function isSameWeek(a,b,weekStartsOn=0){
+const da=toDate(a);
+const db=toDate(b);
+if(!isValidRawDate(da)||!isValidRawDate(db))return false;
+return startOf(da,'week',weekStartsOn).getTime()===startOf(db,'week',weekStartsOn).getTime();
+}
+function isSameQuarter(a,b){
+const da=toDate(a);
+const db=toDate(b);
+return(
+isValidRawDate(da)&&
+isValidRawDate(db)&&
+da.getFullYear()===db.getFullYear()&&
+Math.floor(da.getMonth()/3)===Math.floor(db.getMonth()/3)
+);
+}
 function _calendarMonthDiff(a,b){
 const months=(a.getFullYear()-b.getFullYear())*12+(a.getMonth()-b.getMonth());
 const anchor=addMonths(b,months);
@@ -2341,7 +2411,140 @@ return diffIn(a,b,'second',precise);
 function elapsedMs(start,end=new Date()){
 return Math.max(0,diffMs(end,start));
 }
-function _addByUnit(d,amount,unit){
+function eachWeekOfInterval(
+start,
+end,
+weekStartsOn=0
+){
+const s=startOf(assertValidDate(start,'start'),'week',weekStartsOn);
+const e=startOf(assertValidDate(end,'end'),'week',weekStartsOn);
+if(s.getTime()>e.getTime()){
+throw new RangeError('Invalid interval: start must not be after end');
+}
+const out=[];
+let cursor=s;
+while(cursor.getTime()<=e.getTime()){
+out.push(cursor);
+cursor=addDays(cursor,7);
+}
+return out;
+}
+function eachHourOfInterval(start,end){
+const s=startOf(assertValidDate(start,'start'),'hour');
+const e=startOf(assertValidDate(end,'end'),'hour');
+if(s.getTime()>e.getTime()){
+throw new RangeError('Invalid interval: start must not be after end');
+}
+const out=[];
+let t=s.getTime();
+const endMs=e.getTime();
+while(t<=endMs){
+out.push(new Date(t));
+t+=MS_HOUR;
+}
+return out;
+}
+function getWeekdaysInMonth(
+year,
+month1To12,
+options
+){
+const y=Math.trunc(year);
+const m=Math.trunc(month1To12);
+if(m<1||m>12)throw new RangeError(`Invalid month (1-12): ${month1To12}`);
+const total=daysInMonthNumber(y,m);
+const out=[];
+for(let day=1;day<=total;day++){
+const candidate=buildLocalDate(y,m-1,day);
+if(isBusinessDay(candidate,options))out.push(candidate);
+}
+return out;
+}
+function duration(
+input,
+unit='ms'
+){
+let parts={};
+if(typeof input==='string'){
+const parsed=parseISODuration(input);
+const sign=parsed.negative?-1:1;
+parts={
+years:sign*parsed.years,
+months:sign*parsed.months,
+weeks:sign*parsed.weeks,
+days:sign*parsed.days,
+hours:sign*parsed.hours,
+minutes:sign*parsed.minutes,
+seconds:sign*parsed.seconds,
+ms:sign*parsed.ms,
+};
+}else if(typeof input==='number'){
+const canonical=normalizeUnit(unit);
+switch(canonical){
+case'year':parts={years:input};break;
+case'quarter':parts={months:input*3};break;
+case'month':parts={months:input};break;
+case'week':
+case'isoWeek':parts={weeks:input};break;
+case'day':parts={days:input};break;
+case'hour':parts={hours:input};break;
+case'minute':parts={minutes:input};break;
+case'second':parts={seconds:input};break;
+case'ms':parts={ms:input};break;
+}
+}else if(input&&typeof input==='object'){
+parts={...input};
+}
+const years=parts.years??0;
+const months=parts.months??0;
+const weeks=parts.weeks??0;
+const days=parts.days??0;
+const hours=parts.hours??0;
+const minutes=parts.minutes??0;
+const seconds=parts.seconds??0;
+const ms=parts.ms??parts.milliseconds??0;
+const totalMilliseconds=
+years*365.2425*MS_DAY+
+months*30.436875*MS_DAY+
+weeks*MS_WEEK+
+days*MS_DAY+
+hours*MS_HOUR+
+minutes*MS_MINUTE+
+seconds*MS_SECOND+
+ms;
+const asUnit=(target)=>{
+switch(normalizeUnit(target)){
+case'ms':return totalMilliseconds;
+case'second':return totalMilliseconds/MS_SECOND;
+case'minute':return totalMilliseconds/MS_MINUTE;
+case'hour':return totalMilliseconds/MS_HOUR;
+case'day':return totalMilliseconds/MS_DAY;
+case'week':
+case'isoWeek':return totalMilliseconds/MS_WEEK;
+case'month':return totalMilliseconds/(30.436875*MS_DAY);
+case'quarter':return totalMilliseconds/(3*30.436875*MS_DAY);
+case'year':return totalMilliseconds/(365.2425*MS_DAY);
+}
+};
+return{
+years,
+months,
+weeks,
+days,
+hours,
+minutes,
+seconds,
+ms,
+totalMs:()=>totalMilliseconds,
+as:asUnit,
+humanize:(opts)=>humanizeDuration(totalMilliseconds,opts),
+toISO:()=>toISODuration({years,months,weeks,days,hours,minutes,seconds,ms}),
+addTo:(date)=>addTime(date,parts),
+subtractFrom:(date)=>subTime(date,parts),
+};
+}
+function _addByUnit(d,amount,unit,tz){
+if(tz)return addInZone(d,amount,unit,tz);
 switch(normalizeUnit(unit)){
 case'year':return addYears(d,amount);
 case'quarter':return addMonths(d,amount*3);
@@ -2361,89 +2564,233 @@ return val.value;
 }
 return val;
 }
-function chain(input=new Date()){
-const d=toDate(_unwrapInput(input));
+function _getChainWallParts(d,tz)
+{
+if(!tz){
 return{
+year:d.getFullYear(),
+month:d.getMonth()+1,
+day:d.getDate(),
+weekday:d.getDay(),
+hour:d.getHours(),
+minute:d.getMinutes(),
+second:d.getSeconds(),
+ms:d.getMilliseconds(),
+};
+}
+if(isUtcZoneName(tz)){
+return{
+year:d.getUTCFullYear(),
+month:d.getUTCMonth()+1,
+day:d.getUTCDate(),
+weekday:d.getUTCDay(),
+hour:d.getUTCHours(),
+minute:d.getUTCMinutes(),
+second:d.getUTCSeconds(),
+ms:d.getUTCMilliseconds(),
+};
+}
+const zp=getZoneParts(d,tz);
+return{...zp,ms:d.getMilliseconds()};
+}
+function _makeChain(dateObj,tz,loc){
+const d=new Date(dateObj.getTime());
+const compareAtUnit=(other,unit)=>{
+const o=toDate(_unwrapInput(other));
+if(!unit)return[d.getTime(),o.getTime()];
+if(tz){
+return[startOfInZone(d,unit,tz).getTime(),startOfInZone(o,unit,tz).getTime()];
+}
+return[startOf(d,unit).getTime(),startOf(o,unit).getTime()];
+};
+const applyParts=(partsOrUnit,value)=>{
+let parts;
+if(typeof partsOrUnit==='string'){
+const canonical=normalizeUnit(partsOrUnit);
+const val=value??0;
+parts={};
+if(canonical==='year')parts.year=val;
+else if(canonical==='month')parts.month=val;
+else if(canonical==='day')parts.day=val;
+else if(canonical==='hour')parts.hour=val;
+else if(canonical==='minute')parts.minute=val;
+else if(canonical==='second')parts.second=val;
+else if(canonical==='ms')parts.ms=val;
+}else{
+parts=partsOrUnit;
+}
+if(!tz)return setParts(d,parts);
+const cur=_getChainWallParts(d,tz);
+return resolveWallClockToUTC(
+parts.year??cur.year,
+parts.month??cur.month,
+parts.day??cur.day,
+parts.hour??cur.hour,
+parts.minute??cur.minute,
+parts.second??cur.second,
+parts.ms??parts.millisecond??cur.ms,
+tz,
+'compatible'
+);
+};
+const fmtInCurrent=(pattern,overrideLoc)=>{
+const effectiveLoc=overrideLoc??loc;
+if(!tz)return format(d,pattern,effectiveLoc);
+if(isUtcZoneName(tz))return formatUTC(d,pattern,effectiveLoc);
+return formatInZone(d,tz,pattern||'YYYY-MM-DD HH:mm:ss Z',effectiveLoc);
+};
+const api={
 get value(){
 return new Date(d.getTime());
 },
 toDate:()=>new Date(d.getTime()),
 valueOf:()=>d.getTime(),
-clone:()=>chain(d),
+toJSON:()=>toISO(d),
+toString:()=>(tz?fmtInCurrent():d.toString()),
+clone:()=>_makeChain(d,tz,loc),
 isValid:()=>isValidRawDate(d),
 toISO:()=>toISO(d),
 toUnix:()=>toUnix(d),
 toUnixMs:()=>toUnixMs(d),
-year:()=>d.getFullYear(),
-month:()=>d.getMonth()+1,
-date:()=>d.getDate(),
-day:()=>d.getDay(),
-hour:()=>d.getHours(),
-minute:()=>d.getMinutes(),
-second:()=>d.getSeconds(),
-millisecond:()=>d.getMilliseconds(),
-format:(pattern,locale)=>format(d,pattern,locale),
-formatUTC:(pattern,locale)=>formatUTC(d,pattern,locale),
-formatInZone:(tz,opts,locale)=>formatInZone(d,tz,opts,locale),
-formatDate:(tz)=>formatDate(d,tz),
-formatTime:(tz)=>formatTime(d,tz),
-formatDateTime:(tz)=>formatDateTime(d,tz),
-formatShort:(locale)=>formatShort(d,locale),
-formatLong:(locale)=>formatLong(d,locale),
-relativeTime:(base,locale)=>relativeTime(d,base?_unwrapInput(base):new Date(),locale),
-calendarTime:(ref,locale,tz)=>calendarTime(d,ref?_unwrapInput(ref):new Date(),locale,tz),
-fromNow:(locale)=>fromNow(d,locale),
-toNow:(locale)=>toNow(d,locale),
-add:(amount,unit)=>chain(_addByUnit(d,amount,unit)),
-sub:(amount,unit)=>chain(_addByUnit(d,-amount,unit)),
-addTime:(dur)=>chain(addTime(d,dur)),
-subTime:(dur)=>chain(subTime(d,dur)),
-addYears:(n)=>chain(addYears(d,n)),
-addMonths:(n)=>chain(addMonths(d,n)),
-addWeeks:(n)=>chain(addWeeks(d,n)),
-addDays:(n)=>chain(addDays(d,n)),
-addHours:(n)=>chain(addHours(d,n)),
-addMinutes:(n)=>chain(addMinutes(d,n)),
-addSeconds:(n)=>chain(addSeconds(d,n)),
-addMs:(n)=>chain(addMs(d,n)),
-subYears:(n)=>chain(subYears(d,n)),
-subMonths:(n)=>chain(subMonths(d,n)),
-subWeeks:(n)=>chain(subWeeks(d,n)),
-subDays:(n)=>chain(subDays(d,n)),
-subHours:(n)=>chain(subHours(d,n)),
-subMinutes:(n)=>chain(subMinutes(d,n)),
-subSeconds:(n)=>chain(subSeconds(d,n)),
-subMs:(n)=>chain(subMs(d,n)),
-addInZone:(n,unit,tz)=>chain(addInZone(d,n,unit,tz)),
-subInZone:(n,unit,tz)=>chain(subInZone(d,n,unit,tz)),
-addBusinessDays:(n,opts)=>chain(addBusinessDays(d,n,opts)),
-startOf:(unit,weekStartsOn)=>chain(startOf(d,unit,weekStartsOn)),
-endOf:(unit,weekStartsOn)=>chain(endOf(d,unit,weekStartsOn)),
-startOfInZone:(unit,tz,weekStartsOn)=>chain(startOfInZone(d,unit,tz,weekStartsOn)),
-endOfInZone:(unit,tz,weekStartsOn)=>chain(endOfInZone(d,unit,tz,weekStartsOn)),
-set:(parts)=>chain(setParts(d,parts)),
-clamp:(min,max)=>chain(clampDate(d,_unwrapInput(min),_unwrapInput(max))),
-lowerBound:(min)=>chain(lowerBound(d,_unwrapInput(min))),
-upperBound:(max)=>chain(upperBound(d,_unwrapInput(max))),
-toUTC:(tz,disambig)=>chain(toUTC(d,tz,disambig)),
-fromUTC:(tz)=>chain(fromUTC(d,tz)),
-convertZone:(fromTz,toTz,disambig)=>chain(convertZone(d,fromTz,toTz,disambig)),
-isBefore:(other,unit)=>isBefore(d,_unwrapInput(other),unit),
-isAfter:(other,unit)=>isAfter(d,_unwrapInput(other),unit),
-isSame:(other,unit)=>isSame(d,_unwrapInput(other),unit),
-isSameOrBefore:(other,unit)=>isSameOrBefore(d,_unwrapInput(other),unit),
-isSameOrAfter:(other,unit)=>isSameOrAfter(d,_unwrapInput(other),unit),
-isSameDay:(other)=>isSameDay(d,_unwrapInput(other)),
-isSameMonth:(other)=>isSameMonth(d,_unwrapInput(other)),
-isSameYear:(other)=>isSameYear(d,_unwrapInput(other)),
-isSameInZone:(other,unit,tz)=>isSameInZone(d,_unwrapInput(other),unit,tz),
+timeZone:()=>tz||getLocalTimezone(),
+locale:((newLocale)=>{
+if(newLocale===undefined)return loc;
+return _makeChain(d,tz,newLocale);
+}),
+tz:(timeZone,keepLocalTime=false)=>{
+if(!keepLocalTime)return _makeChain(d,timeZone,loc);
+const cur=_getChainWallParts(d,tz);
+const nextDate=resolveWallClockToUTC(
+cur.year,
+cur.month,
+cur.day,
+cur.hour,
+cur.minute,
+cur.second,
+cur.ms,
+timeZone,
+'compatible'
+);
+return _makeChain(nextDate,timeZone,loc);
+},
+utc:(keepLocalTime=false)=>api.tz('UTC',keepLocalTime),
+local:()=>_makeChain(d,undefined,loc),
+offsetMinutes:()=>getOffsetMinutes(d,tz),
+offsetString:(compact)=>getOffsetString(d,tz,compact),
+year:()=>_getChainWallParts(d,tz).year,
+month:()=>_getChainWallParts(d,tz).month,
+date:()=>_getChainWallParts(d,tz).day,
+day:()=>_getChainWallParts(d,tz).weekday,
+hour:()=>_getChainWallParts(d,tz).hour,
+minute:()=>_getChainWallParts(d,tz).minute,
+second:()=>_getChainWallParts(d,tz).second,
+millisecond:()=>_getChainWallParts(d,tz).ms,
+get:(unit)=>{
+const p=_getChainWallParts(d,tz);
+switch(normalizeUnit(unit)){
+case'year':return p.year;
+case'quarter':return Math.floor((p.month-1)/3)+1;
+case'month':return p.month;
+case'day':return p.day;
+case'hour':return p.hour;
+case'minute':return p.minute;
+case'second':return p.second;
+case'ms':return p.ms;
+case'week':
+case'isoWeek':return weekOfYear(d);
+}
+},
+format:fmtInCurrent,
+formatUTC:(pattern,overrideLoc)=>formatUTC(d,pattern,overrideLoc??loc),
+formatInZone:(zone,opts,overrideLoc)=>formatInZone(d,zone,opts,overrideLoc??loc),
+formatDate:(zone)=>formatDate(d,zone??tz),
+formatTime:(zone)=>formatTime(d,zone??tz),
+formatDateTime:(zone)=>formatDateTime(d,zone??tz),
+formatShort:(overrideLoc)=>formatShort(d,overrideLoc??loc),
+formatLong:(overrideLoc)=>formatLong(d,overrideLoc??loc),
+relativeTime:(base,overrideLoc)=>
+relativeTime(d,base?_unwrapInput(base):new Date(),overrideLoc??loc),
+calendarTime:(ref,overrideLoc,zone)=>
+calendarTime(d,ref?_unwrapInput(ref):new Date(),overrideLoc??loc,zone??tz),
+fromNow:(overrideLoc)=>fromNow(d,overrideLoc??loc),
+toNow:(overrideLoc)=>toNow(d,overrideLoc??loc),
+add:(amount,unit)=>_makeChain(_addByUnit(d,amount,unit,tz),tz,loc),
+sub:(amount,unit)=>_makeChain(_addByUnit(d,-amount,unit,tz),tz,loc),
+subtract:(amount,unit)=>_makeChain(_addByUnit(d,-amount,unit,tz),tz,loc),
+addTime:(dur)=>_makeChain(addTime(d,dur),tz,loc),
+subTime:(dur)=>_makeChain(subTime(d,dur),tz,loc),
+addYears:(n)=>_makeChain(_addByUnit(d,n,'year',tz),tz,loc),
+addMonths:(n)=>_makeChain(_addByUnit(d,n,'month',tz),tz,loc),
+addWeeks:(n)=>_makeChain(_addByUnit(d,n,'week',tz),tz,loc),
+addDays:(n)=>_makeChain(_addByUnit(d,n,'day',tz),tz,loc),
+addHours:(n)=>_makeChain(_addByUnit(d,n,'hour',tz),tz,loc),
+addMinutes:(n)=>_makeChain(_addByUnit(d,n,'minute',tz),tz,loc),
+addSeconds:(n)=>_makeChain(_addByUnit(d,n,'second',tz),tz,loc),
+addMs:(n)=>_makeChain(_addByUnit(d,n,'ms',tz),tz,loc),
+subYears:(n)=>_makeChain(_addByUnit(d,-n,'year',tz),tz,loc),
+subMonths:(n)=>_makeChain(_addByUnit(d,-n,'month',tz),tz,loc),
+subWeeks:(n)=>_makeChain(_addByUnit(d,-n,'week',tz),tz,loc),
+subDays:(n)=>_makeChain(_addByUnit(d,-n,'day',tz),tz,loc),
+subHours:(n)=>_makeChain(_addByUnit(d,-n,'hour',tz),tz,loc),
+subMinutes:(n)=>_makeChain(_addByUnit(d,-n,'minute',tz),tz,loc),
+subSeconds:(n)=>_makeChain(_addByUnit(d,-n,'second',tz),tz,loc),
+subMs:(n)=>_makeChain(_addByUnit(d,-n,'ms',tz),tz,loc),
+addInZone:(n,unit,zone)=>_makeChain(addInZone(d,n,unit,zone),tz,loc),
+subInZone:(n,unit,zone)=>_makeChain(subInZone(d,n,unit,zone),tz,loc),
+addBusinessDays:(n,opts)=>_makeChain(addBusinessDays(d,n,opts),tz,loc),
+startOf:(unit,weekStartsOn)=>
+_makeChain(tz?startOfInZone(d,unit,tz,weekStartsOn):startOf(d,unit,weekStartsOn),tz,loc),
+endOf:(unit,weekStartsOn)=>
+_makeChain(tz?endOfInZone(d,unit,tz,weekStartsOn):endOf(d,unit,weekStartsOn),tz,loc),
+startOfInZone:(unit,zone,weekStartsOn)=>
+_makeChain(startOfInZone(d,unit,zone,weekStartsOn),tz,loc),
+endOfInZone:(unit,zone,weekStartsOn)=>
+_makeChain(endOfInZone(d,unit,zone,weekStartsOn),tz,loc),
+set:(partsOrUnit,value)=>_makeChain(applyParts(partsOrUnit,value),tz,loc),
+clamp:(min,max)=>_makeChain(clampDate(d,_unwrapInput(min),_unwrapInput(max)),tz,loc),
+lowerBound:(min)=>_makeChain(lowerBound(d,_unwrapInput(min)),tz,loc),
+upperBound:(max)=>_makeChain(upperBound(d,_unwrapInput(max)),tz,loc),
+toUTC:(zone,disambig)=>_makeChain(toUTC(d,zone??tz,disambig),'UTC',loc),
+fromUTC:(zone)=>_makeChain(fromUTC(d,zone),undefined,loc),
+convertZone:(fromTz,toTz,disambig)=>_makeChain(convertZone(d,fromTz,toTz,disambig),undefined,loc),
+isBefore:(other,unit)=>{
+const[ta,tb]=compareAtUnit(other,unit);
+return ta<tb;
+},
+isAfter:(other,unit)=>{
+const[ta,tb]=compareAtUnit(other,unit);
+return ta>tb;
+},
+isSame:(other,unit)=>{
+const[ta,tb]=compareAtUnit(other,unit);
+return!Number.isNaN(ta)&&ta===tb;
+},
+isSameOrBefore:(other,unit)=>{
+const[ta,tb]=compareAtUnit(other,unit);
+return!Number.isNaN(ta)&&ta<=tb;
+},
+isSameOrAfter:(other,unit)=>{
+const[ta,tb]=compareAtUnit(other,unit);
+return!Number.isNaN(ta)&&ta>=tb;
+},
+isSameDay:(other)=>
+tz?isSameInZone(d,_unwrapInput(other),'day',tz):isSameDay(d,_unwrapInput(other)),
+isSameWeek:(other,weekStartsOn)=>isSameWeek(d,_unwrapInput(other),weekStartsOn),
+isSameMonth:(other)=>
+tz?isSameInZone(d,_unwrapInput(other),'month',tz):isSameMonth(d,_unwrapInput(other)),
+isSameQuarter:(other)=>isSameQuarter(d,_unwrapInput(other)),
+isSameYear:(other)=>
+tz?isSameInZone(d,_unwrapInput(other),'year',tz):isSameYear(d,_unwrapInput(other)),
+isSameInZone:(other,unit,zone)=>isSameInZone(d,_unwrapInput(other),unit,zone),
 isBetween:(start,end,inc)=>isBetween(d,_unwrapInput(start),_unwrapInput(end),inc),
-isDST:(tz)=>isDST(d,tz),
+isDST:(zone)=>isDST(d,zone??tz),
 isToday:()=>isToday(d),
 isYesterday:()=>isYesterday(d),
 isTomorrow:()=>isTomorrow(d),
 isWeekend:()=>isWeekend(d),
 isWeekday:()=>isWeekday(d),
+isFirstDayOfMonth:()=>isFirstDayOfMonth(d),
+isLastDayOfMonth:()=>isLastDayOfMonth(d),
 isLeapYear:()=>isLeapYear(d),
 daysInMonth:()=>daysInMonth(d),
 dayOfYear:()=>dayOfYear(d),
@@ -2454,11 +2801,62 @@ diffDays:(other,precise=false)=>diffDays(d,_unwrapInput(other),precise),
 diffBusinessDays:(other,opts)=>diffBusinessDays(d,_unwrapInput(other),opts),
 age:(ref)=>age(d,ref?_unwrapInput(ref):new Date()),
 };
+return api;
 }
-function dk(input=new Date()){
-return chain(input);
+function _createChain(
+input=new Date(),
+patternOrOptions,
+locale
+){
+if(typeof patternOrOptions==='string'&&typeof input==='string'){
+const parsed=parseFormat(input,patternOrOptions,undefined,'compatible',locale);
+return _makeChain(parsed,undefined,locale);
 }
-const VERSION='1.1.0';
-const fdk={VERSION,now,utcNow,parseDate,fromUnix,fromUnixMs,toUnix,toUnixMs,fromISO,toISO,parseFormat,parseISODuration,toISODuration,cloneDate,isValidDate,today,tomorrow,yesterday,toUTC,fromUTC,convertZone,parseInZone,getOffsetMinutes,getOffsetString,getLocalTimezone,isDST,getDSTTransitions,addInZone,subInZone,startOfInZone,endOfInZone,isSameInZone,startOfDayUTC,endOfDayUTC,getTimezones,getCountryTimezones,getTimezoneCountry,getTimezoneInfo,listTimezones,listCountries,format,formatUTC,formatInZone,formatIntl,relativeTime,humanizeDuration,countdown,liveRelativeTime,liveClock,formatDate,formatTime,formatDateTime,formatShort,formatLong,liveTimezoneList,formatRange,calendarTime,fromNow,toNow,addYears,addMonths,addWeeks,addDays,addHours,addMinutes,addSeconds,addMs,subTime,startOf,endOf,setParts,clampDate,subYears,subMonths,subWeeks,subDays,subHours,subMinutes,subSeconds,subMs,addTime,lowerBound,upperBound,startOfToday,endOfToday,startOfWeek,endOfWeek,startOfMonth,endOfMonth,startOfYear,endOfYear,isBefore,isAfter,isSame,isSameDay,isSameMonth,isSameYear,isBetween,isToday,isYesterday,isTomorrow,isWeekend,isWeekday,isLeapYear,daysInMonth,dayOfYear,weekOfYear,quarterOfYear,minDate,maxDate,isSameOrBefore,isSameOrAfter,compareDates,sortDates,closestDate,isPast,isFuture,isThisWeek,isThisMonth,isThisYear,daysInYear,isBusinessDay,diffMs,diffIn,age,diffBusinessDays,addBusinessDays,nextWeekday,eachDayOfInterval,eachMonthOfInterval,intervalsOverlap,mergeIntervals,clampInterval,getMonthGrid,diffYears,diffMonths,diffWeeks,diffDays,diffHours,diffMinutes,diffSeconds,elapsedMs,chain,dk};
-export { VERSION, now, utcNow, parseDate, fromUnix, fromUnixMs, toUnix, toUnixMs, fromISO, toISO, parseFormat, parseISODuration, toISODuration, cloneDate, isValidDate, today, tomorrow, yesterday, toUTC, fromUTC, convertZone, parseInZone, getOffsetMinutes, getOffsetString, getLocalTimezone, isDST, getDSTTransitions, addInZone, subInZone, startOfInZone, endOfInZone, isSameInZone, startOfDayUTC, endOfDayUTC, getTimezones, getCountryTimezones, getTimezoneCountry, getTimezoneInfo, listTimezones, listCountries, format, formatUTC, formatInZone, formatIntl, relativeTime, humanizeDuration, countdown, liveRelativeTime, liveClock, formatDate, formatTime, formatDateTime, formatShort, formatLong, liveTimezoneList, formatRange, calendarTime, fromNow, toNow, addYears, addMonths, addWeeks, addDays, addHours, addMinutes, addSeconds, addMs, subTime, startOf, endOf, setParts, clampDate, subYears, subMonths, subWeeks, subDays, subHours, subMinutes, subSeconds, subMs, addTime, lowerBound, upperBound, startOfToday, endOfToday, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, isBefore, isAfter, isSame, isSameDay, isSameMonth, isSameYear, isBetween, isToday, isYesterday, isTomorrow, isWeekend, isWeekday, isLeapYear, daysInMonth, dayOfYear, weekOfYear, quarterOfYear, minDate, maxDate, isSameOrBefore, isSameOrAfter, compareDates, sortDates, closestDate, isPast, isFuture, isThisWeek, isThisMonth, isThisYear, daysInYear, isBusinessDay, diffMs, diffIn, age, diffBusinessDays, addBusinessDays, nextWeekday, eachDayOfInterval, eachMonthOfInterval, intervalsOverlap, mergeIntervals, clampInterval, getMonthGrid, diffYears, diffMonths, diffWeeks, diffDays, diffHours, diffMinutes, diffSeconds, elapsedMs, chain, dk };
+if(patternOrOptions&&typeof patternOrOptions==='object'){
+const opts=patternOrOptions;
+const base=
+opts.format&&typeof input==='string'
+?parseFormat(input,opts.format,opts.timeZone,opts.disambiguation??'compatible',opts.locale??locale)
+:toDate(_unwrapInput(input));
+return _makeChain(base,opts.timeZone,opts.locale??locale);
+}
+return _makeChain(toDate(_unwrapInput(input)),undefined,locale);
+}
+function _attachChainStatics(fn){
+fn.tz=(wallOrInput,timeZone,disambiguation='compatible')=>{
+if(typeof wallOrInput==='string'&&!/[Zz]$|[+-]\d{2}:?\d{2}$/.test(wallOrInput.trim())){
+return _makeChain(parseInZone(wallOrInput,timeZone,disambiguation),timeZone);
+}
+return _makeChain(toDate(_unwrapInput(wallOrInput)),timeZone);
+};
+fn.utc=(input=new Date(),pattern)=>{
+if(pattern&&typeof input==='string'){
+return _makeChain(parseFormat(input,pattern,'UTC'),'UTC');
+}
+return _makeChain(toDate(_unwrapInput(input)),'UTC');
+};
+fn.unix=(seconds)=>_makeChain(fromUnix(seconds));
+fn.fromFormat=(input,pattern,timeZone,locale)=>
+_makeChain(parseFormat(input,pattern,timeZone,'compatible',locale),timeZone,locale);
+return fn;
+}
+function chain(
+input=new Date(),
+patternOrOptions,
+locale
+){
+return _createChain(input,patternOrOptions,locale);
+}
+_attachChainStatics(chain);
+function dk(
+input=new Date(),
+patternOrOptions,
+locale
+){
+return _createChain(input,patternOrOptions,locale);
+}
+_attachChainStatics(dk);
+const VERSION='1.2.0';
+const fdk={VERSION,now,utcNow,parseDate,fromUnix,fromUnixMs,toUnix,toUnixMs,fromISO,toISO,parseFormat,parseISODuration,toISODuration,cloneDate,isValidDate,today,tomorrow,yesterday,toUTC,fromUTC,convertZone,parseInZone,getOffsetMinutes,getOffsetString,getLocalTimezone,isDST,getDSTTransitions,addInZone,subInZone,startOfInZone,endOfInZone,isSameInZone,startOfDayUTC,endOfDayUTC,getTimezones,getCountryTimezones,getTimezoneCountry,getTimezoneInfo,listTimezones,listCountries,format,formatUTC,formatInZone,formatIntl,relativeTime,humanizeDuration,countdown,liveRelativeTime,liveClock,formatDate,formatTime,formatDateTime,formatShort,formatLong,liveTimezoneList,formatRange,calendarTime,fromNow,toNow,formatDuration,addYears,addMonths,addWeeks,addDays,addHours,addMinutes,addSeconds,addMs,subTime,startOf,endOf,setParts,clampDate,subYears,subMonths,subWeeks,subDays,subHours,subMinutes,subSeconds,subMs,addTime,lowerBound,upperBound,startOfToday,endOfToday,startOfWeek,endOfWeek,startOfMonth,endOfMonth,startOfYear,endOfYear,isBefore,isAfter,isSame,isSameDay,isSameMonth,isSameYear,isBetween,isToday,isYesterday,isTomorrow,isWeekend,isWeekday,isLeapYear,daysInMonth,dayOfYear,weekOfYear,quarterOfYear,minDate,maxDate,isSameOrBefore,isSameOrAfter,compareDates,sortDates,closestDate,isPast,isFuture,isThisWeek,isThisMonth,isThisYear,daysInYear,isFirstDayOfMonth,isLastDayOfMonth,isSameWeek,isSameQuarter,isBusinessDay,diffMs,diffIn,age,diffBusinessDays,addBusinessDays,nextWeekday,eachDayOfInterval,eachMonthOfInterval,intervalsOverlap,mergeIntervals,clampInterval,getMonthGrid,diffYears,diffMonths,diffWeeks,diffDays,diffHours,diffMinutes,diffSeconds,elapsedMs,eachWeekOfInterval,eachHourOfInterval,getWeekdaysInMonth,duration,chain,dk};
+export { VERSION, now, utcNow, parseDate, fromUnix, fromUnixMs, toUnix, toUnixMs, fromISO, toISO, parseFormat, parseISODuration, toISODuration, cloneDate, isValidDate, today, tomorrow, yesterday, toUTC, fromUTC, convertZone, parseInZone, getOffsetMinutes, getOffsetString, getLocalTimezone, isDST, getDSTTransitions, addInZone, subInZone, startOfInZone, endOfInZone, isSameInZone, startOfDayUTC, endOfDayUTC, getTimezones, getCountryTimezones, getTimezoneCountry, getTimezoneInfo, listTimezones, listCountries, format, formatUTC, formatInZone, formatIntl, relativeTime, humanizeDuration, countdown, liveRelativeTime, liveClock, formatDate, formatTime, formatDateTime, formatShort, formatLong, liveTimezoneList, formatRange, calendarTime, fromNow, toNow, formatDuration, addYears, addMonths, addWeeks, addDays, addHours, addMinutes, addSeconds, addMs, subTime, startOf, endOf, setParts, clampDate, subYears, subMonths, subWeeks, subDays, subHours, subMinutes, subSeconds, subMs, addTime, lowerBound, upperBound, startOfToday, endOfToday, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, isBefore, isAfter, isSame, isSameDay, isSameMonth, isSameYear, isBetween, isToday, isYesterday, isTomorrow, isWeekend, isWeekday, isLeapYear, daysInMonth, dayOfYear, weekOfYear, quarterOfYear, minDate, maxDate, isSameOrBefore, isSameOrAfter, compareDates, sortDates, closestDate, isPast, isFuture, isThisWeek, isThisMonth, isThisYear, daysInYear, isFirstDayOfMonth, isLastDayOfMonth, isSameWeek, isSameQuarter, isBusinessDay, diffMs, diffIn, age, diffBusinessDays, addBusinessDays, nextWeekday, eachDayOfInterval, eachMonthOfInterval, intervalsOverlap, mergeIntervals, clampInterval, getMonthGrid, diffYears, diffMonths, diffWeeks, diffDays, diffHours, diffMinutes, diffSeconds, elapsedMs, eachWeekOfInterval, eachHourOfInterval, getWeekdaysInMonth, duration, chain, dk };
 export default fdk;

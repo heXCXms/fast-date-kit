@@ -33,22 +33,28 @@ const _ISO_DUR_RE =
 const _PARSE_FMT_TOKEN_RE =
   /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|SSS|A|a|ZZ|Z/g;
 
-let _enMonthLong: string[] | null = null;
-let _enMonthShort: string[] | null = null;
+const _localeMonthCache = new Map<string, { long: string[]; short: string[] }>();
 
-function _getEnMonths(): { long: string[]; short: string[] } {
-  if (!_enMonthLong || !_enMonthShort) {
-    _enMonthLong = [];
-    _enMonthShort = [];
-    const lFmt = getDtf('en-US', { month: 'long', timeZone: 'UTC' });
-    const sFmt = getDtf('en-US', { month: 'short', timeZone: 'UTC' });
+function _getLocaleMonths(locale = 'en-US'): { long: string[]; short: string[] } {
+  let entry = _localeMonthCache.get(locale);
+  if (!entry) {
+    const long: string[] = [];
+    const short: string[] = [];
+    const lFmt = getDtf(locale, { month: 'long', timeZone: 'UTC' });
+    const sFmt = getDtf(locale, { month: 'short', timeZone: 'UTC' });
     for (let m = 0; m < 12; m++) {
       const ref = new Date(Date.UTC(2026, m, 15));
-      _enMonthLong.push(lFmt.format(ref).toLowerCase());
-      _enMonthShort.push(sFmt.format(ref).toLowerCase());
+      long.push(lFmt.format(ref).toLowerCase());
+      short.push(sFmt.format(ref).toLowerCase());
     }
+    entry = { long, short };
+    if (_localeMonthCache.size >= 64) {
+      const first = _localeMonthCache.keys().next().value;
+      if (first !== undefined) _localeMonthCache.delete(first);
+    }
+    _localeMonthCache.set(locale, entry);
   }
-  return { long: _enMonthLong, short: _enMonthShort };
+  return entry;
 }
 
 function _escapeRegex(str: string): string {
@@ -158,7 +164,8 @@ export function parseFormat(
   input: string,
   pattern: string,
   timeZone?: string,
-  disambiguation: DstDisambiguation = 'compatible'
+  disambiguation: DstDisambiguation = 'compatible',
+  locale = 'en-US'
 ): Date {
   if (typeof input !== 'string' || typeof pattern !== 'string' || !input.trim() || !pattern) {
     return new Date(NaN);
@@ -182,8 +189,10 @@ export function parseFormat(
       switch (tok) {
         case 'YYYY': regexStr += '(\\d{4})'; break;
         case 'YY': regexStr += '(\\d{2})'; break;
-        case 'MMMM': regexStr += '([A-Za-z]+)'; break;
-        case 'MMM': regexStr += '([A-Za-z]{3})'; break;
+        case 'MMMM':
+        case 'MMM':
+          regexStr += '([^\\s,\\/\\-]+)';
+          break;
         case 'MM':
         case 'DD':
         case 'HH':
@@ -242,13 +251,13 @@ export function parseFormat(
         break;
       }
       case 'MMMM': {
-        const idx = _getEnMonths().long.indexOf(val.toLowerCase());
+        const idx = _getLocaleMonths(locale).long.indexOf(val.toLowerCase());
         if (idx < 0) return new Date(NaN);
         month = idx + 1;
         break;
       }
       case 'MMM': {
-        const idx = _getEnMonths().short.indexOf(val.toLowerCase());
+        const idx = _getLocaleMonths(locale).short.indexOf(val.toLowerCase());
         if (idx < 0) return new Date(NaN);
         month = idx + 1;
         break;

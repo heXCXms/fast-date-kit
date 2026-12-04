@@ -43,6 +43,7 @@ import fdkDefault, {
   calendarTime,
   fromNow,
   toNow,
+  formatDuration,
   toUTC,
   fromUTC,
   convertZone,
@@ -127,6 +128,10 @@ import fdkDefault, {
   isThisMonth,
   isThisYear,
   daysInYear,
+  isFirstDayOfMonth,
+  isLastDayOfMonth,
+  isSameWeek,
+  isSameQuarter,
   diffMs,
   diffIn,
   age,
@@ -134,7 +139,9 @@ import fdkDefault, {
   addBusinessDays,
   nextWeekday,
   eachDayOfInterval,
+  eachWeekOfInterval,
   eachMonthOfInterval,
+  eachHourOfInterval,
   intervalsOverlap,
   mergeIntervals,
   diffYears,
@@ -148,6 +155,8 @@ import fdkDefault, {
   isBusinessDay,
   clampInterval,
   getMonthGrid,
+  getWeekdaysInMonth,
+  duration,
   chain,
   dk,
 } from '../dist/index.js';
@@ -643,4 +652,62 @@ test('v1.1 DST disambiguation, zone-aware math, parseFormat, tokens, holidays, g
   const chainSub = await import('../dist/chain.js');
   assert.equal(typeof chainSub.dk, 'function');
   assert.equal(typeof chainSub.chain, 'function');
+});
+
+test('v1.2 sticky-zone/locale chaining, duration(), localized parseFormat, and new queries', () => {
+  // Sticky .tz() chaining across DST spring-forward (23h elapsed, wall-clock stays 09:00)
+  const springChain = dk('2026-03-07T14:00:00Z')
+    .tz('America/New_York')
+    .add(1, 'day')
+    .format('YYYY-MM-DD HH:mm Z z');
+  assert.equal(springChain, '2026-03-08 09:00 -04:00 EDT');
+
+  // Sticky .tz() with .subtract(), .startOf(), .hour(), .date(), .isDST(), .locale()
+  const nyStart = dk.tz('2026-07-15 16:45:00', 'America/New_York')
+    .subtract(2, 'days')
+    .startOf('day');
+  assert.equal(nyStart.timeZone(), 'America/New_York');
+  assert.equal(nyStart.year(), 2026);
+  assert.equal(nyStart.month(), 7);
+  assert.equal(nyStart.date(), 13);
+  assert.equal(nyStart.hour(), 0);
+  assert.equal(nyStart.isDST(), true);
+  assert.equal(nyStart.format('YYYY-MM-DD HH:mm Z'), '2026-07-13 00:00 -04:00');
+
+  // Sticky .utc() and keepLocalTime
+  const utcChain = dk.utc('2026-12-03T10:00:00Z').addDays(2).set('hour', 15);
+  assert.equal(utcChain.format('YYYY-MM-DD HH:mm [UTC]'), '2026-12-05 15:00 UTC');
+  const kept = utcChain.tz('Asia/Tokyo', true);
+  assert.equal(kept.format('YYYY-MM-DD HH:mm Z'), '2026-12-05 15:00 +09:00');
+
+  // Constructor format parsing & static helpers
+  assert.equal(dk('25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A').utc(true).formatDateTime(), '2026-12-25 16:30:00');
+  assert.equal(dk.fromFormat('25/12/2026', 'DD/MM/YYYY', 'UTC').formatDate(), '2026-12-25');
+  assert.equal(dk.unix(1796313600).toUnix(), 1796313600);
+
+  // Localized parseFormat
+  const frParsed = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'fr-FR');
+  assert.equal(toISO(frParsed), '2026-07-15T00:00:00.000Z');
+
+  // duration() & formatDuration()
+  const durObj = duration({ hours: 2, minutes: 30 });
+  assert.equal(durObj.as('minutes'), 150);
+  assert.equal(durObj.toISO(), 'PT2H30M');
+  assert.equal(durObj.humanize({ short: true }), '2h 30m');
+  assert.equal(toISO(durObj.addTo('2026-07-15T10:00:00Z')), '2026-07-15T12:30:00.000Z');
+  assert.equal(toISO(durObj.subtractFrom('2026-07-15T12:30:00Z')), '2026-07-15T10:00:00.000Z');
+  assert.equal(duration('P1DT12H').as('hours'), 36);
+  assert.ok(formatDuration({ hours: 1, minutes: 30 }, { locale: 'en-US' }).includes('1'));
+
+  // Calendar queries & interval generators
+  assert.equal(isFirstDayOfMonth(new Date(2026, 5, 1)), true);
+  assert.equal(isLastDayOfMonth(new Date(2024, 1, 29)), true);
+  assert.equal(isLastDayOfMonth(new Date(2026, 1, 28)), true);
+  assert.equal(isSameWeek(new Date(2026, 11, 7), new Date(2026, 11, 11), 1), true);
+  assert.equal(isSameQuarter(new Date(2026, 3, 1), new Date(2026, 5, 30)), true);
+
+  assert.equal(eachWeekOfInterval(new Date(2026, 11, 1), new Date(2026, 11, 22), 1).length, 4);
+  assert.equal(eachHourOfInterval('2026-12-03T10:00:00Z', '2026-12-03T13:00:00Z').length, 4);
+  const decBiz = getWeekdaysInMonth(2026, 12, { holidays: [new Date(2026, 11, 25)] });
+  assert.equal(decBiz.length, 22);
 });

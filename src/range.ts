@@ -11,7 +11,11 @@ import {
   pad2,
 } from './internal/helpers.ts';
 import type { DateInput, TimeUnit } from './internal/helpers.ts';
-import { addDays, addMonths } from './manipulate.ts';
+import { parseISODuration, toISODuration } from './parse.ts';
+import { humanizeDuration } from './format.ts';
+import type { HumanizeDurationOptions } from './format.ts';
+import { addDays, addMonths, addTime, startOf, subTime } from './manipulate.ts';
+import type { DurationInput } from './manipulate.ts';
 
 export interface AgeResult {
   years: number;
@@ -414,4 +418,165 @@ export function diffSeconds(a: DateInput, b: DateInput, precise = false): number
 /** Returns non-negative elapsed milliseconds from `start` to `end` (defaults to now). */
 export function elapsedMs(start: DateInput, end: DateInput = new Date()): number {
   return Math.max(0, diffMs(end, start));
+}
+
+/** Returns an array of week-start Dates in `[start, end]` inclusive. */
+export function eachWeekOfInterval(
+  start: DateInput,
+  end: DateInput,
+  weekStartsOn: 0 | 1 = 0
+): Date[] {
+  const s = startOf(assertValidDate(start, 'start'), 'week', weekStartsOn);
+  const e = startOf(assertValidDate(end, 'end'), 'week', weekStartsOn);
+  if (s.getTime() > e.getTime()) {
+    throw new RangeError('Invalid interval: start must not be after end');
+  }
+  const out: Date[] = [];
+  let cursor = s;
+  while (cursor.getTime() <= e.getTime()) {
+    out.push(cursor);
+    cursor = addDays(cursor, 7);
+  }
+  return out;
+}
+
+/** Returns an array of hour-start Dates in `[start, end]` inclusive. */
+export function eachHourOfInterval(start: DateInput, end: DateInput): Date[] {
+  const s = startOf(assertValidDate(start, 'start'), 'hour');
+  const e = startOf(assertValidDate(end, 'end'), 'hour');
+  if (s.getTime() > e.getTime()) {
+    throw new RangeError('Invalid interval: start must not be after end');
+  }
+  const out: Date[] = [];
+  let t = s.getTime();
+  const endMs = e.getTime();
+  while (t <= endMs) {
+    out.push(new Date(t));
+    t += MS_HOUR;
+  }
+  return out;
+}
+
+/** Returns all business-day Dates within `(year, month1To12)` respecting optional holidays & weekendDays. */
+export function getWeekdaysInMonth(
+  year: number,
+  month1To12: number,
+  options?: BusinessDayOptions
+): Date[] {
+  const y = Math.trunc(year);
+  const m = Math.trunc(month1To12);
+  if (m < 1 || m > 12) throw new RangeError(`Invalid month (1-12): ${month1To12}`);
+  const total = daysInMonthNumber(y, m);
+  const out: Date[] = [];
+  for (let day = 1; day <= total; day++) {
+    const candidate = buildLocalDate(y, m - 1, day);
+    if (isBusinessDay(candidate, options)) out.push(candidate);
+  }
+  return out;
+}
+
+export interface FastDuration {
+  readonly years: number;
+  readonly months: number;
+  readonly weeks: number;
+  readonly days: number;
+  readonly hours: number;
+  readonly minutes: number;
+  readonly seconds: number;
+  readonly ms: number;
+  totalMs(): number;
+  as(unit: TimeUnit): number;
+  humanize(options?: HumanizeDurationOptions): string;
+  toISO(): string;
+  addTo(date: DateInput): Date;
+  subtractFrom(date: DateInput): Date;
+}
+
+/** Creates an immutable duration helper from ms + unit, an object `{ hours, minutes, ... }`, or an ISO-8601 duration string (`'P2DT3H'`). */
+export function duration(
+  input: number | DurationInput | string,
+  unit: TimeUnit = 'ms'
+): FastDuration {
+  let parts: DurationInput = {};
+  if (typeof input === 'string') {
+    const parsed = parseISODuration(input);
+    const sign = parsed.negative ? -1 : 1;
+    parts = {
+      years: sign * parsed.years,
+      months: sign * parsed.months,
+      weeks: sign * parsed.weeks,
+      days: sign * parsed.days,
+      hours: sign * parsed.hours,
+      minutes: sign * parsed.minutes,
+      seconds: sign * parsed.seconds,
+      ms: sign * parsed.ms,
+    };
+  } else if (typeof input === 'number') {
+    const canonical = normalizeUnit(unit);
+    switch (canonical) {
+      case 'year': parts = { years: input }; break;
+      case 'quarter': parts = { months: input * 3 }; break;
+      case 'month': parts = { months: input }; break;
+      case 'week':
+      case 'isoWeek': parts = { weeks: input }; break;
+      case 'day': parts = { days: input }; break;
+      case 'hour': parts = { hours: input }; break;
+      case 'minute': parts = { minutes: input }; break;
+      case 'second': parts = { seconds: input }; break;
+      case 'ms': parts = { ms: input }; break;
+    }
+  } else if (input && typeof input === 'object') {
+    parts = { ...input };
+  }
+
+  const years = parts.years ?? 0;
+  const months = parts.months ?? 0;
+  const weeks = parts.weeks ?? 0;
+  const days = parts.days ?? 0;
+  const hours = parts.hours ?? 0;
+  const minutes = parts.minutes ?? 0;
+  const seconds = parts.seconds ?? 0;
+  const ms = parts.ms ?? parts.milliseconds ?? 0;
+
+  const totalMilliseconds =
+    years * 365.2425 * MS_DAY +
+    months * 30.436875 * MS_DAY +
+    weeks * MS_WEEK +
+    days * MS_DAY +
+    hours * MS_HOUR +
+    minutes * MS_MINUTE +
+    seconds * MS_SECOND +
+    ms;
+
+  const asUnit = (target: TimeUnit): number => {
+    switch (normalizeUnit(target)) {
+      case 'ms': return totalMilliseconds;
+      case 'second': return totalMilliseconds / MS_SECOND;
+      case 'minute': return totalMilliseconds / MS_MINUTE;
+      case 'hour': return totalMilliseconds / MS_HOUR;
+      case 'day': return totalMilliseconds / MS_DAY;
+      case 'week':
+      case 'isoWeek': return totalMilliseconds / MS_WEEK;
+      case 'month': return totalMilliseconds / (30.436875 * MS_DAY);
+      case 'quarter': return totalMilliseconds / (3 * 30.436875 * MS_DAY);
+      case 'year': return totalMilliseconds / (365.2425 * MS_DAY);
+    }
+  };
+
+  return {
+    years,
+    months,
+    weeks,
+    days,
+    hours,
+    minutes,
+    seconds,
+    ms,
+    totalMs: () => totalMilliseconds,
+    as: asUnit,
+    humanize: (opts) => humanizeDuration(totalMilliseconds, opts),
+    toISO: () => toISODuration({ years, months, weeks, days, hours, minutes, seconds, ms }),
+    addTo: (date) => addTime(date, parts),
+    subtractFrom: (date) => subTime(date, parts),
+  };
 }
