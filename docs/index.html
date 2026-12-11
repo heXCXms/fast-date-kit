@@ -10,14 +10,14 @@
   <link rel="canonical" href="https://fast-date-kit-docs.web.app/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="FastDateKit v1.2.0 — TypeScript Date, DST Timezone, Sticky Chaining &amp; Live Formatting">
-  <meta property="og:description" content="Zero-dependency TypeScript Date, UTC, DST transitions, sticky .tz() chaining, duration(), 418+ IANA Timezones with Country Codes &amp; Live Formatting.">
+  <meta property="og:title" content="FastDateKit v1.3.0 — TypeScript Date, DST Timezone, Sticky Chaining &amp; Live Formatting">
+  <meta property="og:description" content="Zero-dependency TypeScript Date, UTC, DST transitions, sticky .tz() chaining, meeting overlap, duration(), 418+ IANA Timezones with Country Codes &amp; Live Formatting.">
   <meta property="og:url" content="https://fast-date-kit-docs.web.app/">
   <meta property="og:site_name" content="FastDateKit">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="FastDateKit v1.2.0 — TypeScript Date, DST &amp; Sticky .tz() Chaining">
-  <meta name="twitter:description" content="152 immutable Date, DST Timezone, Sticky .tz() Chain, Duration, Country Code, Business Day &amp; Live Formatting utilities with 0 dependencies.">
+  <meta name="twitter:title" content="FastDateKit v1.3.0 — TypeScript Date, DST &amp; Sticky .tz() Chaining">
+  <meta name="twitter:description" content="157 immutable Date, DST Timezone, Sticky .tz() Chain, Meeting Overlap, Duration, Country Code, Business Day &amp; Live Formatting utilities with 0 dependencies.">
 
   <script type="application/ld+json">
   {
@@ -27,7 +27,7 @@
     "alternateName": "FastDateKit",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Cross-platform (Node.js, Browser, Edge)",
-    "softwareVersion": "1.2.0",
+    "softwareVersion": "1.3.0",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://fast-date-kit-docs.web.app/",
     "codeRepository": "https://github.com/heXCXms/fast-date-kit",
@@ -806,9 +806,10 @@
         </a>
       </div>
       <nav class="nav-links" aria-label="Primary navigation">
-        <button class="nav-btn" id="whats-new-btn" type="button" style="border-color:var(--accent); color:var(--accent);">What's New (v1.2)</button>
+        <button class="nav-btn" id="whats-new-btn" type="button" style="border-color:var(--accent); color:var(--accent);">What's New (v1.3)</button>
         <a href="#quickstart">Quick Start</a>
-        <a href="#explorer">152 Functions</a>
+        <a href="#compare">Why FastDateKit?</a>
+        <a href="#explorer">157 Functions</a>
         <a href="#tools">Format &amp; TZ</a>
         <a href="#directory">All Timezones</a>
         <a href="#faq">Guides</a>
@@ -849,7 +850,7 @@
       <div class="hero-frame">
         <div class="hero-top">
           <div>
-            <p class="micro-label">ZERO DEPENDENCIES &middot; NATIVE INTL &middot; 152 UTILITIES</p>
+            <p class="micro-label">ZERO DEPENDENCIES &middot; NATIVE INTL &middot; 157 UTILITIES</p>
             <h1 class="hero-title">FastDateKit</h1>
           </div>
           <div>
@@ -913,14 +914,15 @@
             <div class="hero-panel">
               <span class="pixel-tag">PRESS START</span>
               <h2 style="margin:0; font-family:var(--font-display); font-weight:800; font-size:21px;">
-                152 Date, DST &amp; Zone Utilities
+                157 Date, DST &amp; Zone Utilities
               </h2>
               <p style="margin:0; color:var(--text-dim); font-size:13.5px;">
-                Immutable TypeScript date toolkit with sticky <code>.tz()</code> / <code>.utc()</code> chaining (<code>dk</code>), <code>duration()</code>, DST transitions, IANA country codes, localized parsing, holidays, and live tickers.
+                Immutable TypeScript date toolkit with sticky <code>.tz()</code> / <code>.utc()</code> chaining (<code>dk</code>), <code>getMeetingOverlap()</code>, <code>duration()</code>, DST transitions, IANA country codes, business-day navigation, and live tickers.
               </p>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <a class="retro-bevel-btn" href="#quickstart">Try Examples &darr;</a>
-                <button class="btn-flat" id="hero-whats-new-btn" type="button">What's New in v1.2.0</button>
+                <a class="btn-flat" href="#compare">Why FastDateKit?</a>
+                <button class="btn-flat" id="hero-whats-new-btn" type="button">What's New in v1.3.0</button>
               </div>
             </div>
 
@@ -938,36 +940,37 @@
   <!-- MAIN WORKBENCH -->
   <main class="main-content">
 
-    <!-- 0. WHAT'S NEW IN v1.2.0 (TOGGLED BY "WHAT'S NEW" BUTTON) -->
+    <!-- 0. WHAT'S NEW IN v1.3.0 (TOGGLED BY "WHAT'S NEW" BUTTON) -->
     <section class="solid-card" id="whats-new" style="border-color:var(--accent);">
       <div class="section-head">
         <div>
-          <h2>What's New in v1.2.0</h2>
-          <p>Sticky-zone fluent chaining, <code>duration()</code> helper, localized <code>parseFormat</code>, interval generators, and full hover JSDoc.</p>
+          <h2>What's New in v1.3.0</h2>
+          <p>Remote-team <code>getMeetingOverlap()</code>, <code>nextBusinessDay()</code> / <code>prevBusinessDay()</code>, <code>isHoliday()</code>, and native <code>toTemporalInstant()</code> interop — plus sticky <code>.tz()</code> chaining.</p>
         </div>
         <button class="btn-flat" id="whats-new-close" type="button">Hide</button>
       </div>
       <div class="recipe-split">
         <div class="code-panel">
-          <pre class="code-block">import { dk, duration, parseFormat, getWeekdaysInMonth } from 'fast-date-kit';
+          <pre class="code-block">import { dk, getMeetingOverlap, nextBusinessDay, prevBusinessDay, isHoliday } from 'fast-date-kit';
 
-// 1. Sticky .tz() / .utc() / .locale() chaining (host-independent across DST!)
-const ny = dk('2026-03-07T14:00:00Z').tz('America/New_York').add(1, 'day').format('YYYY-MM-DD HH:mm Z z');
+// 1. Find overlapping 9-to-5 working hours across global teams
+const overlap = getMeetingOverlap(['America/New_York', 'Europe/London'], '2026-01-15', 9, 17);
 
-// 2. Direct pattern parsing &amp; keepLocalTime conversion
-const tokyo = dk('25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A').tz('Asia/Tokyo', true).format();
+// 2. Business-day navigation skipping weekends + custom holidays
+const holidays = ['2026-12-25'];
+const nextWork = nextBusinessDay('2026-12-24', { holidays }); // -> Mon Dec 28
+const prevWork = prevBusinessDay('2026-12-28', { holidays }); // -> Thu Dec 24
 
-// 3. Fluent duration() helper &amp; localized parseFormat
-const d = duration({ hours: 2, minutes: 30 }); // d.as('minutes') === 150, d.toISO() === 'PT2H30M'
-const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'fr-FR');</pre>
+// 3. Sticky .tz() chaining across DST + chain business-day helpers
+const ny = dk('2026-03-07T14:00:00Z').tz('America/New_York').add(1, 'day').format('YYYY-MM-DD HH:mm Z z');</pre>
           <div class="code-actions">
-            <span class="section-tag">152 Utilities + VERSION</span>
-            <button class="btn-flat primary" id="run-v12-demo" type="button">Run v1.2.0 Demo Live</button>
+            <span class="section-tag">157 Utilities + VERSION</span>
+            <button class="btn-flat primary" id="run-v12-demo" type="button">Run v1.3.0 Demo Live</button>
           </div>
         </div>
         <div style="min-width:0;">
-          <div class="section-tag" style="margin-bottom:6px;">v1.2.0 Live Output</div>
-          <div class="output-box" id="v12-demo-output">Click "Run v1.2.0 Demo Live" to execute.</div>
+          <div class="section-tag" style="margin-bottom:6px;">v1.3.0 Live Output</div>
+          <div class="output-box" id="v12-demo-output">Click "Run v1.3.0 Demo Live" to execute.</div>
         </div>
       </div>
     </section>
@@ -1018,14 +1021,129 @@ const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'f
       </div>
     </section>
 
-    <!-- 2. INTERACTIVE 152-FUNCTION EXPLORER -->
+    <!-- 1B. WHY FASTDATEKIT? (FEATURE & ARCHITECTURE COMPARISON) -->
+    <section class="solid-card" id="compare">
+      <div class="section-head">
+        <div>
+          <h2>Why FastDateKit? — Library Comparison</h2>
+          <p>Zero plugins, host-independent DST math, sticky <code>.tz()</code> chains, and 157 tree-shakeable TypeScript utilities built on native <code>Intl</code>.</p>
+        </div>
+        <span class="section-tag">19.8 KB Gzip Full / 1.6 KB+ Subpaths</span>
+      </div>
+
+      <div class="tz-table-wrap" style="max-height:none;">
+        <table class="tz-table" style="min-width:720px;">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th style="color:var(--accent);">FastDateKit v1.3.0</th>
+              <th>Plugin-Based Micro Libs</th>
+              <th>Legacy Monolithic Libs</th>
+              <th>Functional-Only Libs</th>
+              <th>Raw Date / Intl</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Runtime Dependencies</strong></td>
+              <td class="pass">0 dependencies</td>
+              <td>0 (needs 4–8 plugins)</td>
+              <td>0 (heavy locale pack)</td>
+              <td>0 (extra TZ pkg needed)</td>
+              <td>Built-in</td>
+            </tr>
+            <tr>
+              <td><strong>Plugins Required</strong></td>
+              <td class="pass">None — 157 built-in</td>
+              <td>UTC, TZ, Parse, Duration, Relative</td>
+              <td>Separate TZ data bundle</td>
+              <td>Separate TZ adapter</td>
+              <td>Manual boilerplate</td>
+            </tr>
+            <tr>
+              <td><strong>Sticky <code>.tz()</code> Chaining</strong></td>
+              <td class="pass">Yes (<code>dk().tz().add()</code>)</td>
+              <td>Resets or requires plugin</td>
+              <td>Mutable by default</td>
+              <td>No chaining API</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><strong>Host-Independent DST</strong></td>
+              <td class="pass">&plusmn;12h probe + 4 modes</td>
+              <td>Varies / host-TZ pitfalls</td>
+              <td>Static TZ tables</td>
+              <td>Manual TZ wrappers</td>
+              <td>Host-TZ only</td>
+            </tr>
+            <tr>
+              <td><strong>Tree-Shakeable Subpaths</strong></td>
+              <td class="pass">7 ESM subpaths + CJS</td>
+              <td>Core + plugin imports</td>
+              <td>No (~70+ KB min)</td>
+              <td>Yes (no fluent chain)</td>
+              <td>N/A</td>
+            </tr>
+            <tr>
+              <td><strong>IANA TZ &amp; Country Codes</strong></td>
+              <td class="pass">418+ zones &harr; ISO-3166</td>
+              <td>Not built-in</td>
+              <td>Not built-in</td>
+              <td>Not built-in</td>
+              <td>Manual Intl calls</td>
+            </tr>
+            <tr>
+              <td><strong>Team Meeting Overlap</strong></td>
+              <td class="pass"><code>getMeetingOverlap()</code></td>
+              <td>Manual code</td>
+              <td>Manual code</td>
+              <td>Manual code</td>
+              <td>Manual code</td>
+            </tr>
+            <tr>
+              <td><strong>Business Days &amp; Holidays</strong></td>
+              <td class="pass">O(1) + Holiday Array</td>
+              <td>Plugin / custom code</td>
+              <td>Plugin / custom code</td>
+              <td>Custom code</td>
+              <td>Manual loops</td>
+            </tr>
+            <tr>
+              <td><strong>Live Tickers &amp; Temporal</strong></td>
+              <td class="pass">Built-in + <code>Temporal</code></td>
+              <td>Manual <code>setInterval</code></td>
+              <td>Manual <code>setInterval</code></td>
+              <td>Manual <code>setInterval</code></td>
+              <td>Manual <code>setInterval</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="code-panel">
+          <strong style="font-size:14px; color:var(--accent);">No Plugin Hell &amp; No Mutability Bugs</strong>
+          <p style="margin:0; font-size:13px; color:var(--text-dim);">
+            Every date instance is 100% immutable. Import <code>dk</code> for sticky <code>.tz()</code> / <code>.utc()</code> fluent chaining or import tree-shakeable functions from <code>fast-date-kit/parse</code>, <code>/timezone</code>, <code>/format</code>, <code>/manipulate</code>, <code>/compare</code>, <code>/range</code>, or <code>/chain</code>.
+          </p>
+        </div>
+        <div class="code-panel">
+          <strong style="font-size:14px; color:var(--accent-2);">Built for Global &amp; Enterprise Apps</strong>
+          <p style="margin:0; font-size:13px; color:var(--text-dim);">
+            Ships with LRU-cached <code>Intl</code> formatters, 23h/25h DST-safe zone math, <code>getMeetingOverlap()</code> for remote teams, <code>nextBusinessDay()</code> / <code>prevBusinessDay()</code> with holidays, ISO-3166 country codes, and <code>toTemporalInstant()</code> interop.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE 157-FUNCTION EXPLORER -->
     <section class="solid-card" id="explorer">
       <div class="section-head">
         <div>
-          <h2>Interactive API Explorer (All 152 Functions)</h2>
+          <h2>Interactive API Explorer (All 157 Functions)</h2>
           <p>Select any function to view its signature, description, live-updating TypeScript snippet, and interactive result.</p>
         </div>
-        <span class="section-tag" id="explorer-count">152 functions</span>
+        <span class="section-tag" id="explorer-count">157 functions</span>
       </div>
 
       <div class="cat-pills" id="cat-pills"></div>
@@ -1300,17 +1418,18 @@ const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'f
         whatsNewSection.style.display = 'none';
       });
       function runV12Demo() {
+        var overlap = F.getMeetingOverlap(['America/New_York', 'Europe/London'], '2026-01-15T12:00:00Z', 9, 17);
+        var holidays = ['2026-12-25'];
+        var nextBiz = F.formatDate(F.nextBusinessDay('2026-12-24', { holidays: holidays }));
+        var prevBiz = F.formatDate(F.prevBusinessDay('2026-12-28', { holidays: holidays }));
         var ny = F.dk('2026-03-07T14:00:00Z').tz('America/New_York').add(1, 'day').format('YYYY-MM-DD HH:mm Z z');
-        var tokyo = F.dk('25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A').tz('Asia/Tokyo', true).format('YYYY-MM-DD HH:mm Z');
         var dur = F.duration({ hours: 2, minutes: 30 });
-        var fr = F.parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'fr-FR');
-        var decBiz = F.getWeekdaysInMonth(2026, 12, { holidays: ['2026-12-25'] }).length;
         document.getElementById('v12-demo-output').textContent =
-          'Sticky .tz() DST (+1d): ' + ny + '\n' +
-          'keepLocalTime Tokyo:   ' + tokyo + '\n' +
-          'duration(2h30m):       ' + dur.as('minutes') + ' min | ISO: ' + dur.toISO() + '\n' +
-          'French parseFormat:    ' + F.toISO(fr) + '\n' +
-          'Dec 2026 biz days:     ' + decBiz + ' weekdays (excl. Dec 25)';
+          'Meeting Overlap (NY+LDN): ' + overlap.utcHours.join(':00, ') + ':00 UTC\n' +
+          'nextBusinessDay(Dec 24):  ' + nextBiz + ' (skipped Dec 25 holiday + weekend)\n' +
+          'prevBusinessDay(Dec 28):  ' + prevBiz + '\n' +
+          'Sticky .tz() DST (+1d):   ' + ny + '\n' +
+          'duration(2h30m):          ' + dur.as('minutes') + ' min | ISO: ' + dur.toISO();
       }
       document.getElementById('run-v12-demo').addEventListener('click', runV12Demo);
       runV12Demo();
@@ -1540,6 +1659,7 @@ const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'f
         ['parse', 'today', [], 'today(): Date', 'Returns today at 00:00:00.000 local time.'],
         ['parse', 'tomorrow', [], 'tomorrow(): Date', 'Returns tomorrow at 00:00:00.000 local time.'],
         ['parse', 'yesterday', [], 'yesterday(): Date', 'Returns yesterday at 00:00:00.000 local time.'],
+        ['parse', 'toTemporalInstant', ['2026-07-15T12:00:00Z'], 'toTemporalInstant(input: DateInput): unknown', 'Converts a DateInput to a native Temporal.Instant when supported by the runtime.'],
 
         ['format', 'format', ['2026-12-03T16:30:00Z', 'dddd, MMM DD YYYY HH:mm', 'en-US'], 'format(date: DateInput, pattern?: string, locale?: string): string', 'Formats a date in local time using custom tokens and cached Intl month/weekday names.'],
         ['format', 'formatUTC', ['2026-12-03T16:30:00Z', 'YYYY-MM-DD HH:mm:ss [UTC]Z', 'en-US'], 'formatUTC(date: DateInput, pattern?: string, locale?: string): string', 'Formats a date in UTC using custom tokens.'],
@@ -1584,6 +1704,7 @@ const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'f
         ['timezone', 'getTimezoneInfo', ['Asia/Kolkata'], 'getTimezoneInfo(timeZone: string, date?: DateInput, locale?: string): TimezoneInfo', 'Returns full live metadata (countryCode, countryName, offset, DST, shortName, formatted time).'],
         ['timezone', 'listTimezones', [], 'listTimezones(date?: DateInput, locale?: string): TimezoneInfo[]', 'Returns live TimezoneInfo objects for every supported IANA timezone.'],
         ['timezone', 'listCountries', ['en'], 'listCountries(locale?: string): CountryTimezoneInfo[]', 'Lists all ISO-3166-1 countries sorted by name with their associated IANA timezones.'],
+        ['timezone', 'getMeetingOverlap', [['America/New_York', 'Europe/London'], '2026-01-15T12:00:00Z', 9, 17], 'getMeetingOverlap(zones: readonly string[], date?: DateInput, workStartHour?: number, workEndHour?: number): MeetingOverlapResult', 'Finds overlapping working hours across multiple IANA timezones on a given date.'],
 
         ['manipulate', 'addYears', ['2024-02-29T12:00:00Z', 1], 'addYears(date: DateInput, amount: number): Date', 'Adds calendar years immutably, clamping Feb 29 to Feb 28 in non-leap years.'],
         ['manipulate', 'addMonths', ['2026-01-31T12:00:00Z', 1], 'addMonths(date: DateInput, amount: number): Date', 'Adds calendar months immutably, clamping overflow days to month end.'],
@@ -1674,6 +1795,9 @@ const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'f
         ['range', 'intervalsOverlap', [{ start: '2026-01-01', end: '2026-01-10' }, { start: '2026-01-08', end: '2026-01-15' }], 'intervalsOverlap(a: DateInterval, b: DateInterval, inclusive?: boolean): boolean', 'Checks whether two { start, end } intervals overlap.'],
         ['range', 'mergeIntervals', [[{ start: '2026-01-01', end: '2026-01-05' }, { start: '2026-01-04', end: '2026-01-10' }]], 'mergeIntervals(intervals: readonly DateInterval[]): NormalizedDateInterval[]', 'Sorts and merges overlapping or touching date intervals.'],
         ['range', 'isBusinessDay', ['2026-12-25', { holidays: ['2026-12-25'] }], 'isBusinessDay(date: DateInput, options?: BusinessDayOptions): boolean', 'Checks if date is a business day (excluding weekends and optional holidays).'],
+        ['range', 'isHoliday', ['2026-12-25', ['2026-12-25']], 'isHoliday(date: DateInput, holidays: readonly DateInput[]): boolean', 'Returns true if date matches any calendar day in the holidays list.'],
+        ['range', 'nextBusinessDay', ['2026-12-24', { holidays: ['2026-12-25'] }], 'nextBusinessDay(date: DateInput, options?: BusinessDayOptions): Date', 'Returns the next business day after date, skipping weekends and optional holidays.'],
+        ['range', 'prevBusinessDay', ['2026-12-28', { holidays: ['2026-12-25'] }], 'prevBusinessDay(date: DateInput, options?: BusinessDayOptions): Date', 'Returns the previous business day before date, skipping weekends and optional holidays.'],
         ['range', 'clampInterval', [{ start: '2026-01-01', end: '2026-12-31' }, { start: '2026-03-01', end: '2026-06-01' }], 'clampInterval(interval: DateInterval, bounds: DateInterval): NormalizedDateInterval', 'Clamps a date interval inside { start, end } bounds.'],
         ['range', 'getMonthGrid', [2026, 12, 1], 'getMonthGrid(year: number, month1To12: number, weekStartsOn?: 0 | 1): CalendarCell[]', 'Builds a 42-cell (6x7) UI calendar grid for month pickers.'],
         ['range', 'getWeekdaysInMonth', [2026, 12, { holidays: ['2026-12-25'] }], 'getWeekdaysInMonth(year: number, month1To12: number, options?: BusinessDayOptions): Date[]', 'Returns all business-day Dates in a given month respecting optional holidays.'],
@@ -1683,13 +1807,13 @@ const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'f
       ];
 
       var CATS = [
-        ['all', 'All (152)'],
-        ['parse', 'Parse (17)'],
+        ['all', 'All (157)'],
+        ['parse', 'Parse (18)'],
         ['format', 'Format & Live (20)'],
-        ['timezone', 'Timezone & DST (22)'],
+        ['timezone', 'Timezone & DST (23)'],
         ['manipulate', 'Manipulate (32)'],
         ['compare', 'Compare & Sort (34)'],
-        ['range', 'Diff & Range (25)'],
+        ['range', 'Diff & Range (28)'],
         ['chain', 'Chain (2)']
       ];
 
@@ -2073,7 +2197,8 @@ const fr = parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'f
           ['DST transitions & disambig', function () { return F.getDSTTransitions(2026, 'America/New_York').transitions.length === 2 && F.formatInZone(F.parseInZone('2026-11-01 01:30:00', 'America/New_York', 'later'), 'America/New_York', 'Z') === '-05:00'; }],
           ['addInZone across DST (23h)', function () { var a = F.parseInZone('2026-03-07 09:00:00', 'America/New_York'); var b = F.addInZone(a, 1, 'day', 'America/New_York'); return (b.getTime() - a.getTime()) === 23 * 3600000; }],
           ['sticky .tz() + localized parse', function () { return F.dk('2026-03-07T14:00:00Z').tz('America/New_York').add(1, 'day').format('YYYY-MM-DD HH:mm Z') === '2026-03-08 09:00 -04:00' && F.toISO(F.parseFormat('15 juillet 2026', 'D MMMM YYYY', 'UTC', 'compatible', 'fr-FR')) === '2026-07-15T00:00:00.000Z'; }],
-          ['duration() & weekdaysInMonth', function () { return F.duration({ hours: 2, minutes: 30 }).as('minutes') === 150 && F.getWeekdaysInMonth(2026, 12, { holidays: ['2026-12-25'] }).length === 22; }]
+          ['duration() & weekdaysInMonth', function () { return F.duration({ hours: 2, minutes: 30 }).as('minutes') === 150 && F.getWeekdaysInMonth(2026, 12, { holidays: ['2026-12-25'] }).length === 22; }],
+          ['v1.3 overlap & nextBusinessDay', function () { var ov = F.getMeetingOverlap(['America/New_York', 'Europe/London'], '2026-01-15T12:00:00Z', 9, 17); var nb = F.nextBusinessDay(new Date(2026, 11, 24), { holidays: [new Date(2026, 11, 25)] }); return ov.hasOverlap && ov.utcHours.length === 3 && nb.getDate() === 28; }]
         ];
         var grid = document.getElementById('test-results');
         grid.innerHTML = '';

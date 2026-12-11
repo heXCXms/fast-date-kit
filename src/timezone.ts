@@ -648,3 +648,75 @@ export function listCountries(locale = 'en'): CountryTimezoneInfo[] {
   out.sort((a, b) => a.countryName.localeCompare(b.countryName, locale));
   return out;
 }
+
+export interface MeetingOverlapWindow {
+  timeZone: string;
+  utcHours: number[];
+  localWindows: string[];
+}
+
+export interface MeetingOverlapResult {
+  hasOverlap: boolean;
+  utcHours: number[];
+  windows: MeetingOverlapWindow[];
+}
+
+/** Finds overlapping working hours (e.g., 9..17) across multiple IANA timezones on a given date. */
+export function getMeetingOverlap(
+  zones: readonly string[],
+  date: DateInput = new Date(),
+  workStartHour = 9,
+  workEndHour = 17
+): MeetingOverlapResult {
+  if (!Array.isArray(zones) || zones.length === 0) {
+    return { hasOverlap: false, utcHours: [], windows: [] };
+  }
+  const d = assertValidDate(date);
+  const startUtcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0);
+  const validZones = zones.map((z) => {
+    if (!isUtcZoneName(z)) {
+      getDtf('en-US', { timeZone: z });
+    }
+    return z;
+  });
+
+  const utcHours: number[] = [];
+  const perZoneHours: number[][] = validZones.map(() => []);
+
+  for (let h = 0; h < 24; h++) {
+    const probe = new Date(startUtcMs + h * MS_HOUR);
+    let allWork = true;
+    const localHrs: number[] = [];
+    for (let zi = 0; zi < validZones.length; zi++) {
+      const z = validZones[zi];
+      const localHour = isUtcZoneName(z) ? probe.getUTCHours() : getZoneParts(probe, z).hour;
+      localHrs.push(localHour);
+      const inWindow =
+        workStartHour <= workEndHour
+          ? localHour >= workStartHour && localHour < workEndHour
+          : localHour >= workStartHour || localHour < workEndHour;
+      if (!inWindow) {
+        allWork = false;
+        break;
+      }
+    }
+    if (allWork) {
+      utcHours.push(h);
+      for (let zi = 0; zi < validZones.length; zi++) {
+        perZoneHours[zi].push(localHrs[zi]);
+      }
+    }
+  }
+
+  const windows: MeetingOverlapWindow[] = validZones.map((tz, zi) => ({
+    timeZone: tz,
+    utcHours: utcHours.slice(),
+    localWindows: perZoneHours[zi].map((hr) => `${pad2(hr)}:00-${pad2((hr + 1) % 24)}:00`),
+  }));
+
+  return {
+    hasOverlap: utcHours.length > 0,
+    utcHours,
+    windows,
+  };
+}

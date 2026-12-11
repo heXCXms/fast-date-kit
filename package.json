@@ -1,6 +1,6 @@
 {
   "name": "fast-date-kit",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "FastDateKit — Zero-dependency, ultra-lightweight, TypeScript-first immutable Date, Time, UTC, IANA Timezone, DST, Fluent Chaining, and Live-Formatting utility library built on native Intl APIs.",
   "keywords": [
     "fast-date-kit",

@@ -7,7 +7,7 @@ import {
   toDate,
 } from './internal/helpers.ts';
 import type { DateInput, DstDisambiguation, TimeUnit } from './internal/helpers.ts';
-import { fromUnix, parseFormat, toISO, toUnix, toUnixMs } from './parse.ts';
+import { fromUnix, parseFormat, toISO, toTemporalInstant, toUnix, toUnixMs } from './parse.ts';
 import {
   calendarTime,
   format,
@@ -88,7 +88,7 @@ import {
   weekOfYear,
 } from './compare.ts';
 import type { BetweenInclusivity } from './compare.ts';
-import { addBusinessDays, age, diffBusinessDays, diffDays, diffIn } from './range.ts';
+import { addBusinessDays, age, diffBusinessDays, diffDays, diffIn, isHoliday, nextBusinessDay, prevBusinessDay } from './range.ts';
 import type { AgeResult, BusinessDayOptions } from './range.ts';
 
 export interface ChainInitOptions {
@@ -209,6 +209,10 @@ export interface FastDateChain {
   diff(other: DateInput | FastDateChain, unit?: TimeUnit, precise?: boolean): number;
   diffDays(other: DateInput | FastDateChain, precise?: boolean): number;
   diffBusinessDays(other: DateInput | FastDateChain, options?: BusinessDayOptions): number;
+  isHoliday(holidays: readonly DateInput[]): boolean;
+  nextBusinessDay(options?: BusinessDayOptions): FastDateChain;
+  prevBusinessDay(options?: BusinessDayOptions): FastDateChain;
+  toTemporalInstant(): unknown;
   age(refDate?: DateInput | FastDateChain): AgeResult;
 }
 
@@ -495,6 +499,10 @@ function _makeChain(dateObj: Date, tz?: string, loc?: string): FastDateChain {
     diff: (other, unit = 'ms', precise = false) => diffIn(d, _unwrapInput(other), unit, precise),
     diffDays: (other, precise = false) => diffDays(d, _unwrapInput(other), precise),
     diffBusinessDays: (other, opts) => diffBusinessDays(d, _unwrapInput(other), opts),
+    isHoliday: (holidays) => isHoliday(d, holidays),
+    nextBusinessDay: (opts) => _makeChain(nextBusinessDay(d, opts), tz, loc),
+    prevBusinessDay: (opts) => _makeChain(prevBusinessDay(d, opts), tz, loc),
+    toTemporalInstant: () => toTemporalInstant(d),
     age: (ref) => age(d, ref ? _unwrapInput(ref) : new Date()),
   };
 

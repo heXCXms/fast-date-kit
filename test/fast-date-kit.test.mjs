@@ -24,6 +24,7 @@ import fdkDefault, {
   today,
   tomorrow,
   yesterday,
+  toTemporalInstant,
   format,
   formatUTC,
   formatInZone,
@@ -66,6 +67,7 @@ import fdkDefault, {
   getTimezoneInfo,
   listTimezones,
   listCountries,
+  getMeetingOverlap,
   addYears,
   addMonths,
   addWeeks,
@@ -136,6 +138,9 @@ import fdkDefault, {
   diffIn,
   age,
   diffBusinessDays,
+  isHoliday,
+  nextBusinessDay,
+  prevBusinessDay,
   addBusinessDays,
   nextWeekday,
   eachDayOfInterval,
@@ -710,4 +715,43 @@ test('v1.2 sticky-zone/locale chaining, duration(), localized parseFormat, and n
   assert.equal(eachHourOfInterval('2026-12-03T10:00:00Z', '2026-12-03T13:00:00Z').length, 4);
   const decBiz = getWeekdaysInMonth(2026, 12, { holidays: [new Date(2026, 11, 25)] });
   assert.equal(decBiz.length, 22);
+});
+
+test('v1.3.0: business day navigation, isHoliday, getMeetingOverlap, and toTemporalInstant', () => {
+  // Friday Dec 25, 2026 is a holiday -> nextBusinessDay from Thu Dec 24 skips Fri (holiday) + Sat + Sun -> Mon Dec 28
+  const holidays = [new Date(2026, 11, 25)];
+  assert.equal(isHoliday(new Date(2026, 11, 25, 14, 30), holidays), true);
+  assert.equal(isHoliday(new Date(2026, 11, 24), holidays), false);
+
+  const nextBiz = nextBusinessDay(new Date(2026, 11, 24), { holidays });
+  assert.equal(nextBiz.getFullYear(), 2026);
+  assert.equal(nextBiz.getMonth(), 11);
+  assert.equal(nextBiz.getDate(), 28);
+
+  const prevBiz = prevBusinessDay(new Date(2026, 11, 28), { holidays });
+  assert.equal(prevBiz.getDate(), 24);
+
+  // Chain counterparts
+  const chainedNext = dk(new Date(2026, 11, 24)).nextBusinessDay({ holidays });
+  assert.equal(chainedNext.date(), 28);
+  assert.equal(dk(new Date(2026, 11, 25)).isHoliday(holidays), true);
+
+  // getMeetingOverlap across NY + London (9..17 local -> 14:00-17:00 UTC overlap in winter)
+  const overlap = getMeetingOverlap(['America/New_York', 'Europe/London'], '2026-01-15T12:00:00Z', 9, 17);
+  assert.equal(overlap.hasOverlap, true);
+  assert.deepEqual(overlap.utcHours, [14, 15, 16]);
+  assert.equal(overlap.windows.length, 2);
+
+  // Non-overlapping zones (e.g., Tokyo & New York 9..17)
+  const noOverlap = getMeetingOverlap(['America/New_York', 'Asia/Tokyo'], '2026-01-15T12:00:00Z', 9, 17);
+  assert.equal(noOverlap.hasOverlap, false);
+  assert.deepEqual(noOverlap.utcHours, []);
+
+  // toTemporalInstant: works if globalThis.Temporal exists, otherwise throws clean Error
+  if (typeof globalThis.Temporal?.Instant?.fromEpochMilliseconds === 'function') {
+    const inst = toTemporalInstant('2026-07-15T12:00:00Z');
+    assert.ok(inst);
+  } else {
+    assert.throws(() => toTemporalInstant('2026-07-15T12:00:00Z'), /Temporal\.Instant/);
+  }
 });

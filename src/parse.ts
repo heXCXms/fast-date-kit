@@ -422,3 +422,13 @@ export function yesterday(): Date {
   d.setHours(0, 0, 0, 0);
   return d;
 }
+
+/** Converts a DateInput to a native `Temporal.Instant` when `Temporal` is supported in the runtime. */
+export function toTemporalInstant(input: DateInput): unknown {
+  const d = assertValidDate(input);
+  const T = (globalThis as { Temporal?: { Instant?: { fromEpochMilliseconds: (ms: number) => unknown } } }).Temporal;
+  if (!T?.Instant?.fromEpochMilliseconds) {
+    throw new Error('Temporal.Instant is not available in this JavaScript runtime.');
+  }
+  return T.Instant.fromEpochMilliseconds(d.getTime());
+}

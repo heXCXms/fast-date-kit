@@ -665,6 +665,14 @@ const d=new Date(today().getTime()-MS_DAY);
 d.setHours(0,0,0,0);
 return d;
 }
+function toTemporalInstant(input){
+const d=assertValidDate(input);
+const T=(globalThis).Temporal;
+if(!T?.Instant?.fromEpochMilliseconds){
+throw new Error('Temporal.Instant is not available in this JavaScript runtime.');
+}
+return T.Instant.fromEpochMilliseconds(d.getTime());
+}
 const _FALLBACK_TIMEZONES=[
 'UTC',
 'America/New_York',
@@ -1160,6 +1168,60 @@ timeZones:timeZones.slice(),
 }
 out.sort((a,b)=>a.countryName.localeCompare(b.countryName,locale));
 return out;
+}
+function getMeetingOverlap(
+zones,
+date=new Date(),
+workStartHour=9,
+workEndHour=17
+){
+if(!Array.isArray(zones)||zones.length===0){
+return{hasOverlap:false,utcHours:[],windows:[]};
+}
+const d=assertValidDate(date);
+const startUtcMs=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),0,0,0,0);
+const validZones=zones.map((z)=>{
+if(!isUtcZoneName(z)){
+getDtf('en-US',{timeZone:z});
+}
+return z;
+});
+const utcHours=[];
+const perZoneHours=validZones.map(()=>[]);
+for(let h=0;h<24;h++){
+const probe=new Date(startUtcMs+h*MS_HOUR);
+let allWork=true;
+const localHrs=[];
+for(let zi=0;zi<validZones.length;zi++){
+const z=validZones[zi];
+const localHour=isUtcZoneName(z)?probe.getUTCHours():getZoneParts(probe,z).hour;
+localHrs.push(localHour);
+const inWindow=
+workStartHour<=workEndHour
+?localHour>=workStartHour&&localHour<workEndHour
+:localHour>=workStartHour||localHour<workEndHour;
+if(!inWindow){
+allWork=false;
+break;
+}
+}
+if(allWork){
+utcHours.push(h);
+for(let zi=0;zi<validZones.length;zi++){
+perZoneHours[zi].push(localHrs[zi]);
+}
+}
+}
+const windows=validZones.map((tz,zi)=>({
+timeZone:tz,
+utcHours:utcHours.slice(),
+localWindows:perZoneHours[zi].map((hr)=>`${pad2(hr)}:00-${pad2((hr + 1) % 24)}:00`),
+}));
+return{
+hasOverlap:utcHours.length>0,
+utcHours,
+windows,
+};
 }
 const _TOKEN_RE=
 /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DDD|DD|Do|D|dddd|ddd|dd|HH|H|hh|h|mm|m|ss|s|SSS|WW|W|Q|X|x|zzz|z|A|a|ZZ|Z/g;
@@ -2137,6 +2199,32 @@ return dow!==0&&dow!==6;
 const{weekendSet,holidaySet}=_buildBizMatcher(options);
 return!weekendSet.has(d.getDay())&&!holidaySet.has(_toYmdKey(d));
 }
+function isHoliday(date,holidays){
+const targetKey=_toYmdKey(assertValidDate(date));
+for(let i=0;i<holidays.length;i++){
+if(_toYmdKey(assertValidDate(holidays[i],'holiday'))===targetKey){
+return true;
+}
+}
+return false;
+}
+function _stepBusinessDay(date,step,options){
+const{weekendSet,holidaySet}=_buildBizMatcher(options);
+let cur=addDays(assertValidDate(date),step);
+for(let guard=0;guard<3660;guard++){
+if(!weekendSet.has(cur.getDay())&&!holidaySet.has(_toYmdKey(cur))){
+return cur;
+}
+cur=addDays(cur,step);
+}
+throw new RangeError('Unable to find a business day within 10 years.');
+}
+function nextBusinessDay(date,options){
+return _stepBusinessDay(date,1,options);
+}
+function prevBusinessDay(date,options){
+return _stepBusinessDay(date,-1,options);
+}
 function diffMs(a,b){
 return assertValidDate(a).getTime()-assertValidDate(b).getTime();
 }
@@ -2799,6 +2887,10 @@ quarterOfYear:()=>quarterOfYear(d),
 diff:(other,unit='ms',precise=false)=>diffIn(d,_unwrapInput(other),unit,precise),
 diffDays:(other,precise=false)=>diffDays(d,_unwrapInput(other),precise),
 diffBusinessDays:(other,opts)=>diffBusinessDays(d,_unwrapInput(other),opts),
+isHoliday:(holidays)=>isHoliday(d,holidays),
+nextBusinessDay:(opts)=>_makeChain(nextBusinessDay(d,opts),tz,loc),
+prevBusinessDay:(opts)=>_makeChain(prevBusinessDay(d,opts),tz,loc),
+toTemporalInstant:()=>toTemporalInstant(d),
 age:(ref)=>age(d,ref?_unwrapInput(ref):new Date()),
 };
 return api;
@@ -2856,7 +2948,7 @@ locale
 return _createChain(input,patternOrOptions,locale);
 }
 _attachChainStatics(dk);
-const VERSION='1.2.0';
-const fdk={VERSION,now,utcNow,parseDate,fromUnix,fromUnixMs,toUnix,toUnixMs,fromISO,toISO,parseFormat,parseISODuration,toISODuration,cloneDate,isValidDate,today,tomorrow,yesterday,toUTC,fromUTC,convertZone,parseInZone,getOffsetMinutes,getOffsetString,getLocalTimezone,isDST,getDSTTransitions,addInZone,subInZone,startOfInZone,endOfInZone,isSameInZone,startOfDayUTC,endOfDayUTC,getTimezones,getCountryTimezones,getTimezoneCountry,getTimezoneInfo,listTimezones,listCountries,format,formatUTC,formatInZone,formatIntl,relativeTime,humanizeDuration,countdown,liveRelativeTime,liveClock,formatDate,formatTime,formatDateTime,formatShort,formatLong,liveTimezoneList,formatRange,calendarTime,fromNow,toNow,formatDuration,addYears,addMonths,addWeeks,addDays,addHours,addMinutes,addSeconds,addMs,subTime,startOf,endOf,setParts,clampDate,subYears,subMonths,subWeeks,subDays,subHours,subMinutes,subSeconds,subMs,addTime,lowerBound,upperBound,startOfToday,endOfToday,startOfWeek,endOfWeek,startOfMonth,endOfMonth,startOfYear,endOfYear,isBefore,isAfter,isSame,isSameDay,isSameMonth,isSameYear,isBetween,isToday,isYesterday,isTomorrow,isWeekend,isWeekday,isLeapYear,daysInMonth,dayOfYear,weekOfYear,quarterOfYear,minDate,maxDate,isSameOrBefore,isSameOrAfter,compareDates,sortDates,closestDate,isPast,isFuture,isThisWeek,isThisMonth,isThisYear,daysInYear,isFirstDayOfMonth,isLastDayOfMonth,isSameWeek,isSameQuarter,isBusinessDay,diffMs,diffIn,age,diffBusinessDays,addBusinessDays,nextWeekday,eachDayOfInterval,eachMonthOfInterval,intervalsOverlap,mergeIntervals,clampInterval,getMonthGrid,diffYears,diffMonths,diffWeeks,diffDays,diffHours,diffMinutes,diffSeconds,elapsedMs,eachWeekOfInterval,eachHourOfInterval,getWeekdaysInMonth,duration,chain,dk};
-export { VERSION, now, utcNow, parseDate, fromUnix, fromUnixMs, toUnix, toUnixMs, fromISO, toISO, parseFormat, parseISODuration, toISODuration, cloneDate, isValidDate, today, tomorrow, yesterday, toUTC, fromUTC, convertZone, parseInZone, getOffsetMinutes, getOffsetString, getLocalTimezone, isDST, getDSTTransitions, addInZone, subInZone, startOfInZone, endOfInZone, isSameInZone, startOfDayUTC, endOfDayUTC, getTimezones, getCountryTimezones, getTimezoneCountry, getTimezoneInfo, listTimezones, listCountries, format, formatUTC, formatInZone, formatIntl, relativeTime, humanizeDuration, countdown, liveRelativeTime, liveClock, formatDate, formatTime, formatDateTime, formatShort, formatLong, liveTimezoneList, formatRange, calendarTime, fromNow, toNow, formatDuration, addYears, addMonths, addWeeks, addDays, addHours, addMinutes, addSeconds, addMs, subTime, startOf, endOf, setParts, clampDate, subYears, subMonths, subWeeks, subDays, subHours, subMinutes, subSeconds, subMs, addTime, lowerBound, upperBound, startOfToday, endOfToday, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, isBefore, isAfter, isSame, isSameDay, isSameMonth, isSameYear, isBetween, isToday, isYesterday, isTomorrow, isWeekend, isWeekday, isLeapYear, daysInMonth, dayOfYear, weekOfYear, quarterOfYear, minDate, maxDate, isSameOrBefore, isSameOrAfter, compareDates, sortDates, closestDate, isPast, isFuture, isThisWeek, isThisMonth, isThisYear, daysInYear, isFirstDayOfMonth, isLastDayOfMonth, isSameWeek, isSameQuarter, isBusinessDay, diffMs, diffIn, age, diffBusinessDays, addBusinessDays, nextWeekday, eachDayOfInterval, eachMonthOfInterval, intervalsOverlap, mergeIntervals, clampInterval, getMonthGrid, diffYears, diffMonths, diffWeeks, diffDays, diffHours, diffMinutes, diffSeconds, elapsedMs, eachWeekOfInterval, eachHourOfInterval, getWeekdaysInMonth, duration, chain, dk };
+const VERSION='1.3.0';
+const fdk={VERSION,now,utcNow,parseDate,fromUnix,fromUnixMs,toUnix,toUnixMs,fromISO,toISO,parseFormat,parseISODuration,toISODuration,cloneDate,isValidDate,today,tomorrow,yesterday,toTemporalInstant,toUTC,fromUTC,convertZone,parseInZone,getOffsetMinutes,getOffsetString,getLocalTimezone,isDST,getDSTTransitions,addInZone,subInZone,startOfInZone,endOfInZone,isSameInZone,startOfDayUTC,endOfDayUTC,getTimezones,getCountryTimezones,getTimezoneCountry,getTimezoneInfo,listTimezones,listCountries,getMeetingOverlap,format,formatUTC,formatInZone,formatIntl,relativeTime,humanizeDuration,countdown,liveRelativeTime,liveClock,formatDate,formatTime,formatDateTime,formatShort,formatLong,liveTimezoneList,formatRange,calendarTime,fromNow,toNow,formatDuration,addYears,addMonths,addWeeks,addDays,addHours,addMinutes,addSeconds,addMs,subTime,startOf,endOf,setParts,clampDate,subYears,subMonths,subWeeks,subDays,subHours,subMinutes,subSeconds,subMs,addTime,lowerBound,upperBound,startOfToday,endOfToday,startOfWeek,endOfWeek,startOfMonth,endOfMonth,startOfYear,endOfYear,isBefore,isAfter,isSame,isSameDay,isSameMonth,isSameYear,isBetween,isToday,isYesterday,isTomorrow,isWeekend,isWeekday,isLeapYear,daysInMonth,dayOfYear,weekOfYear,quarterOfYear,minDate,maxDate,isSameOrBefore,isSameOrAfter,compareDates,sortDates,closestDate,isPast,isFuture,isThisWeek,isThisMonth,isThisYear,daysInYear,isFirstDayOfMonth,isLastDayOfMonth,isSameWeek,isSameQuarter,isBusinessDay,isHoliday,nextBusinessDay,prevBusinessDay,diffMs,diffIn,age,diffBusinessDays,addBusinessDays,nextWeekday,eachDayOfInterval,eachMonthOfInterval,intervalsOverlap,mergeIntervals,clampInterval,getMonthGrid,diffYears,diffMonths,diffWeeks,diffDays,diffHours,diffMinutes,diffSeconds,elapsedMs,eachWeekOfInterval,eachHourOfInterval,getWeekdaysInMonth,duration,chain,dk};
+export { VERSION, now, utcNow, parseDate, fromUnix, fromUnixMs, toUnix, toUnixMs, fromISO, toISO, parseFormat, parseISODuration, toISODuration, cloneDate, isValidDate, today, tomorrow, yesterday, toTemporalInstant, toUTC, fromUTC, convertZone, parseInZone, getOffsetMinutes, getOffsetString, getLocalTimezone, isDST, getDSTTransitions, addInZone, subInZone, startOfInZone, endOfInZone, isSameInZone, startOfDayUTC, endOfDayUTC, getTimezones, getCountryTimezones, getTimezoneCountry, getTimezoneInfo, listTimezones, listCountries, getMeetingOverlap, format, formatUTC, formatInZone, formatIntl, relativeTime, humanizeDuration, countdown, liveRelativeTime, liveClock, formatDate, formatTime, formatDateTime, formatShort, formatLong, liveTimezoneList, formatRange, calendarTime, fromNow, toNow, formatDuration, addYears, addMonths, addWeeks, addDays, addHours, addMinutes, addSeconds, addMs, subTime, startOf, endOf, setParts, clampDate, subYears, subMonths, subWeeks, subDays, subHours, subMinutes, subSeconds, subMs, addTime, lowerBound, upperBound, startOfToday, endOfToday, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, isBefore, isAfter, isSame, isSameDay, isSameMonth, isSameYear, isBetween, isToday, isYesterday, isTomorrow, isWeekend, isWeekday, isLeapYear, daysInMonth, dayOfYear, weekOfYear, quarterOfYear, minDate, maxDate, isSameOrBefore, isSameOrAfter, compareDates, sortDates, closestDate, isPast, isFuture, isThisWeek, isThisMonth, isThisYear, daysInYear, isFirstDayOfMonth, isLastDayOfMonth, isSameWeek, isSameQuarter, isBusinessDay, isHoliday, nextBusinessDay, prevBusinessDay, diffMs, diffIn, age, diffBusinessDays, addBusinessDays, nextWeekday, eachDayOfInterval, eachMonthOfInterval, intervalsOverlap, mergeIntervals, clampInterval, getMonthGrid, diffYears, diffMonths, diffWeeks, diffDays, diffHours, diffMinutes, diffSeconds, elapsedMs, eachWeekOfInterval, eachHourOfInterval, getWeekdaysInMonth, duration, chain, dk };
 export default fdk;

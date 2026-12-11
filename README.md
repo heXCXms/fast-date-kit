@@ -16,11 +16,11 @@
 ## Why `fast-date-kit`?
 
 - **0 Runtime & 0 Dev Dependencies:** Pure TypeScript compiled via Node's built-in `stripTypeScriptTypes` and tested with `node --test`.
-- **152 Utilities + Sticky `.tz()` / `.utc()` Chaining (`dk` / `chain`):** Zero plugin setup required — import tree-shakable subpaths (`1.5–3.8 KB` gzip) or write `dk(date).tz('America/New_York').add(1, 'day').startOf('day').format('YYYY-MM-DD HH:mm Z')`.
-- **Host-Independent DST & IANA Timezone Engine:** Full DST gap/fold disambiguation (`'compatible' | 'earlier' | 'later' | 'reject'`), `parseInZone`, `addInZone`, `subInZone`, `startOfInZone`, `endOfInZone`, `isSameInZone`, `getDSTTransitions`, and 12-month `isDST`.
+- **157 Utilities + Sticky `.tz()` / `.utc()` Chaining (`dk` / `chain`):** Zero plugin setup required — import tree-shakable subpaths (`1.6–4.3 KB` gzip) or write `dk(date).tz('America/New_York').add(1, 'day').startOf('day').format('YYYY-MM-DD HH:mm Z')`.
+- **Host-Independent DST & IANA Timezone Engine:** Full DST gap/fold disambiguation (`'compatible' | 'earlier' | 'later' | 'reject'`), `parseInZone`, `addInZone`, `subInZone`, `startOfInZone`, `endOfInZone`, `isSameInZone`, `getDSTTransitions`, `getMeetingOverlap`, and 12-month `isDST`.
 - **All 418+ IANA Timezones + ISO Country Codes Live:** `getTimezones()`, `getCountryTimezones()`, `getTimezoneCountry()`, `getTimezoneInfo()`, `listTimezones()`, `listCountries()`, and `liveTimezoneList()`.
-- **Localized Custom Pattern Parsing, `duration()` & `Temporal` Interop:** `dk('25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A')`, localized `parseFormat(..., 'fr-FR')`, fluent `duration({ hours: 2, minutes: 30 })`, `formatDuration()`, strict `fromISO` rollover rejection, and seamless `Temporal` interop.
-- **Business Days (with Holidays), Calendar Grid & Intervals:** `O(1)` `diffBusinessDays` & `addBusinessDays` (plus optional `holidays` & `weekendDays`), `getWeekdaysInMonth`, `isBusinessDay`, `getMonthGrid` (42-cell UI picker grid), `age`, `eachWeekOfInterval`, `eachHourOfInterval`, `mergeIntervals`, `clampInterval`.
+- **Localized Custom Pattern Parsing, `duration()` & `Temporal` Interop:** `dk('25/12/2026 04:30 PM', 'DD/MM/YYYY hh:mm A')`, localized `parseFormat(..., 'fr-FR')`, fluent `duration({ hours: 2, minutes: 30 })`, `formatDuration()`, strict `fromISO` rollover rejection, and seamless `Temporal` interop (`toTemporalInstant()`).
+- **Business Days (with Holidays), Calendar Grid & Intervals:** `O(1)` `diffBusinessDays` & `addBusinessDays` (plus optional `holidays` & `weekendDays`), `nextBusinessDay`, `prevBusinessDay`, `isHoliday`, `getWeekdaysInMonth`, `isBusinessDay`, `getMonthGrid` (42-cell UI picker grid), `age`, `eachWeekOfInterval`, `eachHourOfInterval`, `mergeIntervals`, `clampInterval`.
 
 ---
 

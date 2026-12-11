@@ -97,6 +97,39 @@ export function isBusinessDay(date: DateInput, options?: BusinessDayOptions): bo
   return !weekendSet.has(d.getDay()) && !holidaySet.has(_toYmdKey(d));
 }
 
+/** Returns true if `date` matches any calendar day in `holidays`. */
+export function isHoliday(date: DateInput, holidays: readonly DateInput[]): boolean {
+  const targetKey = _toYmdKey(assertValidDate(date));
+  for (let i = 0; i < holidays.length; i++) {
+    if (_toYmdKey(assertValidDate(holidays[i], 'holiday')) === targetKey) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function _stepBusinessDay(date: DateInput, step: 1 | -1, options?: BusinessDayOptions): Date {
+  const { weekendSet, holidaySet } = _buildBizMatcher(options);
+  let cur = addDays(assertValidDate(date), step);
+  for (let guard = 0; guard < 3660; guard++) {
+    if (!weekendSet.has(cur.getDay()) && !holidaySet.has(_toYmdKey(cur))) {
+      return cur;
+    }
+    cur = addDays(cur, step);
+  }
+  throw new RangeError('Unable to find a business day within 10 years.');
+}
+
+/** Returns the next business day after `date`, skipping weekends and optional `holidays`. */
+export function nextBusinessDay(date: DateInput, options?: BusinessDayOptions): Date {
+  return _stepBusinessDay(date, 1, options);
+}
+
+/** Returns the previous business day before `date`, skipping weekends and optional `holidays`. */
+export function prevBusinessDay(date: DateInput, options?: BusinessDayOptions): Date {
+  return _stepBusinessDay(date, -1, options);
+}
+
 /** Returns the signed difference in milliseconds (`a - b`). */
 export function diffMs(a: DateInput, b: DateInput): number {
   return assertValidDate(a).getTime() - assertValidDate(b).getTime();

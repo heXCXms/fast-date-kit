@@ -188,6 +188,18 @@ export interface BusinessDayOptions {
   weekendDays?: readonly number[];
 }
 
+export interface MeetingOverlapWindow {
+  timeZone: string;
+  utcHours: number[];
+  localWindows: string[];
+}
+
+export interface MeetingOverlapResult {
+  hasOverlap: boolean;
+  utcHours: number[];
+  windows: MeetingOverlapWindow[];
+}
+
 export interface CalendarCell {
   date: Date;
   year: number;
@@ -337,6 +349,10 @@ export interface FastDateChain {
   diff(other: DateInput | FastDateChain, unit?: TimeUnit, precise?: boolean): number;
   diffDays(other: DateInput | FastDateChain, precise?: boolean): number;
   diffBusinessDays(other: DateInput | FastDateChain, options?: BusinessDayOptions): number;
+  isHoliday(holidays: readonly DateInput[]): boolean;
+  nextBusinessDay(options?: BusinessDayOptions): FastDateChain;
+  prevBusinessDay(options?: BusinessDayOptions): FastDateChain;
+  toTemporalInstant(): unknown;
   age(refDate?: DateInput | FastDateChain): AgeResult;
 }
 
@@ -397,6 +413,8 @@ export declare function today(): Date;
 export declare function tomorrow(): Date;
 /** Returns yesterday at `00:00:00.000` local time. */
 export declare function yesterday(): Date;
+/** Converts a DateInput to a native `Temporal.Instant` when `Temporal` is supported in the runtime. */
+export declare function toTemporalInstant(input: DateInput): unknown;
 
 // ============================================================================
 // format
@@ -544,6 +562,13 @@ export declare function getTimezoneInfo(timeZone: string, date?: DateInput, loca
 export declare function listTimezones(date?: DateInput, locale?: string): TimezoneInfo[];
 /** Lists all ISO-3166-1 countries sorted by name with their IANA timezones. */
 export declare function listCountries(locale?: string): CountryTimezoneInfo[];
+/** Finds overlapping working hours (e.g. 9..17) across multiple IANA timezones on a given date. */
+export declare function getMeetingOverlap(
+  zones: readonly string[],
+  date?: DateInput,
+  workStartHour?: number,
+  workEndHour?: number
+): MeetingOverlapResult;
 
 // ============================================================================
 // manipulate
@@ -628,6 +653,9 @@ export declare function isSameQuarter(a: DateInput, b: DateInput): boolean;
 // range
 // ============================================================================
 export declare function isBusinessDay(date: DateInput, options?: BusinessDayOptions): boolean;
+export declare function isHoliday(date: DateInput, holidays: readonly DateInput[]): boolean;
+export declare function nextBusinessDay(date: DateInput, options?: BusinessDayOptions): Date;
+export declare function prevBusinessDay(date: DateInput, options?: BusinessDayOptions): Date;
 export declare function diffMs(a: DateInput, b: DateInput): number;
 export declare function diffIn(a: DateInput, b: DateInput, unit: TimeUnit, precise?: boolean): number;
 export declare function age(birthDate: DateInput, refDate?: DateInput): AgeResult;
@@ -700,6 +728,7 @@ export interface FastDateKit {
   today: typeof today;
   tomorrow: typeof tomorrow;
   yesterday: typeof yesterday;
+  toTemporalInstant: typeof toTemporalInstant;
   format: typeof format;
   formatUTC: typeof formatUTC;
   formatInZone: typeof formatInZone;
@@ -742,6 +771,7 @@ export interface FastDateKit {
   getTimezoneInfo: typeof getTimezoneInfo;
   listTimezones: typeof listTimezones;
   listCountries: typeof listCountries;
+  getMeetingOverlap: typeof getMeetingOverlap;
   addYears: typeof addYears;
   addMonths: typeof addMonths;
   addWeeks: typeof addWeeks;
@@ -809,6 +839,9 @@ export interface FastDateKit {
   isSameWeek: typeof isSameWeek;
   isSameQuarter: typeof isSameQuarter;
   isBusinessDay: typeof isBusinessDay;
+  isHoliday: typeof isHoliday;
+  nextBusinessDay: typeof nextBusinessDay;
+  prevBusinessDay: typeof prevBusinessDay;
   diffMs: typeof diffMs;
   diffIn: typeof diffIn;
   age: typeof age;
